@@ -273,7 +273,7 @@ body.ne-open{overflow:hidden}
 .notes-ed .ne-title .s{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .notes-ed .ne-done{height:50px;padding:0 24px;font-size:16.5px;font-weight:650}
 .notes-ed .ne-body{flex:1;min-height:0;padding:12px 14px 8px;display:flex}
-.notes-full{flex:1;width:100%;resize:none;font-size:20px;line-height:1.6;border:1.5px solid #9fcac2;border-radius:var(--radius-sm);padding:14px 16px;background:#fff}
+.notes-full{flex:1;width:100%;resize:none;font-size:20px;line-height:1.6;border:1.5px solid #9fcac2;border-radius:var(--radius-sm);padding:14px 16px 70vh;background:#fff}
 .notes-full:focus{outline:2px solid var(--primary);outline-offset:0}
 .notes-ed .ne-foot{padding:0 14px 10px}
 
@@ -323,6 +323,9 @@ body.ne-open{overflow:hidden}
 .chip{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:99px;background:#e4e9ee;color:var(--muted);font-size:12px;font-weight:650;white-space:nowrap}
 .photo-btns{flex-wrap:wrap}
 .photo-btns>*{flex:1 1 auto;min-width:max-content}
+.photo.sketch img{object-position:top;background:#fff}
+.draw-ed .de-stage.sketch{background:#2a3038}
+.draw-ed .de-pos{opacity:.75;white-space:nowrap;margin-right:6px}
 
 </style>
 </head>
@@ -2693,7 +2696,7 @@ class RoomPanel {
   newSketch() {
     if (!this.canPhoto()) return;
     const portrait = window.innerHeight > window.innerWidth;
-    openPhotoDraw({ sketch: true, isNew: true, w: portrait ? 1500 : 2000, h: portrait ? 2000 : 1500, strokes: [] },
+    openPhotoDraw({ sketch: true, isNew: true, ratio: portrait ? 1.414 : 0.75, strokes: [] },
       { roomId: this.roomId, onSaved: () => this.renderPhotos(true) });
   }
   // ---------- large writing field for the notes ----------
@@ -2712,7 +2715,7 @@ class RoomPanel {
         h('div', { class: 'grow ne-title' }, h('div', { class: 't' }, icon('edit'), 'Bemerkungen'), sub),
         btn('Fertig', { icon: 'check', kind: 'primary', cls: 'ne-done', onClick: () => finish() })),
       h('div', { class: 'ne-body' }, ta),
-      h('div', { class: 'ne-foot small muted' }, 'Mit dem Stift ins Feld schreiben – die Handschrift wird in Text umgewandelt. Alles wird laufend gespeichert.'));
+      h('div', { class: 'ne-foot small muted' }, 'Mit dem Stift ins Feld schreiben – die Handschrift wird in Text umgewandelt. Unter dem Text ist immer Platz frei: mit dem Finger nach unten scrollen. Alles wird laufend gespeichert.'));
     const vv = window.visualViewport;
     const fitVV = () => { if (!vv) return; ed.style.height = vv.height + 'px'; ed.style.top = vv.offsetTop + 'px'; };
     const onKey = (e) => { if (e.key === 'Escape' && !_modals.length) { e.preventDefault(); e.stopPropagation(); finish(); } };
@@ -2737,7 +2740,9 @@ class RoomPanel {
     releaseBack = backGuard(() => finish(true));
     try { ta.focus({ preventScroll: true }); } catch { ta.focus(); }
     ta.setSelectionRange(ta.value.length, ta.value.length);
-    ta.scrollTop = ta.scrollHeight;
+    // show the end of the text in the upper part, with free space below for writing
+    const padB = parseFloat(getComputedStyle(ta).paddingBottom) || 0;
+    ta.scrollTop = Math.max(0, ta.scrollHeight - padB - ta.clientHeight * 0.6);
   }
   closeNotesEditor() { this.notesEd?.finish(); }
   growNotes() {
@@ -2931,7 +2936,7 @@ class RoomPanel {
         type: 'button', class: 'draw-btn' + (ph.origAssetId || ph.sketch ? ' on' : ''), title: ph.sketch ? 'Skizze bearbeiten' : ph.origAssetId ? 'Zeichnung bearbeiten' : 'In Foto zeichnen', 'aria-label': ph.sketch ? 'Skizze bearbeiten' : 'In Foto zeichnen',
         onclick: (e) => { e.stopPropagation(); openPhotoDraw(ph, { onSaved: () => this.renderPhotos(true) }); },
       }, icon('draw'), h('span', null, ph.sketch ? 'Skizze' : ph.origAssetId ? 'Bearbeitet' : 'Zeichnen'));
-      card = h('div', { class: 'photo' },
+      card = h('div', { class: 'photo' + (ph.sketch ? ' sketch' : '') },
         h('div', { class: 'im', onclick: () => openLightbox(this.roomId, i) }, img,
           ph.pending ? h('span', { class: 'pend' }, 'wartet auf Upload') : null,
           h('span', { class: 'num' }, i + 1), drawB),
@@ -3001,42 +3006,49 @@ function openLightbox(roomId, index) {
 }
 
 // ======================================================================
-// Drawing on photos (stylus / finger / mouse)
-// The original photo is kept (origAssetId). The drawn version is saved as a
+// Drawing on photos and sketches (stylus / finger / mouse)
+// Photo: the original is kept (origAssetId); the drawn version is saved as a
 // new image (assetId), which the app, the report and OneDrive use.
+// Sketch: a white sheet that grows downwards while scrolling.
 // Strokes are kept as vectors, so a drawing can be changed later.
+// The editor renders only the visible part of the sheet (screen-sized canvases).
 // ======================================================================
 const DRAW_COLORS = [['#e53935', 'Rot'], ['#ffd600', 'Gelb'], ['#43a047', 'Grün'], ['#1e88e5', 'Blau'], ['#111111', 'Schwarz'], ['#ffffff', 'Weiß']];
 const DRAW_WIDTHS = [[0.0035, 'Dünn'], [0.007, 'Mittel'], [0.013, 'Dick']];
 const DRAW_PREF_KEY = 'begehung.draw';
+const SKETCH_W = 2000;          // sheet width in sketch units
+const SKETCH_MAX = SKETCH_W * 8; // longest sheet (about 10 screen pages)
 
 function encodePts(pts) { return pts.map(([x, y]) => Math.round(x * 10000) + ',' + Math.round(y * 10000)).join(' '); }
 function decodePts(str) {
   return String(str || '').split(' ').filter(Boolean).map((p) => { const [x, y] = p.split(','); return [(+x || 0) / 10000, (+y || 0) / 10000]; });
 }
-function strokePts(st) { return st.pts || (st._pts ||= decodePts(st.p)); }
 
-function drawStroke(ctx, st, W, H) {
-  const pts = strokePts(st);
-  if (!pts.length) return;
-  const lw = Math.max(1.5, (st.w || 0.007) * Math.max(W, H));
+// Stroke in sheet pixels: { t: 'pen'|'arrow', c: colour, lw: line width px, pts: [[x, y] …] }
+// k: extra scale (output size), blur: shadow blur factor (screen scale) – 0 = no halo
+function drawStrokePx(ctx, st, k = 1, blur = 1) {
+  const pts = st.pts;
+  if (!pts?.length) return;
+  const lw = Math.max(1.5 / Math.max(k, 0.01), st.lw) * k;
   ctx.save();
   ctx.strokeStyle = st.c || '#e53935';
   ctx.fillStyle = st.c || '#e53935';
   ctx.lineWidth = lw;
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
-  // light halo so the line stays visible on busy photos
-  ctx.shadowColor = (st.c === '#111111') ? 'rgba(255,255,255,.55)' : 'rgba(0,0,0,.45)';
-  ctx.shadowBlur = Math.max(1, lw * 0.5);
-  const P = (p) => [p[0] * W, p[1] * H];
+  if (blur) {
+    // light halo so the line stays visible on busy photos
+    ctx.shadowColor = (st.c === '#111111') ? 'rgba(255,255,255,.55)' : 'rgba(0,0,0,.45)';
+    ctx.shadowBlur = Math.max(1, lw * 0.5 * blur);
+  }
+  const P = (p) => [p[0] * k, p[1] * k];
   if (st.t === 'arrow') {
     const [ax, ay] = P(pts[0]);
     const [bx, by] = P(pts[pts.length - 1]);
     const len = Math.hypot(bx - ax, by - ay);
     if (len < 1) { ctx.restore(); return; }
     const ang = Math.atan2(by - ay, bx - ax);
-    const head = Math.min(len * 0.5, lw * 4.2 + 6);
+    const head = Math.min(len * 0.5, lw * 4.2 + 6 * k);
     ctx.beginPath();
     ctx.moveTo(ax, ay);
     ctx.lineTo(bx - Math.cos(ang) * head * 0.7, by - Math.sin(ang) * head * 0.7);
@@ -3054,7 +3066,7 @@ function drawStroke(ctx, st, W, H) {
     ctx.beginPath(); ctx.arc(x, y, lw / 2, 0, Math.PI * 2); ctx.fill();
   } else {
     ctx.beginPath();
-    let [x0, y0] = P(pts[0]);
+    const [x0, y0] = P(pts[0]);
     ctx.moveTo(x0, y0);
     for (let i = 1; i < pts.length - 1; i++) {
       const [x1, y1] = P(pts[i]);
@@ -3084,7 +3096,7 @@ async function openPhotoDraw(ph, { onSaved, roomId } = {}) {
   const sketch = !!ph.sketch;
   const origId = sketch ? null : (ph.origAssetId || ph.assetId);
   let bmp = null, W, H;
-  if (sketch) { W = ph.w || 2000; H = ph.h || 1500; }
+  if (sketch) { W = SKETCH_W; H = 0; }
   else {
     const bb = busyBox('Foto wird geladen …');
     try { bmp = await loadBitmap(await PLATFORM.fetchBlob(origId)); }
@@ -3092,51 +3104,108 @@ async function openPhotoDraw(ph, { onSaved, roomId } = {}) {
     bb.close();
     W = bmp.width || bmp.naturalWidth; H = bmp.height || bmp.naturalHeight;
   }
-  const paintBg = (ctx) => { if (bmp) ctx.drawImage(bmp, 0, 0, W, H); else { ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H); } };
-  const strokes = (Array.isArray(ph.strokes) ? ph.strokes : []).map((s0) => ({ t: s0.t, c: s0.c, w: s0.w, pts: decodePts(s0.p) }));
-  const startSig = JSON.stringify(strokes.map((s0) => [s0.t, s0.c, s0.w, s0.pts.length]));
+
+  // ---------- strokes: stored relative, edited in sheet pixels ----------
+  // photo: x/W, y/H, width/max(W,H) · sketch v2: x/W, y/W, width/W · sketch v1 (first version): like a photo of w×h
+  const loadStrokes = () => {
+    const list = Array.isArray(ph.strokes) ? ph.strokes : [];
+    if (!sketch) { const ref = Math.max(W, H); return list.map((s0) => ({ t: s0.t, c: s0.c, lw: s0.w * ref, pts: decodePts(s0.p).map(([x, y]) => [x * W, y * H]) })); }
+    if (ph.v === 2) return list.map((s0) => ({ t: s0.t, c: s0.c, lw: s0.w * W, pts: decodePts(s0.p).map(([x, y]) => [x * W, y * W]) }));
+    const ow = ph.w || 2000, oh = ph.h || 1500, k = W / ow, ref = Math.max(ow, oh);
+    return list.map((s0) => ({ t: s0.t, c: s0.c, lw: s0.w * ref * k, pts: decodePts(s0.p).map(([x, y]) => [x * ow * k, y * oh * k]) }));
+  };
+  const strokes = loadStrokes();
+  const encStrokes = () => strokes.map((s0) => sketch
+    ? { t: s0.t, c: s0.c, w: +(s0.lw / W).toFixed(5), p: encodePts(s0.pts.map(([x, y]) => [x / W, y / W])) }
+    : { t: s0.t, c: s0.c, w: +(s0.lw / Math.max(W, H)).toFixed(5), p: encodePts(s0.pts.map(([x, y]) => [x / W, y / H])) });
+  const sig = () => JSON.stringify(strokes.map((s0) => [s0.t, s0.c, Math.round(s0.lw), s0.pts.length]));
+  const startSig = sig();
   const redoStack = [];
   let pref = {};
   try { pref = JSON.parse(localStorage.getItem(DRAW_PREF_KEY) || '{}') || {}; } catch { /* ignore */ }
   const st = { tool: pref.tool === 'arrow' ? 'arrow' : 'pen', color: DRAW_COLORS.some(([c]) => c === pref.color) ? pref.color : DRAW_COLORS[0][0], width: DRAW_WIDTHS.some(([w]) => w === pref.width) ? pref.width : DRAW_WIDTHS[1][0] };
   const savePref = () => { try { localStorage.setItem(DRAW_PREF_KEY, JSON.stringify(st)); } catch { /* ignore */ } };
+  const lineWidth = () => st.width * (sketch ? W : Math.max(W, H));
 
-  // ---------- canvases ----------
+  // sketch height: at least the first page, otherwise as far as drawn
+  const contentBottom = () => strokes.reduce((m, s0) => Math.max(m, ...s0.pts.map((p) => p[1] + s0.lw)), 0);
+  let minH = 0;
+  if (sketch) {
+    if (ph.isNew) minH = Math.round(W * clamp(ph.ratio || 0.75, 0.5, 2));
+    else if (ph.v === 2) minH = ph.h0 || ph.h || W * 0.75;
+    else minH = Math.round(W * (ph.h || 1500) / (ph.w || 2000));
+    H = Math.max(minH, Math.ceil(contentBottom() + W * 0.05));
+  }
+  let maxHint = false;
+  const grow = (needH) => {
+    if (!sketch || needH <= H) return;
+    const nh = Math.min(SKETCH_MAX, Math.ceil(needH));
+    if (nh <= H) { if (!maxHint) { maxHint = true; toast('Die Skizze hat ihre maximale Länge erreicht. Für mehr Platz bitte eine neue Skizze beginnen.', 'info', 6000); } return; }
+    H = nh;
+  };
+
+  // ---------- canvases (screen size) ----------
   const base = h('canvas', { class: 'de-base' });
   const live = h('canvas', { class: 'de-live' });
-  base.width = live.width = W; base.height = live.height = H;
   const bctx = base.getContext('2d');
   const lctx = live.getContext('2d');
-  const redraw = () => {
-    bctx.clearRect(0, 0, W, H);
-    paintBg(bctx);
-    for (const s0 of strokes) drawStroke(bctx, s0, W, H);
+  const stage = h('div', { class: 'de-stage' + (sketch ? ' sketch' : '') }, base, live);
+  let dpr = window.devicePixelRatio || 1, sw = 0, sh = 0;
+  const view = { s0: 1, z: 1, tx: 0, ty: 0 };
+  const scale = () => view.s0 * view.z;
+  const setT = (ctx) => { const s = scale() * dpr; ctx.setTransform(s, 0, 0, s, view.tx * dpr, view.ty * dpr); };
+  const renderBase = () => {
+    bctx.setTransform(1, 0, 0, 1, 0, 0);
+    bctx.clearRect(0, 0, base.width, base.height);
+    setT(bctx);
+    if (bmp) { bctx.imageSmoothingQuality = 'high'; bctx.drawImage(bmp, 0, 0, W, H); }
+    else { bctx.fillStyle = '#ffffff'; bctx.fillRect(0, 0, W, H); }
+    const blur = sketch ? 0 : scale() * dpr;
+    for (const s0 of strokes) drawStrokePx(bctx, s0, 1, blur);
   };
-  redraw();
-  const wrap = h('div', { class: 'de-wrap' }, base, live);
-  const stage = h('div', { class: 'de-stage' }, wrap);
+  const renderLive = () => {
+    lctx.setTransform(1, 0, 0, 1, 0, 0);
+    lctx.clearRect(0, 0, live.width, live.height);
+    if (!cur) return;
+    setT(lctx);
+    drawStrokePx(lctx, cur, 1, sketch ? 0 : scale() * dpr);
+  };
+  let rafPending = false;
+  const requestRender = () => {
+    if (rafPending) return;
+    rafPending = true;
+    requestAnimationFrame(() => { rafPending = false; renderBase(); renderLive(); });
+  };
+  const sizeCanvases = () => {
+    dpr = window.devicePixelRatio || 1;
+    sw = stage.clientWidth || window.innerWidth; sh = stage.clientHeight || window.innerHeight - 140;
+    for (const c of [base, live]) { c.width = Math.round(sw * dpr); c.height = Math.round(sh * dpr); c.style.width = sw + 'px'; c.style.height = sh + 'px'; }
+  };
 
-  // ---------- view (fit, zoom, pan) ----------
-  const view = { f: 1, z: 1, tx: 0, ty: 0 };
+  // ---------- view (fit, zoom, pan, endless sheet) ----------
   const layout = (keep) => {
-    const sw = stage.clientWidth || window.innerWidth, sh = stage.clientHeight || window.innerHeight - 140;
-    const f = Math.max(0.01, Math.min((sw - 16) / W, (sh - 16) / H));
-    if (!keep || !view.f) { view.z = 1; }
-    view.f = f;
-    wrap.style.width = W * f + 'px';
-    wrap.style.height = H * f + 'px';
+    const prev = scale(), cy = (sh / 2 - view.ty) / (prev || 1);
+    sizeCanvases();
+    view.s0 = sketch ? Math.max(0.01, (sw - 24) / W) : Math.max(0.01, Math.min((sw - 16) / W, (sh - 16) / H));
+    if (!keep) { view.z = 1; view.ty = sketch ? 12 : 0; }
+    else if (sketch) view.ty = sh / 2 - cy * scale();
     clampView();
-    apply();
+    requestRender();
   };
   const clampView = () => {
-    const sw = stage.clientWidth, sh = stage.clientHeight;
-    const dw = W * view.f * view.z, dh = H * view.f * view.z;
+    const s = scale();
+    const dw = W * s;
     view.tx = dw <= sw ? (sw - dw) / 2 : clamp(view.tx, sw - dw - 40, 40);
-    view.ty = dh <= sh ? (sh - dh) / 2 : clamp(view.ty, sh - dh - 40, 40);
-  };
-  const apply = () => {
-    wrap.style.transform = `translate(${view.tx}px, ${view.ty}px) scale(${view.z})`;
+    if (sketch) {
+      // scrolling past the end makes the sheet longer
+      grow((sh - view.ty) / s);
+      view.ty = clamp(view.ty, Math.min(12, sh - H * s), 12);
+    } else {
+      const dh = H * s;
+      view.ty = dh <= sh ? (sh - dh) / 2 : clamp(view.ty, sh - dh - 40, 40);
+    }
     fitBtn.classList.toggle('hidden', view.z <= 1.001);
+    updatePos();
   };
   const zoomAt = (cx, cy, nz) => {
     const r = stage.getBoundingClientRect();
@@ -3145,7 +3214,7 @@ async function openPhotoDraw(ph, { onSaved, roomId } = {}) {
     view.tx = px - (px - view.tx) * (nz / view.z);
     view.ty = py - (py - view.ty) * (nz / view.z);
     view.z = nz;
-    clampView(); apply();
+    clampView(); requestRender();
   };
 
   // ---------- pointer handling ----------
@@ -3153,45 +3222,44 @@ async function openPhotoDraw(ph, { onSaved, roomId } = {}) {
   let cur = null; // stroke being drawn
   const touches = new Map();
   let gesture = null;
-  const norm = (e) => {
-    const r = live.getBoundingClientRect();
-    return [clamp((e.clientX - r.left) / r.width, 0, 1), clamp((e.clientY - r.top) / r.height, 0, 1)];
-  };
-  const minStep = () => 1.2 / (W * view.f * view.z);
-  const drawLive = () => {
-    lctx.clearRect(0, 0, W, H);
-    if (cur) drawStroke(lctx, cur, W, H);
+  const toSheet = (e) => {
+    const r = stage.getBoundingClientRect(), s = scale();
+    const x = clamp((e.clientX - r.left - view.tx) / s, 0, W);
+    const y = (e.clientY - r.top - view.ty) / s;
+    return [x, clamp(y, 0, sketch ? SKETCH_MAX : H)];
   };
   const startStroke = (e) => {
-    cur = { t: st.tool, c: st.color, w: st.width, pts: [norm(e)], pid: e.pointerId };
-    drawLive();
+    cur = { t: st.tool, c: st.color, lw: lineWidth(), pts: [toSheet(e)], pid: e.pointerId };
+    renderLive();
   };
   const moveStroke = (e) => {
     if (!cur) return;
     const evs = typeof e.getCoalescedEvents === 'function' ? e.getCoalescedEvents() : [e];
+    const step = 1.2 / scale();
     for (const ev of (evs.length ? evs : [e])) {
-      const p = norm(ev);
+      const p = toSheet(ev);
       if (cur.t === 'arrow') { cur.pts = [cur.pts[0], p]; continue; }
       const last = cur.pts[cur.pts.length - 1];
-      if (Math.hypot(p[0] - last[0], p[1] - last[1]) >= minStep()) cur.pts.push(p);
+      if (Math.hypot(p[0] - last[0], p[1] - last[1]) >= step) cur.pts.push(p);
     }
-    drawLive();
+    renderLive();
   };
   const endStroke = (commit) => {
     if (!cur) return;
     const s0 = cur;
     cur = null;
-    lctx.clearRect(0, 0, W, H);
+    renderLive();
     if (!commit) return;
     if (s0.t === 'arrow') {
       if (s0.pts.length < 2) return;
       const [a, b] = s0.pts;
-      if (Math.hypot((b[0] - a[0]) * W, (b[1] - a[1]) * H) < 8) return;
+      if (Math.hypot(b[0] - a[0], b[1] - a[1]) * scale() < 8) return;
     }
     delete s0.pid;
     strokes.push(s0);
     redoStack.length = 0;
-    drawStroke(bctx, s0, W, H);
+    if (sketch) grow(Math.max(...s0.pts.map((p) => p[1])) + W * 0.25); // keep room below
+    requestRender();
     updateButtons();
   };
   const startGesture = () => {
@@ -3210,10 +3278,7 @@ async function openPhotoDraw(ph, { onSaved, roomId } = {}) {
     try { stage.setPointerCapture(e.pointerId); } catch { /* ignore */ }
     if (e.pointerType === 'touch') {
       touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      if (cur && cur.touch) {
-        // a second finger turns the touch stroke into a zoom gesture
-        endStroke(false);
-      }
+      if (cur && cur.touch) endStroke(false); // a second finger turns the touch stroke into scrolling / zooming
       if (cur) return; // pen is drawing – ignore the palm
       if (penSeen || touches.size > 1) { startGesture(); return; }
       startStroke(e); cur.touch = true;
@@ -3238,11 +3303,11 @@ async function openPhotoDraw(ph, { onSaved, roomId } = {}) {
         view.z = nz;
         view.tx = (cx - r.left) - (px0 - gesture.tx0) * (nz / gesture.z0);
         view.ty = (cy - r.top) - (py0 - gesture.ty0) * (nz / gesture.z0);
-        clampView(); apply();
+        clampView(); requestRender();
       } else if (gesture.kind === 'pan' && pts.length === 1) {
         view.tx = gesture.tx0 + (pts[0].x - gesture.x0);
         view.ty = gesture.ty0 + (pts[0].y - gesture.y0);
-        clampView(); apply();
+        clampView(); requestRender();
       }
       return;
     }
@@ -3259,7 +3324,11 @@ async function openPhotoDraw(ph, { onSaved, roomId } = {}) {
   };
   stage.addEventListener('pointerup', (e) => up(e, false));
   stage.addEventListener('pointercancel', (e) => up(e, true));
-  stage.addEventListener('wheel', (e) => { e.preventDefault(); zoomAt(e.clientX, e.clientY, view.z * Math.exp(-e.deltaY * 0.0015)); }, { passive: false });
+  stage.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    if (sketch && !e.ctrlKey && !e.metaKey) { view.ty -= e.deltaY; view.tx -= e.deltaX; clampView(); requestRender(); return; }
+    zoomAt(e.clientX, e.clientY, view.z * Math.exp(-e.deltaY * 0.0015));
+  }, { passive: false });
   stage.addEventListener('contextmenu', (e) => e.preventDefault());
 
   // ---------- toolbar ----------
@@ -3278,28 +3347,43 @@ async function openPhotoDraw(ph, { onSaved, roomId } = {}) {
     onclick: () => { st.width = w; savePref(); markWidths(); },
   }, h('i', { style: { width: 6 + i * 6 + 'px', height: 6 + i * 6 + 'px' } })));
   const markWidths = () => widthBtns.forEach((b, i) => b.classList.toggle('on', DRAW_WIDTHS[i][0] === st.width));
-  const undoBtn = btn('', { icon: 'undo', alt: 'Rückgängig', onClick: () => { if (!strokes.length) return; redoStack.push(strokes.pop()); redraw(); updateButtons(); } });
-  const redoBtn = btn('', { icon: 'undo', cls: 'flip', alt: 'Wiederholen', onClick: () => { if (!redoStack.length) return; strokes.push(redoStack.pop()); redraw(); updateButtons(); } });
+  const undoBtn = btn('', { icon: 'undo', alt: 'Rückgängig', onClick: () => { if (!strokes.length) return; redoStack.push(strokes.pop()); requestRender(); updateButtons(); } });
+  const redoBtn = btn('', { icon: 'undo', cls: 'flip', alt: 'Wiederholen', onClick: () => { if (!redoStack.length) return; strokes.push(redoStack.pop()); requestRender(); updateButtons(); } });
   const clearBtn = btn('Alles entfernen', {
     icon: 'trash', sm: true, kind: 'ghost', onClick: async () => {
       if (!strokes.length) return;
       if (!(await confirmBox('Alle Zeichnungen entfernen?', sketch ? 'Das Blatt ist danach wieder leer.' : 'Das Foto wird wieder wie im Original angezeigt, wenn du danach „Fertig“ tippst.', 'Entfernen', true))) return;
       redoStack.push(...strokes.splice(0).reverse());
-      redraw(); updateButtons();
+      requestRender(); updateButtons();
     },
   });
-  const fitBtn = btn('', { icon: 'fit', alt: 'Ganzes Foto zeigen', cls: 'hidden', onClick: () => { view.z = 1; clampView(); apply(); } });
+  const fitBtn = btn('', { icon: 'fit', alt: sketch ? 'Ganze Breite zeigen' : 'Ganzes Foto zeigen', cls: 'hidden', onClick: () => {
+    const cy = (sh / 2 - view.ty) / scale();
+    view.z = 1;
+    if (sketch) view.ty = sh / 2 - cy * scale();
+    clampView(); requestRender();
+  } });
+  const pos = h('div', { class: 'de-pos small' });
+  const updatePos = () => {
+    if (!sketch) return;
+    const page = minH || W * 0.75, s = scale();
+    const at = Math.max(0, (sh / 2 - view.ty) / s);
+    pos.textContent = `Seite ${Math.min(Math.floor(at / page) + 1, Math.ceil(H / page))} von ${Math.max(1, Math.ceil(H / page))}`;
+  };
   const updateButtons = () => {
     undoBtn.disabled = !strokes.length;
     redoBtn.disabled = !redoStack.length;
     clearBtn.disabled = !strokes.length;
   };
-  const hint = h('div', { class: 'de-hint small' }, 'Mit dem Stift zeichnen · zwei Finger: zoomen und verschieben');
+  const hint = h('div', { class: 'de-hint small' }, sketch
+    ? 'Mit dem Stift zeichnen · mit dem Finger (ohne Stift: zwei Finger) nach unten scrollen – das Blatt wird automatisch länger'
+    : 'Mit dem Stift zeichnen · zwei Finger: zoomen und verschieben');
 
-  const ed = h('div', { class: 'draw-ed', role: 'dialog', 'aria-label': 'Foto bearbeiten' },
+  const ed = h('div', { class: 'draw-ed', role: 'dialog', 'aria-label': sketch ? 'Skizze' : 'Foto bearbeiten' },
     h('div', { class: 'de-top' },
       btn('', { icon: 'x', alt: 'Abbrechen', onClick: () => cancel() }),
       h('div', { class: 'grow de-title' }, sketch ? (ph.isNew ? 'Neue Skizze' : 'Skizze') : 'In Foto zeichnen'),
+      sketch ? pos : null,
       fitBtn, undoBtn, redoBtn,
       btn('Fertig', { icon: 'check', kind: 'primary', onClick: () => save() })),
     stage,
@@ -3318,6 +3402,7 @@ async function openPhotoDraw(ph, { onSaved, roomId } = {}) {
     if (e.key === 'Escape') { e.preventDefault(); cancel(); }
     else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); (e.shiftKey ? redoBtn : undoBtn).click(); }
     else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); redoBtn.click(); }
+    else if (sketch && (e.key === 'PageDown' || e.key === 'PageUp')) { e.preventDefault(); view.ty += (e.key === 'PageDown' ? -1 : 1) * sh * 0.8; clampView(); requestRender(); }
   };
   const onResize = () => layout(true);
   let releaseBack = () => {};
@@ -3331,39 +3416,41 @@ async function openPhotoDraw(ph, { onSaved, roomId } = {}) {
     ed.remove();
     try { bmp?.close?.(); } catch { /* ignore */ }
   };
-  const changed = () => (ph.isNew ? strokes.length > 0 : false) || JSON.stringify(strokes.map((s0) => [s0.t, s0.c, s0.w, s0.pts.length])) !== startSig;
+  const changed = () => (ph.isNew ? strokes.length > 0 : false) || sig() !== startSig;
   const cancel = async (fromBack) => {
-    if (changed() && !(await confirmBox('Zeichnung verwerfen?', 'Die Änderungen an diesem Foto werden nicht gespeichert.', 'Verwerfen', true))) {
+    if (changed() && !(await confirmBox(sketch ? 'Skizze verwerfen?' : 'Zeichnung verwerfen?', sketch ? 'Die Änderungen an dieser Skizze werden nicht gespeichert.' : 'Die Änderungen an diesem Foto werden nicht gespeichert.', 'Verwerfen', true))) {
       if (fromBack) releaseBack = backGuard(() => cancel(true));
       return;
     }
     close(fromBack);
   };
-  const render = async (q) => {
+  // the finished image: photo in its own size, sketch up to 1600 px wide and as long as drawn
+  const render = async (q, outH) => {
+    const k = sketch ? Math.min(1, 1600 / W) : 1;
+    const hh = outH || H;
     const out = document.createElement('canvas');
-    out.width = W; out.height = H;
+    out.width = Math.round(W * k); out.height = Math.round(hh * k);
     const octx = out.getContext('2d');
-    paintBg(octx);
-    for (const s0 of strokes) drawStroke(octx, s0, W, H);
+    if (bmp) octx.drawImage(bmp, 0, 0, out.width, out.height);
+    else { octx.fillStyle = '#ffffff'; octx.fillRect(0, 0, out.width, out.height); }
+    for (const s0 of strokes) drawStrokePx(octx, s0, k, sketch ? 0 : 1);
     const blob = await new Promise((r) => out.toBlob(r, 'image/jpeg', q));
+    const dims = { w: out.width, h: out.height };
     out.width = out.height = 0;
     if (!blob) throw new Error('Bild konnte nicht erzeugt werden.');
-    return blob;
+    return { blob, ...dims };
   };
   const saveSketch = async () => {
     if (!changed()) { close(); return; }
     const bb2 = busyBox('Skizze wird gespeichert …');
     try {
-      const blob = await render(0.9);
+      const finalH = Math.max(minH, Math.min(SKETCH_MAX, Math.ceil(contentBottom() + W * 0.05)));
+      const { blob, w: ow, h: oh } = await render(0.9, finalH);
       const res = await withTimeout(RT.assets.upload(blob, { type: 'image/jpeg' }), 120000, 'Speichern dauert zu lange');
-      const enc = strokes.map((s0) => ({ t: s0.t, c: s0.c, w: s0.w, p: encodePts(s0.pts) }));
-      if (ph.isNew) {
-        saveDoc(`projects/${S.pid}/photos/${uid('ph')}`, {
-          roomId, assetId: res.id, caption: 'Skizze', ts: Date.now(), w: W, h: H, bytes: res.sizeBytes || blob.size,
-          sketch: true, strokes: enc, editedAt: Date.now(),
-        });
-      } else {
-        patchDoc(`projects/${S.pid}/photos/${ph.id}`, { assetId: res.id, strokes: enc, editedAt: Date.now(), w: W, h: H, bytes: res.sizeBytes || blob.size });
+      const data = { assetId: res.id, strokes: encStrokes(), editedAt: Date.now(), w: ow, h: oh, h0: minH, sheetH: finalH, v: 2, bytes: res.sizeBytes || blob.size };
+      if (ph.isNew) saveDoc(`projects/${S.pid}/photos/${uid('ph')}`, { roomId, caption: 'Skizze', ts: Date.now(), sketch: true, ...data });
+      else {
+        patchDoc(`projects/${S.pid}/photos/${ph.id}`, data);
         if (ph.assetId) RT.assets.delete(ph.assetId).catch(() => {});
       }
       bb2.close();
@@ -3388,17 +3475,16 @@ async function openPhotoDraw(ph, { onSaved, roomId } = {}) {
         // back to the original photo
         patchDoc(path, { assetId: origId, origAssetId: null, strokes: null, editedAt: null, fullEditedAssetId: null, w: W, h: H });
       } else {
-        const blob = await render(0.86);
+        const { blob } = await render(0.86);
         const res = await withTimeout(RT.assets.upload(blob, { type: 'image/jpeg' }), 120000, 'Speichern dauert zu lange');
-        const enc = strokes.map((s0) => ({ t: s0.t, c: s0.c, w: s0.w, p: encodePts(s0.pts) }));
         // the same drawing on the camera file in full size (for the OneDrive folder)
         let fullEd = null;
         if (ph.fullAssetId) {
           bb2.set('Foto in Originalgröße wird gespeichert …');
-          try { fullEd = await renderFullEdited(ph.fullAssetId, strokes); }
+          try { fullEd = await renderFullEdited(ph.fullAssetId, strokes, W); }
           catch (e) { console.warn('full size drawing', e); }
         }
-        patchDoc(path, { assetId: res.id, origAssetId: origId, strokes: enc, editedAt: Date.now(), w: W, h: H, bytes: res.sizeBytes || blob.size, fullEditedAssetId: fullEd });
+        patchDoc(path, { assetId: res.id, origAssetId: origId, strokes: encStrokes(), editedAt: Date.now(), w: W, h: H, bytes: res.sizeBytes || blob.size, fullEditedAssetId: fullEd });
       }
       if (oldComposite) RT.assets.delete(oldComposite).catch(() => {});
       if (oldFull) RT.assets.delete(oldFull).catch(() => {});
@@ -3421,8 +3507,8 @@ async function openPhotoDraw(ph, { onSaved, roomId } = {}) {
   requestAnimationFrame(() => layout(false));
 }
 
-// Draws the strokes onto the full-size camera photo (strokes are stored relative to the image size).
-async function renderFullEdited(fullId, strokes) {
+// Draws the strokes onto the full-size camera photo (strokes in px of the working copy, width W).
+async function renderFullEdited(fullId, strokes, W) {
   const fb = await loadBitmap(await PLATFORM.fetchBlob(fullId));
   const FW = fb.width || fb.naturalWidth, FH = fb.height || fb.naturalHeight;
   const sc = Math.min(1, 6000 / Math.max(FW, FH));
@@ -3431,7 +3517,8 @@ async function renderFullEdited(fullId, strokes) {
   const ctx = c.getContext('2d');
   ctx.drawImage(fb, 0, 0, c.width, c.height);
   try { fb.close?.(); } catch { /* ignore */ }
-  for (const s0 of strokes) drawStroke(ctx, s0, c.width, c.height);
+  const k = c.width / W;
+  for (const s0 of strokes) drawStrokePx(ctx, s0, k, 1);
   const blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.92));
   c.width = c.height = 0;
   if (!blob) throw new Error('Bild konnte nicht erzeugt werden.');
@@ -3871,6 +3958,24 @@ async function photoForReport(ph, maxPx) {
   c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
   return { bytes: await canvasJpeg(c, 0.8), w: c.width, h: c.height };
 }
+// Sketch: full width in the report; a long sketch is cut into page-sized parts.
+async function sketchForReport(ph, maxPx) {
+  const bmp = await createImageBitmap(await PLATFORM.fetchBlob(ph.assetId));
+  const tw = Math.min(bmp.width, maxPx), sc = tw / bmp.width;
+  const sliceH = bmp.width * 1.25;
+  const n = bmp.height <= sliceH * 1.12 ? 1 : Math.ceil(bmp.height / sliceH - 0.04);
+  const parts = [];
+  for (let i = 0; i < n; i++) {
+    const sy = Math.round(i * sliceH), shh = i === n - 1 ? bmp.height - sy : Math.round(sliceH);
+    const c = document.createElement('canvas');
+    c.width = Math.round(tw); c.height = Math.max(1, Math.round(shh * sc));
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+    ctx.drawImage(bmp, 0, sy, bmp.width, shh, 0, 0, c.width, c.height);
+    parts.push({ bytes: await canvasJpeg(c, 0.85), w: c.width, h: c.height });
+  }
+  return parts;
+}
 async function logoForReport(p) {
   if (!p.logoAssetId) return null;
   try {
@@ -3884,7 +3989,7 @@ async function logoForReport(p) {
 // Collect all images once (shared by PDF and Word)
 async function collectImages(d, progress) {
   const o = d.o;
-  const img = { logo: null, cover: null, pages: new Map(), excerpts: new Map(), photos: new Map(), missing: 0 };
+  const img = { logo: null, cover: null, pages: new Map(), excerpts: new Map(), photos: new Map(), sketches: new Map(), missing: 0 };
   img.logo = await logoForReport(d.p);
   if (o.cover && d.p.coverAssetId) {
     progress('Titelbild wird vorbereitet …');
@@ -3914,7 +4019,10 @@ async function collectImages(d, progress) {
       }
       for (const ph of it.photos) {
         progress(`Foto ${++np}/${totalPh} wird vorbereitet …`);
-        try { img.photos.set(ph.id, await photoForReport(ph, maxPh)); } catch (e) { console.warn(e); img.missing++; }
+        try {
+          if (ph.sketch) img.sketches.set(ph.id, await sketchForReport(ph, maxPh));
+          else img.photos.set(ph.id, await photoForReport(ph, maxPh));
+        } catch (e) { console.warn(e); img.missing++; }
       }
     }
   }
@@ -4178,13 +4286,14 @@ async function buildPdf(d, img, progress) {
         W.table([{ label: 'Nr.', w: 0.1 }, { label: 'Gewerk', w: 0.2 }, { label: 'Beschreibung', w: 0.56 }, { label: 'Priorität', w: 0.14 }],
           it.defects.map((m) => [{ t: m.no, bold: true }, m.gewerk || '', m.text || '(ohne Beschreibung)', { t: PRIO[m.prio || 'mittel'], color: PRIO_C[m.prio || 'mittel'], bold: true }]), { size: 8.8 });
       }
-      if (o.photos && it.photos.length) {
-        W.text(`Fotos (${it.photos.length})`, { size: 9.5, bold: true, after: 5 });
+      const phs = it.photos.filter((x) => !x.sketch), sks = it.photos.filter((x) => x.sketch);
+      if (o.photos && phs.length) {
+        W.text(`Fotos (${phs.length})`, { size: 9.5, bold: true, after: 5 });
         const per = o.perRow === 3 ? 3 : 2, gap = 10;
         const cellW = (W.cw - gap * (per - 1)) / per;
         const maxH = per === 3 ? 125 : 185;
-        for (let k = 0; k < it.photos.length; k += per) {
-          const row = it.photos.slice(k, k + per);
+        for (let k = 0; k < phs.length; k += per) {
+          const row = phs.slice(k, k + per);
           const dims = row.map((ph) => { const im = img.photos.get(ph.id); return im ? sizeFit(im, cellW, maxH) : [cellW, 40]; });
           const caps = row.map((ph, j) => W.wrap(`Foto ${k + j + 1}${ph.caption ? ': ' + ph.caption : ''}`, F, 8.3, cellW));
           const rowH = Math.max(...dims.map((x) => x[1])) + 4 + Math.max(...caps.map((c) => c.length)) * 10.5 + 8;
@@ -4197,6 +4306,26 @@ async function buildPdf(d, img, progress) {
             caps[j].forEach((ln, q) => W.page.drawText(ln, { x, y: W.y - dims[j][1] - 12 - q * 10.5, size: 8.3, font: F, color: C.muted }));
           }
           W.y -= rowH;
+        }
+      }
+      if (o.photos && sks.length) {
+        const first = img.sketches.get(sks[0].id)?.[0];
+        W.ensure(18 + (first ? sizeFit(first, W.cw, 630)[1] + 26 : 30)); // heading stays with the sketch
+        W.text(sks.length > 1 ? `Skizzen (${sks.length})` : 'Skizze', { size: 9.5, bold: true, after: 5 });
+        for (let n = 0; n < sks.length; n++) {
+          const sk = sks[n], parts = img.sketches.get(sk.id) || [];
+          const label = `Skizze ${n + 1}${sk.caption && sk.caption !== 'Skizze' ? ': ' + sk.caption : ''}`;
+          if (!parts.length) { W.text(label + ' – nicht verfügbar', { size: 8.5, color: C.muted, after: 6 }); continue; }
+          for (let q = 0; q < parts.length; q++) {
+            const im = parts[q];
+            const [dw, dh] = sizeFit(im, W.cw, 630);
+            const cap = W.wrap(label + (parts.length > 1 ? ` (Teil ${q + 1}/${parts.length})` : ''), F, 8.3, W.cw);
+            const need = dh + 4 + cap.length * 10.5 + 8;
+            W.ensure(need);
+            await W.image(im, dw, dh, M.l);
+            cap.forEach((ln, j) => W.page.drawText(ln, { x: M.l, y: W.y - dh - 12 - j * 10.5, size: 8.3, font: F, color: C.muted }));
+            W.y -= need;
+          }
         }
       }
       W.y -= 10;
@@ -4340,13 +4469,14 @@ async function buildDocx(d, img, progress) {
         children.push(table([{ label: 'Nr.', w: 0.1 }, { label: 'Gewerk', w: 0.2 }, { label: 'Beschreibung', w: 0.56 }, { label: 'Priorität', w: 0.14 }],
           it.defects.map((m) => [{ t: m.no, bold: true }, m.gewerk || '', m.text || '(ohne Beschreibung)', { t: PRIO[m.prio || 'mittel'], bold: true, color: PRIO_HEX[m.prio || 'mittel'] }])));
       }
-      if (o.photos && it.photos.length) {
-        children.push(P(`Fotos (${it.photos.length})`, { bold: true, after: 60, keepNext: true }));
+      const phs = it.photos.filter((x) => !x.sketch), sks = it.photos.filter((x) => x.sketch);
+      if (o.photos && phs.length) {
+        children.push(P(`Fotos (${phs.length})`, { bold: true, after: 60, keepNext: true }));
         const per = o.perRow === 3 ? 3 : 2;
         const cw = Math.floor((PX - (per - 1) * 12) / per);
         const rows = [];
-        for (let k = 0; k < it.photos.length; k += per) {
-          const row = it.photos.slice(k, k + per);
+        for (let k = 0; k < phs.length; k += per) {
+          const row = phs.slice(k, k + per);
           const cells = row.map((ph, j) => {
             const im = img.photos.get(ph.id);
             return new TableCell({
@@ -4361,6 +4491,18 @@ async function buildDocx(d, img, progress) {
           rows.push(new TableRow({ cantSplit: true, children: cells }));
         }
         children.push(new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, borders: noBorders, rows }));
+      }
+      if (o.photos && sks.length) {
+        children.push(P(sks.length > 1 ? `Skizzen (${sks.length})` : 'Skizze', { bold: true, after: 60, keepNext: true }));
+        sks.forEach((sk, n) => {
+          const parts = img.sketches.get(sk.id) || [];
+          const label = `Skizze ${n + 1}${sk.caption && sk.caption !== 'Skizze' ? ': ' + sk.caption : ''}`;
+          if (!parts.length) { children.push(P(label + ' – nicht verfügbar', { color: '5B6676' })); return; }
+          parts.forEach((im, q) => {
+            children.push(new Paragraph({ keepNext: true, children: [image(im, PX, 820)] }));
+            children.push(P(label + (parts.length > 1 ? ` (Teil ${q + 1}/${parts.length})` : ''), { size: 16, color: '5B6676', after: 160 }));
+          });
+        });
       }
       children.push(P('', { after: 200 }));
     }
