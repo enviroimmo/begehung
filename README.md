@@ -110,7 +110,7 @@ Begehungs-App/
         0.01 Büro - Foto 1.jpg
         0.01 Büro - Foto 1 (bearbeitet).jpg   ← mit Zeichnung, volle Größe
         0.01 Büro - Foto 2.jpg
-        0.01 Büro - Skizze 1.jpg             ← Skizze auf weißem Blatt (wächst nach unten und rechts, im Bericht auf Seiten aufgeteilt)
+        0.01 Büro - Skizze 1.jpg             ← Skizze auf weißem Blatt (wächst in alle Richtungen, im Bericht auf Seiten aufgeteilt)
         Titelbild.jpg
 ```
 

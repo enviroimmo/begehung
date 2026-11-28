@@ -3120,8 +3120,8 @@ async function openPhotoDraw(ph, { onSaved, roomId } = {}) {
     return list.map((s0) => ({ t: s0.t, c: s0.c, lw: s0.w * ref * k, pts: decodePts(s0.p).map(([x, y]) => [x * ow * k, y * oh * k]) }));
   };
   const strokes = loadStrokes();
-  const encStrokes = () => strokes.map((s0) => sketch
-    ? { t: s0.t, c: s0.c, w: +(s0.lw / U).toFixed(5), p: encodePts(s0.pts.map(([x, y]) => [x / U, y / U])) }
+  const encStrokes = (offX = 0, offY = 0) => strokes.map((s0) => sketch
+    ? { t: s0.t, c: s0.c, w: +(s0.lw / U).toFixed(5), p: encodePts(s0.pts.map(([x, y]) => [(x - offX) / U, (y - offY) / U])) }
     : { t: s0.t, c: s0.c, w: +(s0.lw / Math.max(W, H)).toFixed(5), p: encodePts(s0.pts.map(([x, y]) => [x / W, y / H])) });
   const sig = () => JSON.stringify(strokes.map((s0) => [s0.t, s0.c, Math.round(s0.lw), s0.pts.length]));
   const startSig = sig();
@@ -3132,32 +3132,48 @@ async function openPhotoDraw(ph, { onSaved, roomId } = {}) {
   const savePref = () => { try { localStorage.setItem(DRAW_PREF_KEY, JSON.stringify(st)); } catch { /* ignore */ } };
   const lineWidth = () => st.width * (sketch ? U : Math.max(W, H));
 
-  // sketch size: at least the first page, otherwise as far as drawn (down and to the right)
-  const contentBottom = () => strokes.reduce((m, s0) => Math.max(m, ...s0.pts.map((p) => p[1] + s0.lw)), 0);
-  const contentRight = () => strokes.reduce((m, s0) => Math.max(m, ...s0.pts.map((p) => p[0] + s0.lw)), 0);
-  let minH = 0;
+  // ---------- sketch: endless sheet ----------
+  // The sketch starts on a first page. You can scroll freely in every direction, about two pages
+  // beyond what is drawn; drawing there makes the reachable area larger again.
+  let minH = 0, page = null;
   if (sketch) {
     if (ph.isNew) minH = Math.round(U * clamp(ph.ratio || 0.75, 0.5, 2));
     else if (ph.v === 2) minH = ph.h0 || (ph.sheetH ? Math.min(ph.sheetH, U * 0.75) : U * 0.75);
     else minH = Math.round(U * (ph.h || 1500) / (ph.w || 2000));
-    H = Math.max(minH, Math.ceil(contentBottom() + U * 0.05));
-    W = Math.max(U, Math.ceil(contentRight() + U * 0.05));
+    page = { x0: 0, y0: 0, x1: Math.max(U, (ph.v === 2 && ph.sheetW) || 0), y1: Math.max(minH, (ph.v === 2 && ph.sheetH) || 0) };
+    W = page.x1; H = page.y1;
   }
+  const strokeBox = (s0) => {
+    if (!s0.bb) {
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      for (const [x, y] of s0.pts) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+      const r = s0.lw / 2 + (s0.t === 'arrow' ? s0.lw * 4 : 0);
+      s0.bb = { x0: x0 - r, y0: y0 - r, x1: x1 + r, y1: y1 + r };
+    }
+    return s0.bb;
+  };
+  const contentBox = () => {
+    if (!strokes.length) return null;
+    const b = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
+    for (const s0 of strokes) { const q = strokeBox(s0); b.x0 = Math.min(b.x0, q.x0); b.y0 = Math.min(b.y0, q.y0); b.x1 = Math.max(b.x1, q.x1); b.y1 = Math.max(b.y1, q.y1); }
+    return b;
+  };
+  // the sketch as it will be saved: first page plus everything drawn (with a small margin)
+  const extent = () => {
+    const e = { ...page }, b = contentBox(), m = U * 0.05;
+    if (b) { e.x0 = Math.min(e.x0, b.x0 - m); e.y0 = Math.min(e.y0, b.y0 - m); e.x1 = Math.max(e.x1, b.x1 + m); e.y1 = Math.max(e.y1, b.y1 + m); }
+    return e;
+  };
   let maxHint = false;
   const maxNote = () => { if (!maxHint) { maxHint = true; toast('Die Skizze hat ihre maximale Größe erreicht. Für mehr Platz bitte eine neue Skizze beginnen.', 'info', 6000); } };
-  const grow = (axis, need) => {
-    if (!sketch) return;
-    if (axis === 'h') {
-      if (need <= H) return;
-      const nh = Math.min(SKETCH_MAX_H, SKETCH_MAX_AREA / W, Math.ceil(need));
-      if (nh <= H + 0.5) { maxNote(); return; }
-      H = Math.floor(nh);
-    } else {
-      if (need <= W) return;
-      const nw = Math.min(SKETCH_MAX_W, SKETCH_MAX_AREA / H, Math.ceil(need));
-      if (nw <= W + 0.5) { maxNote(); return; }
-      W = Math.floor(nw);
-    }
+  // where you can scroll to: the sketch plus about two pages around it (less near the maximum size)
+  const reach = () => {
+    const e = extent(), w = e.x1 - e.x0, hh = e.y1 - e.y0;
+    let mx = Math.max(0, Math.min(U * 2, (SKETCH_MAX_W - w) / 2));
+    let my = Math.max(0, Math.min(U * 2, (SKETCH_MAX_H - hh) / 2));
+    for (let i = 0; i < 30 && (w + 2 * mx) * (hh + 2 * my) > SKETCH_MAX_AREA; i++) { mx *= 0.8; my *= 0.8; }
+    if ((w + 2 * mx) * (hh + 2 * my) > SKETCH_MAX_AREA) { mx = 0; my = 0; }
+    return { x0: e.x0 - mx, y0: e.y0 - my, x1: e.x1 + mx, y1: e.y1 + my, e, limited: mx < U * 1.99 || my < U * 1.99 };
   };
 
   // ---------- canvases (screen size) ----------
@@ -3173,9 +3189,23 @@ async function openPhotoDraw(ph, { onSaved, roomId } = {}) {
   const renderBase = () => {
     bctx.setTransform(1, 0, 0, 1, 0, 0);
     bctx.clearRect(0, 0, base.width, base.height);
-    setT(bctx);
-    if (bmp) { bctx.imageSmoothingQuality = 'high'; bctx.drawImage(bmp, 0, 0, W, H); }
-    else { bctx.fillStyle = '#ffffff'; bctx.fillRect(0, 0, W, H); }
+    if (sketch) {
+      // white where you can draw, light grey beyond; a fine dot grid shows the movement while scrolling
+      bctx.fillStyle = '#c9cfd6'; bctx.fillRect(0, 0, base.width, base.height);
+      setT(bctx);
+      const R = reach(), s = scale();
+      bctx.fillStyle = '#ffffff'; bctx.fillRect(R.x0, R.y0, R.x1 - R.x0, R.y1 - R.y0);
+      let g = U * 0.05;
+      while (g * s < 22) g *= 2;
+      const vx0 = Math.max(R.x0, -view.tx / s), vy0 = Math.max(R.y0, -view.ty / s);
+      const vx1 = Math.min(R.x1, (sw - view.tx) / s), vy1 = Math.min(R.y1, (sh - view.ty) / s);
+      const d = 2.4 / s;
+      bctx.fillStyle = '#c3cbd5';
+      for (let x = Math.ceil(vx0 / g) * g; x <= vx1; x += g) for (let y = Math.ceil(vy0 / g) * g; y <= vy1; y += g) bctx.fillRect(x - d / 2, y - d / 2, d, d);
+    } else {
+      setT(bctx);
+      bctx.imageSmoothingQuality = 'high'; bctx.drawImage(bmp, 0, 0, W, H);
+    }
     const blur = sketch ? 0 : scale() * dpr;
     for (const s0 of strokes) drawStrokePx(bctx, s0, 1, blur);
   };
@@ -3200,23 +3230,29 @@ async function openPhotoDraw(ph, { onSaved, roomId } = {}) {
 
   // ---------- view (fit, zoom, pan, endless sheet) ----------
   const layout = (keep) => {
-    const prev = scale(), cy = (sh / 2 - view.ty) / (prev || 1);
+    const prev = scale(), cx = (sw / 2 - view.tx) / (prev || 1), cy = (sh / 2 - view.ty) / (prev || 1);
     sizeCanvases();
     view.s0 = sketch ? Math.max(0.01, (sw - 24) / U) : Math.max(0.01, Math.min((sw - 16) / W, (sh - 16) / H));
     if (!keep) { view.z = 1; view.ty = sketch ? 12 : 0; view.tx = sketch ? 12 : 0; }
-    else if (sketch) view.ty = sh / 2 - cy * scale();
+    else if (sketch) { view.tx = sw / 2 - cx * scale(); view.ty = sh / 2 - cy * scale(); }
     clampView();
     requestRender();
   };
-  // smallest zoom: photo = whole photo; sketch = whole sheet at a glance (overview)
-  const minZ = () => sketch ? clamp(Math.min(1, (sw - 24) / (W * view.s0), (sh - 24) / (H * view.s0)), 0.04, 1) : 1;
+  // smallest zoom: photo = whole photo; sketch = the whole sketch at a glance (overview)
+  const minZ = () => {
+    if (!sketch) return 1;
+    const e = extent();
+    return clamp(Math.min(1, (sw - 24) / ((e.x1 - e.x0) * view.s0), (sh - 24) / ((e.y1 - e.y0) * view.s0)), 0.04, 1);
+  };
   const clampView = () => {
     const s = scale();
     const dw = W * s, dh = H * s;
     if (sketch) {
-      const m = 12;
-      view.tx = dw <= sw - 2 * m ? (view.z < 0.999 ? (sw - dw) / 2 : m) : clamp(view.tx, sw - dw - m, m);
-      view.ty = dh <= sh - 2 * m ? (view.z < 0.999 ? (sh - dh) / 2 : m) : clamp(view.ty, sh - dh - m, m);
+      // the screen stays inside the reachable area; if that is smaller than the screen, it is centred
+      const R = reach(), rw = (R.x1 - R.x0) * s, rh = (R.y1 - R.y0) * s;
+      view.tx = rw <= sw ? (sw - rw) / 2 - R.x0 * s : clamp(view.tx, sw - R.x1 * s, -R.x0 * s);
+      view.ty = rh <= sh ? (sh - rh) / 2 - R.y0 * s : clamp(view.ty, sh - R.y1 * s, -R.y0 * s);
+      if (R.limited) maxNote();
     } else {
       view.tx = dw <= sw ? (sw - dw) / 2 : clamp(view.tx, sw - dw - 40, 40);
       view.ty = dh <= sh ? (sh - dh) / 2 : clamp(view.ty, sh - dh - 40, 40);
@@ -3224,15 +3260,8 @@ async function openPhotoDraw(ph, { onSaved, roomId } = {}) {
     fitBtn.classList.toggle('hidden', Math.abs(view.z - 1) < 0.001);
     updatePos();
   };
-  // scrolling (finger, mouse wheel): past the bottom or the right edge the sketch grows
-  const panTo = (tx, ty, allowGrow = true) => {
-    if (sketch && allowGrow) {
-      const s = scale(), m = 12;
-      // not in the overview (whole sheet smaller than the screen): there scrolling only moves the view
-      if ((view.z >= 0.95 || H * s >= sh - 2 * m - 1) && ty + H * s < sh - m) grow('h', (sh - m - ty) / s);
-      const over = (sw - m) - (tx + W * s) - 40; // a little slack, so a slightly slanted swipe does not widen the sheet
-      if ((view.z >= 0.95 || W * s >= sw - 2 * m - 1) && over > 0) grow('w', W + over / s);
-    }
+  // scrolling (finger, mouse wheel)
+  const panTo = (tx, ty) => {
     view.tx = tx; view.ty = ty;
     clampView(); requestRender();
   };
@@ -3263,20 +3292,22 @@ async function openPhotoDraw(ph, { onSaved, roomId } = {}) {
   const touches = new Map(); // fingers on the screen
   let gesture = null;
   let fling = null;
-  const toSheet = (e) => {
+  const area = () => (sketch ? reach() : { x0: 0, y0: 0, x1: W, y1: H });
+  const toSheet = (e, a = area()) => {
     const r = stage.getBoundingClientRect(), s = scale();
     const x = (e.clientX - r.left - view.tx) / s;
     const y = (e.clientY - r.top - view.ty) / s;
-    return [clamp(x, 0, W), clamp(y, 0, H)];
+    return [clamp(x, a.x0, a.x1), clamp(y, a.y0, a.y1)];
   };
   const onSheet = (e) => {
-    const r = stage.getBoundingClientRect(), s = scale();
+    const r = stage.getBoundingClientRect(), s = scale(), a = area();
     const x = (e.clientX - r.left - view.tx) / s, y = (e.clientY - r.top - view.ty) / s;
-    return x >= 0 && y >= 0 && x <= W && y <= H;
+    return x >= a.x0 && y >= a.y0 && x <= a.x1 && y <= a.y1;
   };
   const startStroke = (e) => {
     if (!onSheet(e)) return false; // started next to the sheet (e.g. in the overview)
-    cur = { t: st.tool, c: st.color, lw: lineWidth(), pts: [toSheet(e)], pid: e.pointerId };
+    const a = area();
+    cur = { t: st.tool, c: st.color, lw: lineWidth(), pts: [toSheet(e, a)], pid: e.pointerId, area: a };
     renderLive();
     return true;
   };
@@ -3285,7 +3316,7 @@ async function openPhotoDraw(ph, { onSaved, roomId } = {}) {
     const evs = typeof e.getCoalescedEvents === 'function' ? e.getCoalescedEvents() : [e];
     const step = 1.2 / scale();
     for (const ev of (evs.length ? evs : [e])) {
-      const p = toSheet(ev);
+      const p = toSheet(ev, cur.area);
       if (cur.t === 'arrow') { cur.pts = [cur.pts[0], p]; continue; }
       const last = cur.pts[cur.pts.length - 1];
       if (Math.hypot(p[0] - last[0], p[1] - last[1]) >= step) cur.pts.push(p);
@@ -3305,14 +3336,10 @@ async function openPhotoDraw(ph, { onSaved, roomId } = {}) {
     }
     delete s0.pid;
     delete s0.touch;
+    delete s0.area;
     strokes.push(s0);
     redoStack.length = 0;
-    if (sketch) {
-      // keep room below and, when drawing at the right edge, to the right
-      grow('h', Math.max(...s0.pts.map((p) => p[1])) + U * 0.25);
-      const mx = Math.max(...s0.pts.map((p) => p[0]));
-      if (mx > W - U * 0.06) grow('w', mx + U * 0.25);
-    }
+    if (sketch) clampView(); // the reachable area follows the drawing
     requestRender();
     updateButtons();
   };
@@ -3475,16 +3502,20 @@ async function openPhotoDraw(ph, { onSaved, roomId } = {}) {
     if (sketch) { view.tx = sw / 2 - cx * scale(); view.ty = sh / 2 - cy * scale(); }
     clampView(); requestRender();
   } });
-  const overviewBtn = sketch ? btn('', { icon: 'overview', alt: 'Übersicht: ganze Skizze zeigen', onClick: () => { view.z = minZ(); clampView(); requestRender(); } }) : null;
+  const overviewBtn = sketch ? btn('', { icon: 'overview', alt: 'Übersicht: ganze Skizze zeigen', onClick: () => {
+    const e = extent();
+    view.z = minZ();
+    const s = scale();
+    view.tx = sw / 2 - (e.x0 + e.x1) / 2 * s; view.ty = sh / 2 - (e.y0 + e.y1) / 2 * s;
+    clampView(); requestRender();
+  } }) : null;
   const pos = h('div', { class: 'de-pos small' });
   const updatePos = () => {
     if (!sketch) return;
-    const pw = U, ph0 = minH || U * 0.75, s = scale();
-    const rows = Math.max(1, Math.ceil(H / ph0 - 0.02)), cols = Math.max(1, Math.ceil(W / pw - 0.02));
-    if (view.z < 0.999 && (sw - 24) >= W * s - 1 && (sh - 24) >= H * s - 1) { pos.textContent = cols > 1 ? `Übersicht · ${cols} × ${rows} Seiten` : `Übersicht · ${rows} ${rows > 1 ? 'Seiten' : 'Seite'}`; return; }
-    const ay = Math.max(0, (sh / 2 - view.ty) / s), ax = Math.max(0, (sw / 2 - view.tx) / s);
-    const row = Math.min(Math.floor(ay / ph0) + 1, rows), col = Math.min(Math.floor(ax / pw) + 1, cols);
-    pos.textContent = `Seite ${row} von ${rows}` + (cols > 1 ? ` · Spalte ${col} von ${cols}` : '');
+    const e = extent();
+    const cols = Math.max(1, Math.ceil((e.x1 - e.x0) / U - 0.03)), rows = Math.max(1, Math.ceil((e.y1 - e.y0) / (minH || U * 0.75) - 0.03));
+    const size = cols * rows > 1 ? `${cols} × ${rows} Seiten` : '1 Seite';
+    pos.textContent = (minZ() < 0.999 && view.z <= minZ() + 0.002 ? 'Übersicht · ' : 'Skizze: ') + size;
   };
   const updateButtons = () => {
     undoBtn.disabled = !strokes.length;
@@ -3498,7 +3529,7 @@ async function openPhotoDraw(ph, { onSaved, roomId } = {}) {
   });
   const markFinger = () => {
     fingerBtn.classList.toggle('on', fingerDraws);
-    const grows = sketch ? ' – nach unten oder rechts wächst das Blatt mit' : '';
+    const grows = sketch ? ' in alle Richtungen – das Blatt wächst mit' : '';
     hint.textContent = (fingerDraws
       ? 'Stift oder Finger zeichnen · zwei Finger: scrollen' + grows
       : 'Stift zeichnet · Finger: scrollen' + grows)
@@ -3552,7 +3583,7 @@ async function openPhotoDraw(ph, { onSaved, roomId } = {}) {
     close(fromBack);
   };
   // the finished image: photo in its own size; sketch 1600 px per page width (smaller for very big sketches)
-  const render = async (q, outW, outH) => {
+  const render = async (q, outW, outH, offX = 0, offY = 0) => {
     const ww = outW || W, hh = outH || H;
     const k = sketch ? Math.min(0.8, Math.sqrt(30e6 / (ww * hh))) : 1;
     const out = document.createElement('canvas');
@@ -3560,7 +3591,9 @@ async function openPhotoDraw(ph, { onSaved, roomId } = {}) {
     const octx = out.getContext('2d');
     if (bmp) octx.drawImage(bmp, 0, 0, out.width, out.height);
     else { octx.fillStyle = '#ffffff'; octx.fillRect(0, 0, out.width, out.height); }
+    octx.setTransform(1, 0, 0, 1, -offX * k, -offY * k);
     for (const s0 of strokes) drawStrokePx(octx, s0, k, sketch ? 0 : 1);
+    octx.setTransform(1, 0, 0, 1, 0, 0);
     const blob = await new Promise((r) => out.toBlob(r, 'image/jpeg', q));
     const dims = { w: out.width, h: out.height };
     out.width = out.height = 0;
@@ -3571,11 +3604,13 @@ async function openPhotoDraw(ph, { onSaved, roomId } = {}) {
     if (!changed()) { close(); return; }
     const bb2 = busyBox('Skizze wird gespeichert …');
     try {
-      const finalH = Math.max(minH, Math.min(H, Math.ceil(contentBottom() + U * 0.05)));
-      const finalW = Math.max(U, Math.min(W, Math.ceil(contentRight() + U * 0.05)));
-      const { blob, w: ow, h: oh } = await render(0.9, finalW, finalH);
+      // keep the first page and everything drawn (plus a small margin); empty space around it is cut off
+      const e = extent();
+      const left = Math.floor(e.x0), top = Math.floor(e.y0);
+      const finalW = Math.ceil(e.x1) - left, finalH = Math.ceil(e.y1) - top;
+      const { blob, w: ow, h: oh } = await render(0.9, finalW, finalH, left, top);
       const res = await withTimeout(RT.assets.upload(blob, { type: 'image/jpeg' }), 120000, 'Speichern dauert zu lange');
-      const data = { assetId: res.id, strokes: encStrokes(), editedAt: Date.now(), w: ow, h: oh, h0: minH, sheetW: finalW, sheetH: finalH, v: 2, bytes: res.sizeBytes || blob.size };
+      const data = { assetId: res.id, strokes: encStrokes(left, top), editedAt: Date.now(), w: ow, h: oh, h0: minH, sheetW: finalW, sheetH: finalH, v: 2, bytes: res.sizeBytes || blob.size };
       if (ph.isNew) saveDoc(`projects/${S.pid}/photos/${uid('ph')}`, { roomId, caption: 'Skizze', ts: Date.now(), sketch: true, ...data });
       else {
         patchDoc(`projects/${S.pid}/photos/${ph.id}`, data);
@@ -3627,7 +3662,8 @@ async function openPhotoDraw(ph, { onSaved, roomId } = {}) {
     }
   };
 
-  ed._state = () => ({ W: Math.round(W), H: Math.round(H), z: +view.z.toFixed(3), n: strokes.length, fingerDraws }); // for checks
+  ed._state = () => ({ ...(sketch ? (() => { const e = extent(); return { W: Math.round(e.x1 - e.x0), H: Math.round(e.y1 - e.y0) }; })() : { W, H }), z: +view.z.toFixed(3), n: strokes.length, fingerDraws,
+    first: strokes[0] ? [Math.round(view.tx + strokes[0].pts[0][0] * scale()), Math.round(view.ty + strokes[0].pts[0][1] * scale())] : null }); // for checks
   document.body.append(ed);
   document.addEventListener('keydown', onKey, true);
   window.addEventListener('resize', onResize);
