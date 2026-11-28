@@ -603,6 +603,7 @@ const ICONS = {
   trash: '<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/>',
   camera: '<path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/>',
   image: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>',
+  hand: '<path d="M8 13V5.5a1.5 1.5 0 013 0V12"/><path d="M11 11.5V4.5a1.5 1.5 0 013 0V12"/><path d="M14 11.5V6.5a1.5 1.5 0 013 0V15a6 6 0 01-6 6h-1a6 6 0 01-5-2.7L3.3 15a1.6 1.6 0 012.6-1.8L8 15"/>',
   overview: '<rect x="3" y="3" width="18" height="18" rx="2"/><rect x="7.5" y="7.5" width="9" height="9" rx="1"/><path d="M3 9h4.5M16.5 9H21M3 15h4.5M16.5 15H21"/>',
   fit: '<path d="M8 3H5a2 2 0 00-2 2v3M21 8V5a2 2 0 00-2-2h-3M3 16v3a2 2 0 002 2h3M16 21h3a2 2 0 002-2v-3"/>',
   zin: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M11 8v6M8 11h6"/>',
@@ -3127,7 +3128,7 @@ async function openPhotoDraw(ph, { onSaved, roomId } = {}) {
   const redoStack = [];
   let pref = {};
   try { pref = JSON.parse(localStorage.getItem(DRAW_PREF_KEY) || '{}') || {}; } catch { /* ignore */ }
-  const st = { tool: pref.tool === 'arrow' ? 'arrow' : 'pen', color: DRAW_COLORS.some(([c]) => c === pref.color) ? pref.color : DRAW_COLORS[0][0], width: DRAW_WIDTHS.some(([w]) => w === pref.width) ? pref.width : DRAW_WIDTHS[1][0] };
+  const st = { tool: pref.tool === 'arrow' ? 'arrow' : 'pen', color: DRAW_COLORS.some(([c]) => c === pref.color) ? pref.color : DRAW_COLORS[0][0], width: DRAW_WIDTHS.some(([w]) => w === pref.width) ? pref.width : DRAW_WIDTHS[1][0], finger: typeof pref.finger === 'boolean' ? pref.finger : undefined };
   const savePref = () => { try { localStorage.setItem(DRAW_PREF_KEY, JSON.stringify(st)); } catch { /* ignore */ } };
   const lineWidth = () => st.width * (sketch ? U : Math.max(W, H));
 
@@ -3224,12 +3225,13 @@ async function openPhotoDraw(ph, { onSaved, roomId } = {}) {
     updatePos();
   };
   // scrolling (finger, mouse wheel): past the bottom or the right edge the sketch grows
-  const panTo = (tx, ty) => {
-    if (sketch && view.z >= 0.999) {
+  const panTo = (tx, ty, allowGrow = true) => {
+    if (sketch && allowGrow) {
       const s = scale(), m = 12;
-      if (ty + H * s < sh - m) grow('h', (sh - m - ty) / s);
+      // not in the overview (whole sheet smaller than the screen): there scrolling only moves the view
+      if ((view.z >= 0.95 || H * s >= sh - 2 * m - 1) && ty + H * s < sh - m) grow('h', (sh - m - ty) / s);
       const over = (sw - m) - (tx + W * s) - 40; // a little slack, so a slightly slanted swipe does not widen the sheet
-      if (over > 0) grow('w', W + over / s);
+      if ((view.z >= 0.95 || W * s >= sw - 2 * m - 1) && over > 0) grow('w', W + over / s);
     }
     view.tx = tx; view.ty = ty;
     clampView(); requestRender();
@@ -3245,15 +3247,27 @@ async function openPhotoDraw(ph, { onSaved, roomId } = {}) {
   };
 
   // ---------- pointer handling ----------
-  let penSeen = false;
+  // Stylus draws. Fingers scroll and zoom – once a stylus has been used on this device;
+  // before that one finger draws (toggle "Mit Finger zeichnen"). Large contacts (hand) are ignored.
+  const PEN_KEY = 'begehung.penUsed';
+  let penUsed = false;
+  try { penUsed = localStorage.getItem(PEN_KEY) === '1'; } catch { /* ignore */ }
+  let fingerDraws = st.finger === true || (st.finger !== false && !penUsed);
+  const markPen = () => {
+    if (penUsed) return;
+    penUsed = true;
+    try { localStorage.setItem(PEN_KEY, '1'); } catch { /* ignore */ }
+    if (st.finger !== true) { fingerDraws = false; markFinger(); }
+  };
   let cur = null; // stroke being drawn
-  const touches = new Map();
+  const touches = new Map(); // fingers on the screen
   let gesture = null;
+  let fling = null;
   const toSheet = (e) => {
     const r = stage.getBoundingClientRect(), s = scale();
     const x = (e.clientX - r.left - view.tx) / s;
     const y = (e.clientY - r.top - view.ty) / s;
-    return sketch ? [clamp(x, 0, W), clamp(y, 0, H)] : [clamp(x, 0, W), clamp(y, 0, H)];
+    return [clamp(x, 0, W), clamp(y, 0, H)];
   };
   const onSheet = (e) => {
     const r = stage.getBoundingClientRect(), s = scale();
@@ -3290,6 +3304,7 @@ async function openPhotoDraw(ph, { onSaved, roomId } = {}) {
       if (Math.hypot(b[0] - a[0], b[1] - a[1]) * scale() < 8) return;
     }
     delete s0.pid;
+    delete s0.touch;
     strokes.push(s0);
     redoStack.length = 0;
     if (sketch) {
@@ -3301,69 +3316,124 @@ async function openPhotoDraw(ph, { onSaved, roomId } = {}) {
     requestRender();
     updateButtons();
   };
-  const startGesture = () => {
+  const stopFling = () => { if (fling) { cancelAnimationFrame(fling.raf); fling = null; } };
+  const centroid = () => {
     const pts = [...touches.values()];
-    if (pts.length >= 2) {
-      const [a, b] = pts;
-      gesture = { kind: 'pinch', d0: Math.hypot(a.x - b.x, a.y - b.y) || 1, z0: view.z, cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2, tx0: view.tx, ty0: view.ty };
-    } else if (pts.length === 1) {
-      gesture = { kind: 'pan', x0: pts[0].x, y0: pts[0].y, tx0: view.tx, ty0: view.ty };
-    } else gesture = null;
+    const n = pts.length || 1;
+    return { x: pts.reduce((a, q) => a + q.x, 0) / n, y: pts.reduce((a, q) => a + q.y, 0) / n, d: pts.length >= 2 ? Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) || 1 : 0, n: pts.length };
   };
+  // (re)start the gesture from the fingers now on the screen – no jump when a finger is added or lifted
+  const startGesture = () => {
+    const c = centroid();
+    gesture = c.n ? { n: c.n, x0: c.x, y0: c.y, d0: c.d, tx0: view.tx, ty0: view.ty, z0: view.z, zoom: gesture?.zoom && c.n >= 2, samples: [] } : null;
+  };
+  const moveGesture = () => {
+    if (!gesture) return;
+    const c = centroid();
+    if (c.n !== gesture.n) { startGesture(); return; }
+    const r = stage.getBoundingClientRect();
+    if (c.n >= 2) {
+      const ratio = c.d / gesture.d0;
+      // two fingers: scroll; only a clear spread/pinch zooms (fingers never stay exactly apart)
+      if (!gesture.zoom && Math.abs(Math.log(ratio)) > 0.15) { gesture.zoom = true; Object.assign(gesture, { px: c.x, py: c.y, pd: c.d }); return; }
+      if (gesture.zoom) {
+        // step by step: the point between the fingers stays under the fingers
+        let f = c.d / gesture.pd;
+        if (view.z < 1) f = Math.pow(f, 2.4); // below normal size zoom faster, so the overview is quickly reached
+        const s1 = scale();
+        const sx = (gesture.px - r.left - view.tx) / s1, sy = (gesture.py - r.top - view.ty) / s1;
+        view.z = clamp(view.z * f, minZ(), 8);
+        const s2 = scale();
+        view.tx = (c.x - r.left) - sx * s2;
+        view.ty = (c.y - r.top) - sy * s2;
+        Object.assign(gesture, { px: c.x, py: c.y, pd: c.d });
+        clampView(); requestRender();
+        return;
+      }
+    }
+    panTo(gesture.tx0 + (c.x - gesture.x0), gesture.ty0 + (c.y - gesture.y0));
+    const now = performance.now();
+    gesture.samples.push([now, c.x, c.y]);
+    while (gesture.samples.length > 2 && now - gesture.samples[0][0] > 90) gesture.samples.shift();
+  };
+  // a quick swipe keeps scrolling for a moment
+  const startFling = (g) => {
+    if (!g || g.zoom || g.samples.length < 2) return;
+    const [t0, x0, y0] = g.samples[0], [t1, x1, y1] = g.samples[g.samples.length - 1];
+    const dt = t1 - t0;
+    if (dt <= 0 || performance.now() - t1 > 60) return;
+    let vx = (x1 - x0) / dt, vy = (y1 - y0) / dt;
+    const sp = Math.hypot(vx, vy);
+    if (sp < 0.35) return;
+    if (sp > 3.5) { vx *= 3.5 / sp; vy *= 3.5 / sp; }
+    let last = performance.now();
+    const step = () => {
+      const now = performance.now(), d = Math.min(40, now - last);
+      last = now;
+      panTo(view.tx + vx * d, view.ty + vy * d, false); // the swing stops at the edge; only the finger makes the sheet bigger
+      const f = Math.pow(0.94, d / 16);
+      vx *= f; vy *= f;
+      if (Math.hypot(vx, vy) < 0.03) { fling = null; return; }
+      fling.raf = requestAnimationFrame(step);
+    };
+    fling = { raf: requestAnimationFrame(step) };
+  };
+  const isPalm = (e) => (e.width || 0) > 48 || (e.height || 0) > 48;
   stage.addEventListener('pointerdown', (e) => {
-    if (e.pointerType === 'pen') penSeen = true;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     e.preventDefault();
-    try { stage.setPointerCapture(e.pointerId); } catch { /* ignore */ }
+    stopFling();
     if (e.pointerType === 'touch') {
+      if (cur && !cur.touch) return; // pen is drawing – ignore the hand
+      if (isPalm(e)) return;
+      try { stage.setPointerCapture(e.pointerId); } catch { /* ignore */ }
       touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      if (cur && cur.touch) endStroke(false); // a second finger turns the touch stroke into scrolling / zooming
-      if (cur) return; // pen is drawing – ignore the palm
-      if (penSeen || touches.size > 1) { startGesture(); return; }
-      if (startStroke(e)) cur.touch = true;
-      else startGesture(); // finger next to the sheet: move the view instead
+      if (cur && cur.touch) { endStroke(false); startGesture(); return; } // second finger: scroll / zoom instead
+      if (touches.size === 1 && fingerDraws && startStroke(e)) { cur.touch = true; return; }
+      startGesture();
       return;
     }
+    try { stage.setPointerCapture(e.pointerId); } catch { /* ignore */ }
+    if (e.pointerType === 'pen') markPen();
     if (cur) endStroke(true);
     startStroke(e);
   });
   stage.addEventListener('pointermove', (e) => {
-    if (e.pointerType === 'touch' && touches.has(e.pointerId)) {
-      touches.get(e.pointerId).x = e.clientX; touches.get(e.pointerId).y = e.clientY;
+    if (e.pointerType === 'pen' && !e.buttons) markPen(); // stylus hovering above the screen
+    if (e.pointerType === 'touch') {
+      const tp = touches.get(e.pointerId);
+      if (!tp) return;
+      tp.x = e.clientX; tp.y = e.clientY;
       if (cur && cur.touch && cur.pid === e.pointerId) { moveStroke(e); return; }
-      if (!gesture) return;
-      const pts = [...touches.values()];
-      if (gesture.kind === 'pinch' && pts.length >= 2) {
-        const [a, b] = pts;
-        const d = Math.hypot(a.x - b.x, a.y - b.y) || 1;
-        const cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2;
-        const nz = clamp(gesture.z0 * d / gesture.d0, minZ(), 8);
-        const r = stage.getBoundingClientRect();
-        const px0 = gesture.cx - r.left, py0 = gesture.cy - r.top;
-        view.z = nz;
-        view.tx = (cx - r.left) - (px0 - gesture.tx0) * (nz / gesture.z0);
-        view.ty = (cy - r.top) - (py0 - gesture.ty0) * (nz / gesture.z0);
-        clampView(); requestRender();
-      } else if (gesture.kind === 'pan' && pts.length === 1) {
-        panTo(gesture.tx0 + (pts[0].x - gesture.x0), gesture.ty0 + (pts[0].y - gesture.y0));
-      }
+      moveGesture();
       return;
     }
     if (cur && cur.pid === e.pointerId) moveStroke(e);
   });
   const up = (e, cancel) => {
     if (e.pointerType === 'touch') {
+      if (!touches.has(e.pointerId)) return;
       touches.delete(e.pointerId);
-      if (cur && cur.touch && cur.pid === e.pointerId) { endStroke(!cancel); return; }
+      if (cur && cur.touch && cur.pid === e.pointerId) { endStroke(!cancel); gesture = null; return; }
+      const g = gesture;
       startGesture();
+      if (!touches.size && g?.zoom && Math.abs(view.z - 1) < 0.07) {
+        // close to the normal size: snap to it (keeps the centre)
+        const cx = (sw / 2 - view.tx) / scale(), cyy = (sh / 2 - view.ty) / scale();
+        view.z = 1; view.tx = sw / 2 - cx * scale(); view.ty = sh / 2 - cyy * scale();
+        clampView(); requestRender();
+      }
+      if (!touches.size && !cancel) startFling(g);
       return;
     }
     if (cur && cur.pid === e.pointerId) endStroke(!cancel);
   };
   stage.addEventListener('pointerup', (e) => up(e, false));
   stage.addEventListener('pointercancel', (e) => up(e, true));
+  stage.addEventListener('lostpointercapture', (e) => { if (e.pointerType === 'touch' && touches.has(e.pointerId)) up(e, true); });
   stage.addEventListener('wheel', (e) => {
     e.preventDefault();
+    stopFling();
     if (sketch && !e.ctrlKey && !e.metaKey) {
       const dx = e.shiftKey && !e.deltaX ? e.deltaY : e.deltaX, dy = e.shiftKey && !e.deltaX ? 0 : e.deltaY;
       panTo(view.tx - dx, view.ty - dy);
@@ -3421,9 +3491,19 @@ async function openPhotoDraw(ph, { onSaved, roomId } = {}) {
     redoBtn.disabled = !redoStack.length;
     clearBtn.disabled = !strokes.length;
   };
-  const hint = h('div', { class: 'de-hint small' }, sketch
-    ? 'Mit dem Stift zeichnen · mit dem Finger (ohne Stift: zwei Finger) nach unten oder rechts scrollen – das Blatt wächst mit · zwei Finger zusammenziehen: Übersicht'
-    : 'Mit dem Stift zeichnen · zwei Finger: zoomen und verschieben');
+  const hint = h('div', { class: 'de-hint small' });
+  const fingerBtn = btn('Mit Finger zeichnen', {
+    icon: 'hand', sm: true, title: 'Ein: ein Finger zeichnet (zum Scrollen zwei Finger). Aus: Finger scrollen, nur der Stift zeichnet.',
+    onClick: () => { fingerDraws = !fingerDraws; st.finger = fingerDraws; savePref(); markFinger(); },
+  });
+  const markFinger = () => {
+    fingerBtn.classList.toggle('on', fingerDraws);
+    const grows = sketch ? ' – nach unten oder rechts wächst das Blatt mit' : '';
+    hint.textContent = (fingerDraws
+      ? 'Stift oder Finger zeichnen · zwei Finger: scrollen' + grows
+      : 'Stift zeichnet · Finger: scrollen' + grows)
+      + ' · zwei Finger auseinander/zusammen: zoomen' + (sketch ? ' bis zur Übersicht' : '');
+  };
 
   const ed = h('div', { class: 'draw-ed', role: 'dialog', 'aria-label': sketch ? 'Skizze' : 'Foto bearbeiten' },
     h('div', { class: 'de-top' },
@@ -3438,9 +3518,10 @@ async function openPhotoDraw(ph, { onSaved, roomId } = {}) {
       h('div', { class: 'de-colors' }, colorBtns),
       h('div', { class: 'de-widths' }, widthBtns),
       h('div', { class: 'grow' }),
+      fingerBtn,
       clearBtn),
     hint);
-  setTool(st.tool); markColors(); markWidths(); updateButtons();
+  setTool(st.tool); markColors(); markWidths(); markFinger(); updateButtons();
 
   const onKey = (e) => {
     if (_modals.length) return;
@@ -3546,6 +3627,7 @@ async function openPhotoDraw(ph, { onSaved, roomId } = {}) {
     }
   };
 
+  ed._state = () => ({ W: Math.round(W), H: Math.round(H), z: +view.z.toFixed(3), n: strokes.length, fingerDraws }); // for checks
   document.body.append(ed);
   document.addEventListener('keydown', onKey, true);
   window.addEventListener('resize', onResize);
