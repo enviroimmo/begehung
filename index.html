@@ -323,7 +323,7 @@ body.ne-open{overflow:hidden}
 .chip{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:99px;background:#e4e9ee;color:var(--muted);font-size:12px;font-weight:650;white-space:nowrap}
 .photo-btns{flex-wrap:wrap}
 .photo-btns>*{flex:1 1 auto;min-width:max-content}
-.photo.sketch img{object-position:top;background:#fff}
+.photo.sketch img{object-position:top left;background:#fff}
 .draw-ed .de-stage.sketch{background:#2a3038}
 .draw-ed .de-pos{opacity:.75;white-space:nowrap;margin-right:6px}
 
@@ -603,6 +603,7 @@ const ICONS = {
   trash: '<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/>',
   camera: '<path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/>',
   image: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>',
+  overview: '<rect x="3" y="3" width="18" height="18" rx="2"/><rect x="7.5" y="7.5" width="9" height="9" rx="1"/><path d="M3 9h4.5M16.5 9H21M3 15h4.5M16.5 15H21"/>',
   fit: '<path d="M8 3H5a2 2 0 00-2 2v3M21 8V5a2 2 0 00-2-2h-3M3 16v3a2 2 0 002 2h3M16 21h3a2 2 0 002-2v-3"/>',
   zin: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M11 8v6M8 11h6"/>',
   zout: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M8 11h6"/>',
@@ -3016,8 +3017,10 @@ function openLightbox(roomId, index) {
 const DRAW_COLORS = [['#e53935', 'Rot'], ['#ffd600', 'Gelb'], ['#43a047', 'Grün'], ['#1e88e5', 'Blau'], ['#111111', 'Schwarz'], ['#ffffff', 'Weiß']];
 const DRAW_WIDTHS = [[0.0035, 'Dünn'], [0.007, 'Mittel'], [0.013, 'Dick']];
 const DRAW_PREF_KEY = 'begehung.draw';
-const SKETCH_W = 2000;          // sheet width in sketch units
-const SKETCH_MAX = SKETCH_W * 8; // longest sheet (about 10 screen pages)
+const SKETCH_U = 2000;              // sketch unit: width of one screen page (strokes are stored relative to it)
+const SKETCH_MAX_W = SKETCH_U * 6;   // widest sheet
+const SKETCH_MAX_H = SKETCH_U * 10;  // longest sheet
+const SKETCH_MAX_AREA = SKETCH_U * SKETCH_U * 24; // keeps the finished image manageable on the tablet
 
 function encodePts(pts) { return pts.map(([x, y]) => Math.round(x * 10000) + ',' + Math.round(y * 10000)).join(' '); }
 function decodePts(str) {
@@ -3096,7 +3099,8 @@ async function openPhotoDraw(ph, { onSaved, roomId } = {}) {
   const sketch = !!ph.sketch;
   const origId = sketch ? null : (ph.origAssetId || ph.assetId);
   let bmp = null, W, H;
-  if (sketch) { W = SKETCH_W; H = 0; }
+  const U = SKETCH_U;
+  if (sketch) { W = U; H = 0; }
   else {
     const bb = busyBox('Foto wird geladen …');
     try { bmp = await loadBitmap(await PLATFORM.fetchBlob(origId)); }
@@ -3106,17 +3110,17 @@ async function openPhotoDraw(ph, { onSaved, roomId } = {}) {
   }
 
   // ---------- strokes: stored relative, edited in sheet pixels ----------
-  // photo: x/W, y/H, width/max(W,H) · sketch v2: x/W, y/W, width/W · sketch v1 (first version): like a photo of w×h
+  // photo: x/W, y/H, width/max(W,H) · sketch v2: x/U, y/U, width/U · sketch v1 (first version): like a photo of w×h
   const loadStrokes = () => {
     const list = Array.isArray(ph.strokes) ? ph.strokes : [];
     if (!sketch) { const ref = Math.max(W, H); return list.map((s0) => ({ t: s0.t, c: s0.c, lw: s0.w * ref, pts: decodePts(s0.p).map(([x, y]) => [x * W, y * H]) })); }
-    if (ph.v === 2) return list.map((s0) => ({ t: s0.t, c: s0.c, lw: s0.w * W, pts: decodePts(s0.p).map(([x, y]) => [x * W, y * W]) }));
-    const ow = ph.w || 2000, oh = ph.h || 1500, k = W / ow, ref = Math.max(ow, oh);
+    if (ph.v === 2) return list.map((s0) => ({ t: s0.t, c: s0.c, lw: s0.w * U, pts: decodePts(s0.p).map(([x, y]) => [x * U, y * U]) }));
+    const ow = ph.w || 2000, oh = ph.h || 1500, k = U / ow, ref = Math.max(ow, oh);
     return list.map((s0) => ({ t: s0.t, c: s0.c, lw: s0.w * ref * k, pts: decodePts(s0.p).map(([x, y]) => [x * ow * k, y * oh * k]) }));
   };
   const strokes = loadStrokes();
   const encStrokes = () => strokes.map((s0) => sketch
-    ? { t: s0.t, c: s0.c, w: +(s0.lw / W).toFixed(5), p: encodePts(s0.pts.map(([x, y]) => [x / W, y / W])) }
+    ? { t: s0.t, c: s0.c, w: +(s0.lw / U).toFixed(5), p: encodePts(s0.pts.map(([x, y]) => [x / U, y / U])) }
     : { t: s0.t, c: s0.c, w: +(s0.lw / Math.max(W, H)).toFixed(5), p: encodePts(s0.pts.map(([x, y]) => [x / W, y / H])) });
   const sig = () => JSON.stringify(strokes.map((s0) => [s0.t, s0.c, Math.round(s0.lw), s0.pts.length]));
   const startSig = sig();
@@ -3125,23 +3129,34 @@ async function openPhotoDraw(ph, { onSaved, roomId } = {}) {
   try { pref = JSON.parse(localStorage.getItem(DRAW_PREF_KEY) || '{}') || {}; } catch { /* ignore */ }
   const st = { tool: pref.tool === 'arrow' ? 'arrow' : 'pen', color: DRAW_COLORS.some(([c]) => c === pref.color) ? pref.color : DRAW_COLORS[0][0], width: DRAW_WIDTHS.some(([w]) => w === pref.width) ? pref.width : DRAW_WIDTHS[1][0] };
   const savePref = () => { try { localStorage.setItem(DRAW_PREF_KEY, JSON.stringify(st)); } catch { /* ignore */ } };
-  const lineWidth = () => st.width * (sketch ? W : Math.max(W, H));
+  const lineWidth = () => st.width * (sketch ? U : Math.max(W, H));
 
-  // sketch height: at least the first page, otherwise as far as drawn
+  // sketch size: at least the first page, otherwise as far as drawn (down and to the right)
   const contentBottom = () => strokes.reduce((m, s0) => Math.max(m, ...s0.pts.map((p) => p[1] + s0.lw)), 0);
+  const contentRight = () => strokes.reduce((m, s0) => Math.max(m, ...s0.pts.map((p) => p[0] + s0.lw)), 0);
   let minH = 0;
   if (sketch) {
-    if (ph.isNew) minH = Math.round(W * clamp(ph.ratio || 0.75, 0.5, 2));
-    else if (ph.v === 2) minH = ph.h0 || ph.h || W * 0.75;
-    else minH = Math.round(W * (ph.h || 1500) / (ph.w || 2000));
-    H = Math.max(minH, Math.ceil(contentBottom() + W * 0.05));
+    if (ph.isNew) minH = Math.round(U * clamp(ph.ratio || 0.75, 0.5, 2));
+    else if (ph.v === 2) minH = ph.h0 || (ph.sheetH ? Math.min(ph.sheetH, U * 0.75) : U * 0.75);
+    else minH = Math.round(U * (ph.h || 1500) / (ph.w || 2000));
+    H = Math.max(minH, Math.ceil(contentBottom() + U * 0.05));
+    W = Math.max(U, Math.ceil(contentRight() + U * 0.05));
   }
   let maxHint = false;
-  const grow = (needH) => {
-    if (!sketch || needH <= H) return;
-    const nh = Math.min(SKETCH_MAX, Math.ceil(needH));
-    if (nh <= H) { if (!maxHint) { maxHint = true; toast('Die Skizze hat ihre maximale Länge erreicht. Für mehr Platz bitte eine neue Skizze beginnen.', 'info', 6000); } return; }
-    H = nh;
+  const maxNote = () => { if (!maxHint) { maxHint = true; toast('Die Skizze hat ihre maximale Größe erreicht. Für mehr Platz bitte eine neue Skizze beginnen.', 'info', 6000); } };
+  const grow = (axis, need) => {
+    if (!sketch) return;
+    if (axis === 'h') {
+      if (need <= H) return;
+      const nh = Math.min(SKETCH_MAX_H, SKETCH_MAX_AREA / W, Math.ceil(need));
+      if (nh <= H + 0.5) { maxNote(); return; }
+      H = Math.floor(nh);
+    } else {
+      if (need <= W) return;
+      const nw = Math.min(SKETCH_MAX_W, SKETCH_MAX_AREA / H, Math.ceil(need));
+      if (nw <= W + 0.5) { maxNote(); return; }
+      W = Math.floor(nw);
+    }
   };
 
   // ---------- canvases (screen size) ----------
@@ -3186,31 +3201,43 @@ async function openPhotoDraw(ph, { onSaved, roomId } = {}) {
   const layout = (keep) => {
     const prev = scale(), cy = (sh / 2 - view.ty) / (prev || 1);
     sizeCanvases();
-    view.s0 = sketch ? Math.max(0.01, (sw - 24) / W) : Math.max(0.01, Math.min((sw - 16) / W, (sh - 16) / H));
-    if (!keep) { view.z = 1; view.ty = sketch ? 12 : 0; }
+    view.s0 = sketch ? Math.max(0.01, (sw - 24) / U) : Math.max(0.01, Math.min((sw - 16) / W, (sh - 16) / H));
+    if (!keep) { view.z = 1; view.ty = sketch ? 12 : 0; view.tx = sketch ? 12 : 0; }
     else if (sketch) view.ty = sh / 2 - cy * scale();
     clampView();
     requestRender();
   };
+  // smallest zoom: photo = whole photo; sketch = whole sheet at a glance (overview)
+  const minZ = () => sketch ? clamp(Math.min(1, (sw - 24) / (W * view.s0), (sh - 24) / (H * view.s0)), 0.04, 1) : 1;
   const clampView = () => {
     const s = scale();
-    const dw = W * s;
-    view.tx = dw <= sw ? (sw - dw) / 2 : clamp(view.tx, sw - dw - 40, 40);
+    const dw = W * s, dh = H * s;
     if (sketch) {
-      // scrolling past the end makes the sheet longer
-      grow((sh - view.ty) / s);
-      view.ty = clamp(view.ty, Math.min(12, sh - H * s), 12);
+      const m = 12;
+      view.tx = dw <= sw - 2 * m ? (view.z < 0.999 ? (sw - dw) / 2 : m) : clamp(view.tx, sw - dw - m, m);
+      view.ty = dh <= sh - 2 * m ? (view.z < 0.999 ? (sh - dh) / 2 : m) : clamp(view.ty, sh - dh - m, m);
     } else {
-      const dh = H * s;
+      view.tx = dw <= sw ? (sw - dw) / 2 : clamp(view.tx, sw - dw - 40, 40);
       view.ty = dh <= sh ? (sh - dh) / 2 : clamp(view.ty, sh - dh - 40, 40);
     }
-    fitBtn.classList.toggle('hidden', view.z <= 1.001);
+    fitBtn.classList.toggle('hidden', Math.abs(view.z - 1) < 0.001);
     updatePos();
+  };
+  // scrolling (finger, mouse wheel): past the bottom or the right edge the sketch grows
+  const panTo = (tx, ty) => {
+    if (sketch && view.z >= 0.999) {
+      const s = scale(), m = 12;
+      if (ty + H * s < sh - m) grow('h', (sh - m - ty) / s);
+      const over = (sw - m) - (tx + W * s) - 40; // a little slack, so a slightly slanted swipe does not widen the sheet
+      if (over > 0) grow('w', W + over / s);
+    }
+    view.tx = tx; view.ty = ty;
+    clampView(); requestRender();
   };
   const zoomAt = (cx, cy, nz) => {
     const r = stage.getBoundingClientRect();
     const px = cx - r.left, py = cy - r.top;
-    nz = clamp(nz, 1, 8);
+    nz = clamp(nz, minZ(), 8);
     view.tx = px - (px - view.tx) * (nz / view.z);
     view.ty = py - (py - view.ty) * (nz / view.z);
     view.z = nz;
@@ -3224,13 +3251,20 @@ async function openPhotoDraw(ph, { onSaved, roomId } = {}) {
   let gesture = null;
   const toSheet = (e) => {
     const r = stage.getBoundingClientRect(), s = scale();
-    const x = clamp((e.clientX - r.left - view.tx) / s, 0, W);
+    const x = (e.clientX - r.left - view.tx) / s;
     const y = (e.clientY - r.top - view.ty) / s;
-    return [x, clamp(y, 0, sketch ? SKETCH_MAX : H)];
+    return sketch ? [clamp(x, 0, W), clamp(y, 0, H)] : [clamp(x, 0, W), clamp(y, 0, H)];
+  };
+  const onSheet = (e) => {
+    const r = stage.getBoundingClientRect(), s = scale();
+    const x = (e.clientX - r.left - view.tx) / s, y = (e.clientY - r.top - view.ty) / s;
+    return x >= 0 && y >= 0 && x <= W && y <= H;
   };
   const startStroke = (e) => {
+    if (!onSheet(e)) return false; // started next to the sheet (e.g. in the overview)
     cur = { t: st.tool, c: st.color, lw: lineWidth(), pts: [toSheet(e)], pid: e.pointerId };
     renderLive();
+    return true;
   };
   const moveStroke = (e) => {
     if (!cur) return;
@@ -3258,7 +3292,12 @@ async function openPhotoDraw(ph, { onSaved, roomId } = {}) {
     delete s0.pid;
     strokes.push(s0);
     redoStack.length = 0;
-    if (sketch) grow(Math.max(...s0.pts.map((p) => p[1])) + W * 0.25); // keep room below
+    if (sketch) {
+      // keep room below and, when drawing at the right edge, to the right
+      grow('h', Math.max(...s0.pts.map((p) => p[1])) + U * 0.25);
+      const mx = Math.max(...s0.pts.map((p) => p[0]));
+      if (mx > W - U * 0.06) grow('w', mx + U * 0.25);
+    }
     requestRender();
     updateButtons();
   };
@@ -3281,7 +3320,8 @@ async function openPhotoDraw(ph, { onSaved, roomId } = {}) {
       if (cur && cur.touch) endStroke(false); // a second finger turns the touch stroke into scrolling / zooming
       if (cur) return; // pen is drawing – ignore the palm
       if (penSeen || touches.size > 1) { startGesture(); return; }
-      startStroke(e); cur.touch = true;
+      if (startStroke(e)) cur.touch = true;
+      else startGesture(); // finger next to the sheet: move the view instead
       return;
     }
     if (cur) endStroke(true);
@@ -3297,7 +3337,7 @@ async function openPhotoDraw(ph, { onSaved, roomId } = {}) {
         const [a, b] = pts;
         const d = Math.hypot(a.x - b.x, a.y - b.y) || 1;
         const cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2;
-        const nz = clamp(gesture.z0 * d / gesture.d0, 1, 8);
+        const nz = clamp(gesture.z0 * d / gesture.d0, minZ(), 8);
         const r = stage.getBoundingClientRect();
         const px0 = gesture.cx - r.left, py0 = gesture.cy - r.top;
         view.z = nz;
@@ -3305,9 +3345,7 @@ async function openPhotoDraw(ph, { onSaved, roomId } = {}) {
         view.ty = (cy - r.top) - (py0 - gesture.ty0) * (nz / gesture.z0);
         clampView(); requestRender();
       } else if (gesture.kind === 'pan' && pts.length === 1) {
-        view.tx = gesture.tx0 + (pts[0].x - gesture.x0);
-        view.ty = gesture.ty0 + (pts[0].y - gesture.y0);
-        clampView(); requestRender();
+        panTo(gesture.tx0 + (pts[0].x - gesture.x0), gesture.ty0 + (pts[0].y - gesture.y0));
       }
       return;
     }
@@ -3326,7 +3364,11 @@ async function openPhotoDraw(ph, { onSaved, roomId } = {}) {
   stage.addEventListener('pointercancel', (e) => up(e, true));
   stage.addEventListener('wheel', (e) => {
     e.preventDefault();
-    if (sketch && !e.ctrlKey && !e.metaKey) { view.ty -= e.deltaY; view.tx -= e.deltaX; clampView(); requestRender(); return; }
+    if (sketch && !e.ctrlKey && !e.metaKey) {
+      const dx = e.shiftKey && !e.deltaX ? e.deltaY : e.deltaX, dy = e.shiftKey && !e.deltaX ? 0 : e.deltaY;
+      panTo(view.tx - dx, view.ty - dy);
+      return;
+    }
     zoomAt(e.clientX, e.clientY, view.z * Math.exp(-e.deltaY * 0.0015));
   }, { passive: false });
   stage.addEventListener('contextmenu', (e) => e.preventDefault());
@@ -3357,18 +3399,22 @@ async function openPhotoDraw(ph, { onSaved, roomId } = {}) {
       requestRender(); updateButtons();
     },
   });
-  const fitBtn = btn('', { icon: 'fit', alt: sketch ? 'Ganze Breite zeigen' : 'Ganzes Foto zeigen', cls: 'hidden', onClick: () => {
-    const cy = (sh / 2 - view.ty) / scale();
+  const fitBtn = btn('', { icon: 'fit', alt: sketch ? 'Normale Größe' : 'Ganzes Foto zeigen', cls: 'hidden', onClick: () => {
+    const cx = (sw / 2 - view.tx) / scale(), cy = (sh / 2 - view.ty) / scale();
     view.z = 1;
-    if (sketch) view.ty = sh / 2 - cy * scale();
+    if (sketch) { view.tx = sw / 2 - cx * scale(); view.ty = sh / 2 - cy * scale(); }
     clampView(); requestRender();
   } });
+  const overviewBtn = sketch ? btn('', { icon: 'overview', alt: 'Übersicht: ganze Skizze zeigen', onClick: () => { view.z = minZ(); clampView(); requestRender(); } }) : null;
   const pos = h('div', { class: 'de-pos small' });
   const updatePos = () => {
     if (!sketch) return;
-    const page = minH || W * 0.75, s = scale();
-    const at = Math.max(0, (sh / 2 - view.ty) / s);
-    pos.textContent = `Seite ${Math.min(Math.floor(at / page) + 1, Math.ceil(H / page))} von ${Math.max(1, Math.ceil(H / page))}`;
+    const pw = U, ph0 = minH || U * 0.75, s = scale();
+    const rows = Math.max(1, Math.ceil(H / ph0 - 0.02)), cols = Math.max(1, Math.ceil(W / pw - 0.02));
+    if (view.z < 0.999 && (sw - 24) >= W * s - 1 && (sh - 24) >= H * s - 1) { pos.textContent = cols > 1 ? `Übersicht · ${cols} × ${rows} Seiten` : `Übersicht · ${rows} ${rows > 1 ? 'Seiten' : 'Seite'}`; return; }
+    const ay = Math.max(0, (sh / 2 - view.ty) / s), ax = Math.max(0, (sw / 2 - view.tx) / s);
+    const row = Math.min(Math.floor(ay / ph0) + 1, rows), col = Math.min(Math.floor(ax / pw) + 1, cols);
+    pos.textContent = `Seite ${row} von ${rows}` + (cols > 1 ? ` · Spalte ${col} von ${cols}` : '');
   };
   const updateButtons = () => {
     undoBtn.disabled = !strokes.length;
@@ -3376,7 +3422,7 @@ async function openPhotoDraw(ph, { onSaved, roomId } = {}) {
     clearBtn.disabled = !strokes.length;
   };
   const hint = h('div', { class: 'de-hint small' }, sketch
-    ? 'Mit dem Stift zeichnen · mit dem Finger (ohne Stift: zwei Finger) nach unten scrollen – das Blatt wird automatisch länger'
+    ? 'Mit dem Stift zeichnen · mit dem Finger (ohne Stift: zwei Finger) nach unten oder rechts scrollen – das Blatt wächst mit · zwei Finger zusammenziehen: Übersicht'
     : 'Mit dem Stift zeichnen · zwei Finger: zoomen und verschieben');
 
   const ed = h('div', { class: 'draw-ed', role: 'dialog', 'aria-label': sketch ? 'Skizze' : 'Foto bearbeiten' },
@@ -3384,7 +3430,7 @@ async function openPhotoDraw(ph, { onSaved, roomId } = {}) {
       btn('', { icon: 'x', alt: 'Abbrechen', onClick: () => cancel() }),
       h('div', { class: 'grow de-title' }, sketch ? (ph.isNew ? 'Neue Skizze' : 'Skizze') : 'In Foto zeichnen'),
       sketch ? pos : null,
-      fitBtn, undoBtn, redoBtn,
+      overviewBtn, fitBtn, undoBtn, redoBtn,
       btn('Fertig', { icon: 'check', kind: 'primary', onClick: () => save() })),
     stage,
     h('div', { class: 'de-tools' },
@@ -3424,12 +3470,12 @@ async function openPhotoDraw(ph, { onSaved, roomId } = {}) {
     }
     close(fromBack);
   };
-  // the finished image: photo in its own size, sketch up to 1600 px wide and as long as drawn
-  const render = async (q, outH) => {
-    const k = sketch ? Math.min(1, 1600 / W) : 1;
-    const hh = outH || H;
+  // the finished image: photo in its own size; sketch 1600 px per page width (smaller for very big sketches)
+  const render = async (q, outW, outH) => {
+    const ww = outW || W, hh = outH || H;
+    const k = sketch ? Math.min(0.8, Math.sqrt(30e6 / (ww * hh))) : 1;
     const out = document.createElement('canvas');
-    out.width = Math.round(W * k); out.height = Math.round(hh * k);
+    out.width = Math.round(ww * k); out.height = Math.round(hh * k);
     const octx = out.getContext('2d');
     if (bmp) octx.drawImage(bmp, 0, 0, out.width, out.height);
     else { octx.fillStyle = '#ffffff'; octx.fillRect(0, 0, out.width, out.height); }
@@ -3444,10 +3490,11 @@ async function openPhotoDraw(ph, { onSaved, roomId } = {}) {
     if (!changed()) { close(); return; }
     const bb2 = busyBox('Skizze wird gespeichert …');
     try {
-      const finalH = Math.max(minH, Math.min(SKETCH_MAX, Math.ceil(contentBottom() + W * 0.05)));
-      const { blob, w: ow, h: oh } = await render(0.9, finalH);
+      const finalH = Math.max(minH, Math.min(H, Math.ceil(contentBottom() + U * 0.05)));
+      const finalW = Math.max(U, Math.min(W, Math.ceil(contentRight() + U * 0.05)));
+      const { blob, w: ow, h: oh } = await render(0.9, finalW, finalH);
       const res = await withTimeout(RT.assets.upload(blob, { type: 'image/jpeg' }), 120000, 'Speichern dauert zu lange');
-      const data = { assetId: res.id, strokes: encStrokes(), editedAt: Date.now(), w: ow, h: oh, h0: minH, sheetH: finalH, v: 2, bytes: res.sizeBytes || blob.size };
+      const data = { assetId: res.id, strokes: encStrokes(), editedAt: Date.now(), w: ow, h: oh, h0: minH, sheetW: finalW, sheetH: finalH, v: 2, bytes: res.sizeBytes || blob.size };
       if (ph.isNew) saveDoc(`projects/${S.pid}/photos/${uid('ph')}`, { roomId, caption: 'Skizze', ts: Date.now(), sketch: true, ...data });
       else {
         patchDoc(`projects/${S.pid}/photos/${ph.id}`, data);
@@ -3958,21 +4005,42 @@ async function photoForReport(ph, maxPx) {
   c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
   return { bytes: await canvasJpeg(c, 0.8), w: c.width, h: c.height };
 }
-// Sketch: full width in the report; a long sketch is cut into page-sized parts.
+// Sketch: full width in the report. A big sketch is cut into page-sized parts
+// (left to right, top to bottom); empty parts are left out.
 async function sketchForReport(ph, maxPx) {
   const bmp = await createImageBitmap(await PLATFORM.fetchBlob(ph.assetId));
-  const tw = Math.min(bmp.width, maxPx), sc = tw / bmp.width;
-  const sliceH = bmp.width * 1.25;
-  const n = bmp.height <= sliceH * 1.12 ? 1 : Math.ceil(bmp.height / sliceH - 0.04);
+  const unit = ph.sheetW ? bmp.width * 2000 / ph.sheetW : bmp.width; // one page width in image pixels
+  const tw = Math.min(bmp.width, Math.round(unit * 1.15)), th = Math.round(tw * 1.25);
+  const cols = bmp.width <= tw * 1.08 ? 1 : Math.ceil(bmp.width / tw - 0.04);
+  const rows = bmp.height <= th * 1.12 ? 1 : Math.ceil(bmp.height / th - 0.04);
+  const tiles = [];
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const sx = c * tw, sy = r * th;
+      tiles.push([sx, sy, c === cols - 1 ? bmp.width - sx : tw, r === rows - 1 ? bmp.height - sy : th]);
+    }
+  }
+  const probe = document.createElement('canvas');
+  probe.width = probe.height = 48;
+  const pctx = probe.getContext('2d', { willReadFrequently: true });
+  const empty = ([sx, sy, sw, shh]) => {
+    pctx.fillStyle = '#fff'; pctx.fillRect(0, 0, 48, 48);
+    pctx.drawImage(bmp, sx, sy, sw, shh, 0, 0, 48, 48);
+    const d = pctx.getImageData(0, 0, 48, 48).data;
+    for (let i = 0; i < d.length; i += 4) if (d[i] < 238 || d[i + 1] < 238 || d[i + 2] < 238) return false;
+    return true;
+  };
+  let use = tiles.length > 1 ? tiles.filter((x) => !empty(x)) : tiles;
+  if (!use.length) use = [tiles[0]];
   const parts = [];
-  for (let i = 0; i < n; i++) {
-    const sy = Math.round(i * sliceH), shh = i === n - 1 ? bmp.height - sy : Math.round(sliceH);
+  for (const [sx, sy, sw, shh] of use) {
+    const sc = Math.min(1, maxPx / Math.max(tw, th));
     const c = document.createElement('canvas');
-    c.width = Math.round(tw); c.height = Math.max(1, Math.round(shh * sc));
+    c.width = Math.max(1, Math.round(sw * sc)); c.height = Math.max(1, Math.round(shh * sc));
     const ctx = c.getContext('2d');
     ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
-    ctx.drawImage(bmp, 0, sy, bmp.width, shh, 0, 0, c.width, c.height);
-    parts.push({ bytes: await canvasJpeg(c, 0.85), w: c.width, h: c.height });
+    ctx.drawImage(bmp, sx, sy, sw, shh, 0, 0, c.width, c.height);
+    parts.push({ bytes: await canvasJpeg(c, 0.85), w: c.width, h: c.height, fw: Math.round(tw * sc), fh: Math.round(th * sc) });
   }
   return parts;
 }
@@ -4309,8 +4377,10 @@ async function buildPdf(d, img, progress) {
         }
       }
       if (o.photos && sks.length) {
+        // all parts of a sketch in the same scale (edge parts are smaller, not stretched)
+        const fitPart = (im) => { const s = Math.min(W.cw / (im.fw || im.w), 630 / Math.max(im.fh || im.h, im.h)); return [im.w * s, im.h * s]; };
         const first = img.sketches.get(sks[0].id)?.[0];
-        W.ensure(18 + (first ? sizeFit(first, W.cw, 630)[1] + 26 : 30)); // heading stays with the sketch
+        W.ensure(18 + (first ? fitPart(first)[1] + 26 : 30)); // heading stays with the sketch
         W.text(sks.length > 1 ? `Skizzen (${sks.length})` : 'Skizze', { size: 9.5, bold: true, after: 5 });
         for (let n = 0; n < sks.length; n++) {
           const sk = sks[n], parts = img.sketches.get(sk.id) || [];
@@ -4318,7 +4388,7 @@ async function buildPdf(d, img, progress) {
           if (!parts.length) { W.text(label + ' – nicht verfügbar', { size: 8.5, color: C.muted, after: 6 }); continue; }
           for (let q = 0; q < parts.length; q++) {
             const im = parts[q];
-            const [dw, dh] = sizeFit(im, W.cw, 630);
+            const [dw, dh] = fitPart(im);
             const cap = W.wrap(label + (parts.length > 1 ? ` (Teil ${q + 1}/${parts.length})` : ''), F, 8.3, W.cw);
             const need = dh + 4 + cap.length * 10.5 + 8;
             W.ensure(need);
@@ -4499,7 +4569,8 @@ async function buildDocx(d, img, progress) {
           const label = `Skizze ${n + 1}${sk.caption && sk.caption !== 'Skizze' ? ': ' + sk.caption : ''}`;
           if (!parts.length) { children.push(P(label + ' – nicht verfügbar', { color: '5B6676' })); return; }
           parts.forEach((im, q) => {
-            children.push(new Paragraph({ keepNext: true, children: [image(im, PX, 820)] }));
+            const s = Math.min(PX / (im.fw || im.w), 820 / Math.max(im.fh || im.h, im.h));
+            children.push(new Paragraph({ keepNext: true, children: [new ImageRun({ type: 'jpg', data: im.bytes, transformation: { width: Math.round(im.w * s), height: Math.round(im.h * s) } })] }));
             children.push(P(label + (parts.length > 1 ? ` (Teil ${q + 1}/${parts.length})` : ''), { size: 16, color: '5B6676', after: 160 }));
           });
         });
