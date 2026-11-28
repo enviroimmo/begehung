@@ -321,6 +321,8 @@ body.ne-open{overflow:hidden}
 .proj.archived{background:var(--surface-2);box-shadow:none;border-style:dashed}
 .proj.archived .pn{color:var(--muted)}
 .chip{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:99px;background:#e4e9ee;color:var(--muted);font-size:12px;font-weight:650;white-space:nowrap}
+.photo-btns{flex-wrap:wrap}
+.photo-btns>*{flex:1 1 auto;min-width:max-content}
 
 </style>
 </head>
@@ -2676,9 +2678,10 @@ class RoomPanel {
       h('div', { class: 'psec' }, h('div', { class: 'h' }, 'Mängel', this.mCount, h('span', { class: 'grow' }),
         btn('Mangel', { icon: 'plus', sm: true, onClick: () => this.addMangel() })), this.mList),
       h('div', { class: 'psec' }, h('div', { class: 'h' }, 'Fotos', this.pCount),
-        h('div', { class: 'row' },
+        h('div', { class: 'row photo-btns' },
           fileBtn('Foto aufnehmen', { icon: 'camera', kind: 'primary', cls: 'grow', accept: 'image/*', capture: 'environment', check: () => this.canPhoto(), onFiles: (f) => this.addPhotos(f) }),
-          fileBtn('Aus Galerie', { icon: 'image', accept: 'image/*', multiple: true, check: () => this.canPhoto(), onFiles: (f) => this.addPhotos(f) })),
+          fileBtn('Aus Galerie', { icon: 'image', accept: 'image/*', multiple: true, check: () => this.canPhoto(), onFiles: (f) => this.addPhotos(f) }),
+          btn('Skizze', { icon: 'draw', title: 'Auf einem weißen Blatt zeichnen', onClick: () => this.newSketch() })),
         this.pGrid),
       this.meta);
     this.el.append(head, actions, body);
@@ -2686,6 +2689,12 @@ class RoomPanel {
     this.renderFields(true);
     this.refresh(true);
     if (!r) this.a.close();
+  }
+  newSketch() {
+    if (!this.canPhoto()) return;
+    const portrait = window.innerHeight > window.innerWidth;
+    openPhotoDraw({ sketch: true, isNew: true, w: portrait ? 1500 : 2000, h: portrait ? 2000 : 1500, strokes: [] },
+      { roomId: this.roomId, onSaved: () => this.renderPhotos(true) });
   }
   // ---------- large writing field for the notes ----------
   editNotes() {
@@ -2919,9 +2928,9 @@ class RoomPanel {
         img.replaceWith(h('div', { class: 'small muted', style: { padding: '12px' } }, 'Bild nicht verfügbar'));
       });
       const drawB = ph.pending ? null : h('button', {
-        type: 'button', class: 'draw-btn' + (ph.origAssetId ? ' on' : ''), title: ph.origAssetId ? 'Zeichnung bearbeiten' : 'In Foto zeichnen', 'aria-label': 'In Foto zeichnen',
+        type: 'button', class: 'draw-btn' + (ph.origAssetId || ph.sketch ? ' on' : ''), title: ph.sketch ? 'Skizze bearbeiten' : ph.origAssetId ? 'Zeichnung bearbeiten' : 'In Foto zeichnen', 'aria-label': ph.sketch ? 'Skizze bearbeiten' : 'In Foto zeichnen',
         onclick: (e) => { e.stopPropagation(); openPhotoDraw(ph, { onSaved: () => this.renderPhotos(true) }); },
-      }, icon('draw'), h('span', null, ph.origAssetId ? 'Bearbeitet' : 'Zeichnen'));
+      }, icon('draw'), h('span', null, ph.sketch ? 'Skizze' : ph.origAssetId ? 'Bearbeitet' : 'Zeichnen'));
       card = h('div', { class: 'photo' },
         h('div', { class: 'im', onclick: () => openLightbox(this.roomId, i) }, img,
           ph.pending ? h('span', { class: 'pend' }, 'wartet auf Upload') : null,
@@ -3066,18 +3075,24 @@ async function loadBitmap(blob) {
   }
 }
 
-async function openPhotoDraw(ph, { onSaved } = {}) {
+// ph.sketch: a sketch on a white sheet (no photo underneath). ph.isNew: sketch that does not exist yet.
+async function openPhotoDraw(ph, { onSaved, roomId } = {}) {
   if (!ph) return;
   if (ph.pending) { toast('Das Foto wird gerade gespeichert – bitte gleich noch einmal versuchen.'); return; }
   if (!RT.assets) { assetsUnavailable(); return; }
   if (RT.canWrite === false) { toast('Nur Lesezugriff – Fotos können nicht bearbeitet werden.', 'error'); return; }
-  const origId = ph.origAssetId || ph.assetId;
-  let bmp;
-  const bb = busyBox('Foto wird geladen …');
-  try { bmp = await loadBitmap(await PLATFORM.fetchBlob(origId)); }
-  catch (e) { bb.close(); toast('Das Originalfoto ist auf diesem Gerät nicht verfügbar' + (e?.message ? ': ' + e.message : '.'), 'error', 6000); return; }
-  bb.close();
-  const W = bmp.width || bmp.naturalWidth, H = bmp.height || bmp.naturalHeight;
+  const sketch = !!ph.sketch;
+  const origId = sketch ? null : (ph.origAssetId || ph.assetId);
+  let bmp = null, W, H;
+  if (sketch) { W = ph.w || 2000; H = ph.h || 1500; }
+  else {
+    const bb = busyBox('Foto wird geladen …');
+    try { bmp = await loadBitmap(await PLATFORM.fetchBlob(origId)); }
+    catch (e) { bb.close(); toast('Das Originalfoto ist auf diesem Gerät nicht verfügbar' + (e?.message ? ': ' + e.message : '.'), 'error', 6000); return; }
+    bb.close();
+    W = bmp.width || bmp.naturalWidth; H = bmp.height || bmp.naturalHeight;
+  }
+  const paintBg = (ctx) => { if (bmp) ctx.drawImage(bmp, 0, 0, W, H); else { ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H); } };
   const strokes = (Array.isArray(ph.strokes) ? ph.strokes : []).map((s0) => ({ t: s0.t, c: s0.c, w: s0.w, pts: decodePts(s0.p) }));
   const startSig = JSON.stringify(strokes.map((s0) => [s0.t, s0.c, s0.w, s0.pts.length]));
   const redoStack = [];
@@ -3094,7 +3109,7 @@ async function openPhotoDraw(ph, { onSaved } = {}) {
   const lctx = live.getContext('2d');
   const redraw = () => {
     bctx.clearRect(0, 0, W, H);
-    bctx.drawImage(bmp, 0, 0, W, H);
+    paintBg(bctx);
     for (const s0 of strokes) drawStroke(bctx, s0, W, H);
   };
   redraw();
@@ -3268,7 +3283,7 @@ async function openPhotoDraw(ph, { onSaved } = {}) {
   const clearBtn = btn('Alles entfernen', {
     icon: 'trash', sm: true, kind: 'ghost', onClick: async () => {
       if (!strokes.length) return;
-      if (!(await confirmBox('Alle Zeichnungen entfernen?', 'Das Foto wird wieder wie im Original angezeigt, wenn du danach „Fertig“ tippst.', 'Entfernen', true))) return;
+      if (!(await confirmBox('Alle Zeichnungen entfernen?', sketch ? 'Das Blatt ist danach wieder leer.' : 'Das Foto wird wieder wie im Original angezeigt, wenn du danach „Fertig“ tippst.', 'Entfernen', true))) return;
       redoStack.push(...strokes.splice(0).reverse());
       redraw(); updateButtons();
     },
@@ -3284,7 +3299,7 @@ async function openPhotoDraw(ph, { onSaved } = {}) {
   const ed = h('div', { class: 'draw-ed', role: 'dialog', 'aria-label': 'Foto bearbeiten' },
     h('div', { class: 'de-top' },
       btn('', { icon: 'x', alt: 'Abbrechen', onClick: () => cancel() }),
-      h('div', { class: 'grow de-title' }, 'In Foto zeichnen'),
+      h('div', { class: 'grow de-title' }, sketch ? (ph.isNew ? 'Neue Skizze' : 'Skizze') : 'In Foto zeichnen'),
       fitBtn, undoBtn, redoBtn,
       btn('Fertig', { icon: 'check', kind: 'primary', onClick: () => save() })),
     stage,
@@ -3314,9 +3329,9 @@ async function openPhotoDraw(ph, { onSaved } = {}) {
     window.removeEventListener('resize', onResize);
     if (!fromBack) releaseBack();
     ed.remove();
-    try { bmp.close?.(); } catch { /* ignore */ }
+    try { bmp?.close?.(); } catch { /* ignore */ }
   };
-  const changed = () => JSON.stringify(strokes.map((s0) => [s0.t, s0.c, s0.w, s0.pts.length])) !== startSig;
+  const changed = () => (ph.isNew ? strokes.length > 0 : false) || JSON.stringify(strokes.map((s0) => [s0.t, s0.c, s0.w, s0.pts.length])) !== startSig;
   const cancel = async (fromBack) => {
     if (changed() && !(await confirmBox('Zeichnung verwerfen?', 'Die Änderungen an diesem Foto werden nicht gespeichert.', 'Verwerfen', true))) {
       if (fromBack) releaseBack = backGuard(() => cancel(true));
@@ -3324,7 +3339,45 @@ async function openPhotoDraw(ph, { onSaved } = {}) {
     }
     close(fromBack);
   };
+  const render = async (q) => {
+    const out = document.createElement('canvas');
+    out.width = W; out.height = H;
+    const octx = out.getContext('2d');
+    paintBg(octx);
+    for (const s0 of strokes) drawStroke(octx, s0, W, H);
+    const blob = await new Promise((r) => out.toBlob(r, 'image/jpeg', q));
+    out.width = out.height = 0;
+    if (!blob) throw new Error('Bild konnte nicht erzeugt werden.');
+    return blob;
+  };
+  const saveSketch = async () => {
+    if (!changed()) { close(); return; }
+    const bb2 = busyBox('Skizze wird gespeichert …');
+    try {
+      const blob = await render(0.9);
+      const res = await withTimeout(RT.assets.upload(blob, { type: 'image/jpeg' }), 120000, 'Speichern dauert zu lange');
+      const enc = strokes.map((s0) => ({ t: s0.t, c: s0.c, w: s0.w, p: encodePts(s0.pts) }));
+      if (ph.isNew) {
+        saveDoc(`projects/${S.pid}/photos/${uid('ph')}`, {
+          roomId, assetId: res.id, caption: 'Skizze', ts: Date.now(), w: W, h: H, bytes: res.sizeBytes || blob.size,
+          sketch: true, strokes: enc, editedAt: Date.now(),
+        });
+      } else {
+        patchDoc(`projects/${S.pid}/photos/${ph.id}`, { assetId: res.id, strokes: enc, editedAt: Date.now(), w: W, h: H, bytes: res.sizeBytes || blob.size });
+        if (ph.assetId) RT.assets.delete(ph.assetId).catch(() => {});
+      }
+      bb2.close();
+      close();
+      toast('Skizze gespeichert.', 'ok');
+      onSaved?.();
+    } catch (e) {
+      bb2.close();
+      console.error(e);
+      toast('Speichern fehlgeschlagen: ' + (e?.message || e?.code || e), 'error', 6000);
+    }
+  };
   const save = async () => {
+    if (sketch) return saveSketch();
     if (!changed()) { close(); return; }
     const path = `projects/${S.pid}/photos/${ph.id}`;
     const oldComposite = ph.origAssetId && ph.assetId !== ph.origAssetId ? ph.assetId : null;
@@ -3335,13 +3388,7 @@ async function openPhotoDraw(ph, { onSaved } = {}) {
         // back to the original photo
         patchDoc(path, { assetId: origId, origAssetId: null, strokes: null, editedAt: null, fullEditedAssetId: null, w: W, h: H });
       } else {
-        const out = document.createElement('canvas');
-        out.width = W; out.height = H;
-        const octx = out.getContext('2d');
-        octx.drawImage(bmp, 0, 0, W, H);
-        for (const s0 of strokes) drawStroke(octx, s0, W, H);
-        const blob = await new Promise((r) => out.toBlob(r, 'image/jpeg', 0.86));
-        if (!blob) throw new Error('Bild konnte nicht erzeugt werden.');
+        const blob = await render(0.86);
         const res = await withTimeout(RT.assets.upload(blob, { type: 'image/jpeg' }), 120000, 'Speichern dauert zu lange');
         const enc = strokes.map((s0) => ({ t: s0.t, c: s0.c, w: s0.w, p: encodePts(s0.pts) }));
         // the same drawing on the camera file in full size (for the OneDrive folder)
@@ -5005,8 +5052,10 @@ const Cloud = {
       const room = docs['rooms/' + roomId]?.data;
       const rn = safeFile([room?.raumnr, room?.raumname].filter(Boolean).join(' ') || 'Raum');
       list.sort((a, b) => (a.ts || 0) - (b.ts || 0));
-      list.forEach((ph, i) => {
-        const nm = `${rn} - Foto ${i + 1}`;
+      let nPhoto = 0, nSketch = 0;
+      list.forEach((ph) => {
+        if (ph.sketch) { refs.set(ph.assetId, { dest: 'photos', name: `${rn} - Skizze ${++nSketch}.jpg`, order: 2 }); return; }
+        const nm = `${rn} - Foto ${++nPhoto}`;
         const drawn = ph.origAssetId && ph.origAssetId !== ph.assetId;
         if (ph.fullAssetId) {
           // Fotos folder: the camera file in full quality (and the marked-up version in full size).
