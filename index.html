@@ -442,13 +442,16 @@ textarea.pen-edit{min-height:160px!important}
 .notes-ed .ne-kb{height:50px}
 @media (max-width:640px){.notes-ed .ne-kb .lbl{display:none}}
 
+.hz-ums{font-size:13px;font-weight:600;padding:5px 10px;border-radius:99px;background:var(--surface-2);color:var(--muted);align-self:center}
+.hz-ums.ok{background:#e6f4ea;color:#1d7a41}.hz-ums.warn{background:#fff3e3;color:#9a5a00}
+
 </style>
 </head>
 <body>
 <div id="app"></div>
 <div id="toasts" aria-live="polite"></div>
 <script type="module">
-const APP_VERSION = '01.12.2026 11:07';
+const APP_VERSION = '01.12.2026 22:02';
 // ======================================================================
 // Platform layer: installable offline app (data on the device, sync via OneDrive)
 // ======================================================================
@@ -4049,6 +4052,7 @@ const HZ_SECTIONS = [
       { k: 'nutzung', t: 'sel', l: 'Gebäudenutzung', o: ['Büro / Verwaltung', 'Handel', 'Hotel / Gastronomie', 'Bildung', 'Gesundheit / Pflege', 'Produktion / Lager', 'Wohnen', 'gemischt', 'Sonstige'] },
       { k: 'flaeche', t: 'num', l: 'Beheizte Fläche', u: 'm²' },
       { k: 'einheiten', t: 'num', l: 'Selbständige Nutzungs- bzw. Wohneinheiten', hint: '§ 60b gilt in Gebäuden mit mindestens sechs Wohnungen oder sonstigen selbständigen Nutzungseinheiten.' },
+      { k: 'wasser', t: 'yn', l: 'Wasser als Wärmeträger', hint: 'Heizkörper, Flächenheizung oder Heizregister über einen Wasserkreislauf. Reine Luftheizungen fallen nicht unter § 60b.' },
       { k: 'baujahr', t: 'num', l: 'Baujahr Gebäude' },
       { k: 'sanierung', t: 'text', l: 'Sanierungen (Fenster, Dämmung …)', w: 1 },
       { k: 'einbau', t: 'date', l: 'Einbau / Aufstellung der geprüften Heizungsanlage', hint: 'Bei unbekanntem Tag den 1. des Monats wählen.' },
@@ -4098,6 +4102,8 @@ const HZ_SECTIONS = [
       { k: 'nzSo', t: 'text', l: 'Nutzungszeit So / Feiertag', ph: 'z. B. keine' },
       { k: 'sollT', t: 'text', l: 'Solltemperaturen je Zone', w: 1, ph: 'z. B. Büro 21 °C, Flure 18 °C' },
       { k: 'beschwerden', t: 'long', l: 'Beschwerden und bekannte Probleme' },
+      { k: 'konflikte', t: 'yn', l: 'Konflikte mit Nutzern und Nutzungsbereichen geprüft' },
+      { k: 'infoBetreiber', t: 'yn', l: 'Betreiber über Sommerabschaltung, Urlaubsabsenkung und Anwesenheitssteuerung informiert', hint: 'Teil von § 60b Abs. 2 Nr. 2.' },
       { k: 'freigaben', t: 'sel', l: 'Freigaben', o: ['nur lesen, fotografieren, messen', 'kleine Änderungen nach Freigabe', 'Änderungen durch Betreiber / Fachbetrieb'] },
       { k: 'zugang', t: 'text', l: 'Zugangsgrenzen', w: 1 },
       { k: 'messgeraete', t: 'text', l: 'Messgeräte (ID, Messmethode)', w: 1, ph: 'z. B. Kontaktfühler KF-01/02, Raumlogger RL-01 bis 04' },
@@ -4413,13 +4419,13 @@ const HZ_SECTIONS = [
 // The legal check matrix (Formblatt C) and further checks. Each row collects the check points listed in "src".
 const HZ_MATRIX = [
   { k: 'r_vl', l: 'Abs. 2 Nr. 1 – Vorlauftemperatur / Heizkurve', src: [['hk', 'c_kurve']] },
-  { k: 'r_zeit', l: 'Abs. 2 Nr. 2 – Nacht-, Abschalt-, Sommer- und Urlaubsbetrieb', src: [['hk', 'c_zeiten']] },
+  { k: 'r_zeit', l: 'Abs. 2 Nr. 2 – Nacht-, Abschalt-, Sommer- und Urlaubsbetrieb', src: [['hk', 'c_zeiten']], ext: () => (hzVals('beg').infoBetreiber ? 'Betreiber zu Sommerabschaltung, Urlaubsabsenkung und Anwesenheitssteuerung informiert: ' + hzVals('beg').infoBetreiber : '') },
   { k: 'r_zirk', l: 'Abs. 2 Nr. 3 – Zirkulation hygienisch sicher', src: [['ww', 'c_zirk']] },
   { k: 'r_pumpe', l: 'Abs. 2 Nr. 4 – Einstellung der Umwälzpumpe', src: [['hk', 'c_pumpe']] },
   { k: 'r_tww', l: 'Abs. 2 Nr. 5 – Trinkwarmwasser hygienisch sicher', src: [['ww', 'c_tww']] },
   { k: 'r_hg', l: 'Abs. 2 Nr. 6 – Heizgrenztemperatur', src: [['hk', 'c_heizgrenze']] },
   { k: 'r_info', l: 'Abs. 2 Nr. 7 – Information über weitere Einsparmaßnahmen und erneuerbare Energien', src: [] },
-  { k: 'r_param', l: 'Abs. 1 Satz 3 Nr. 1 – Einstellbare Betriebsparameter gesamt', src: [], agg: ['r_vl', 'r_zeit', 'r_zirk', 'r_pumpe', 'r_tww', 'r_hg'] },
+  { k: 'r_param', l: 'Abs. 1 Satz 3 Nr. 1 – Einstellbare Betriebsparameter gesamt', src: [], agg: ['r_vl', 'r_zeit', 'r_zirk', 'r_pumpe', 'r_tww', 'r_hg'], ext: () => (hzVals('beg').konflikte ? 'Konflikte mit Nutzern und Nutzungsbereichen geprüft: ' + hzVals('beg').konflikte : '') },
   { k: 'r_effp', l: 'Abs. 1 Satz 3 Nr. 2 – Effiziente Heizungspumpe', src: [['hk', 'c_effpumpe']] },
   { k: 'r_daemm', l: 'Abs. 1 Satz 3 Nr. 3 – Dämmung von Rohrleitungen und Armaturen', src: [['daemm', 'c_daemm']] },
   { k: 'r_vlred', l: 'Abs. 1 Satz 3 Nr. 4 – Möglichkeiten niedrigerer Vorlauftemperatur', src: [['hk', 'c_vlred']] },
@@ -4478,7 +4484,8 @@ function hzBasis(c) {
   const erz = c.items('erz');
   const para = erz.length && erz.every((x) => isWP(x.f?.typ)) ? '§ 60a' : '§ 60b';
   const ausnahme = !!aus && aus !== 'keine' && aus !== 'Klärung erforderlich';
-  const pflicht = units != null && units >= 6 && !ausnahme;
+  const water = c.s('objekt', 'wasser');
+  const pflicht = units != null && units >= 6 && !ausnahme && water !== 'Nein';
   let frist = '', fristText = '';
   if (pflicht && para === '§ 60b' && ein) {
     if (ein < '2009-10-01') { frist = '2027-09-30'; fristText = 'Prüfung und Optimierung bis 30.09.2027 (Einbau vor dem 01.10.2009)'; }
@@ -4486,11 +4493,13 @@ function hzBasis(c) {
   }
   // reason shown in the app only (the report says just "Prüfung nach …")
   let why = '';
-  if (units == null) why = 'Anzahl der Nutzungseinheiten fehlt – Pflicht kann nicht beurteilt werden.';
+  if (water === 'Nein') why = 'Keine Prüfpflicht: kein Wasser als Wärmeträger (z. B. Luftheizung).';
+  else if (units == null) why = 'Anzahl der Nutzungseinheiten fehlt – Pflicht kann nicht beurteilt werden.';
   else if (units < 6) why = 'Keine Prüfpflicht: weniger als sechs selbständige Nutzungseinheiten.';
   else if (ausnahme) why = `Keine Prüfpflicht: Ausnahme (${aus}) – Nachweis ${HZ_DOC[c.s('objekt', 'ausnahmeNw')] || 'erforderlich'}.`;
   else if (para === '§ 60b' && !ein) why = 'Einbaudatum fehlt – Frist kann nicht berechnet werden.';
   else if (para === '§ 60a') why = 'Wärmepumpe: Betriebsprüfung nach § 60a gesondert beurteilen.';
+  if (!why && !water) why = 'Bitte angeben, ob Wasser der Wärmeträger ist.';
   if (aus === 'Klärung erforderlich') why = (why ? why + ' ' : '') + 'Ausnahme noch zu klären.';
   return { pflicht, para, text: `${pflicht ? 'Pflicht zur Prüfung' : 'Prüfung'} nach ${para} GModG`, frist, fristText, why };
 }
@@ -4664,7 +4673,7 @@ function hzMatrixRows0(checks) {
     const confirmed = sts.filter(Boolean);
     let sug = '';
     if (confirmed.length) sug = hzWorst(confirmed);
-    const auto = src.filter((x) => x.st || x.note).map((x) => `${x.label ? x.label + ': ' : ''}${x.st ? x.st + (x.note ? ' – ' : '') : ''}${x.note || ''}`).join('; ');
+    const auto = [src.filter((x) => x.st || x.note).map((x) => `${x.label ? x.label + ': ' : ''}${x.st ? x.st + (x.note ? ' – ' : '') : ''}${x.note || ''}`).join('; '), r.ext ? r.ext() : ''].filter(Boolean).join('; ');
     const open = src.filter((x) => !x.st).length;
     const val = mv[r.k] || {};
     return { ...r, src, st: val.st || '', note: val.note || '', sug, auto, open, extra };
@@ -4675,9 +4684,28 @@ function hzMatrixRows0(checks) {
   if (param) {
     const sts = main.filter((r) => param.agg.includes(r.k)).map((r) => r.st || r.sug);
     param.sug = hzWorst(sts);
-    param.auto = main.filter((r) => param.agg.includes(r.k) && (r.st || r.sug) && (r.st || r.sug) !== 'OK' && (r.st || r.sug) !== 'NA').map((r) => r.l.split(' – ')[0] + ': ' + (r.st || r.sug)).join('; ');
+    param.auto = [main.filter((r) => param.agg.includes(r.k) && (r.st || r.sug) && (r.st || r.sug) !== 'OK' && (r.st || r.sug) !== 'NA').map((r) => r.l.split(' – ')[0] + ': ' + (r.st || r.sug)).join('; '), param.ext ? param.ext() : ''].filter(Boolean).join('; ');
+    param.src = main.filter((r) => param.agg.includes(r.k)).flatMap((r) => r.src);
   }
+  for (const r of [...main, ...more]) r.ums = hzUmsetzung(r);
   return { main, more };
+}
+// implementation of a matrix row, derived from its linked measures (no second entry needed)
+function hzUmsetzung(r) {
+  const ms = hzMeasuresFor((r.src || []).map((x) => x.key));
+  const st = r.st || '';
+  const ids = ms.map((m) => m.label).join(', ');
+  if (!ms.length) {
+    if (st === 'OK' || st === 'NA') return { t: 'keine Maßnahme nötig', c: 'ok', ids };
+    if (st === 'O' || st === 'S') return { t: 'Maßnahme fehlt', c: 'warn', ids };
+    return { t: '', c: '', ids };
+  }
+  const s = ms.map((m) => m.f?.status || 'offen');
+  if (s.every((x) => x === 'umgesetzt')) return { t: 'umgesetzt', c: 'ok', ids };
+  if (s.every((x) => x === 'zurückgestellt')) return { t: 'zurückgestellt', c: '', ids };
+  if (s.some((x) => x === 'umgesetzt' || x === 'teilweise umgesetzt')) return { t: 'teilweise umgesetzt', c: 'warn', ids };
+  if (s.some((x) => x === 'in Umsetzung')) return { t: 'in Umsetzung', c: 'warn', ids };
+  return { t: 'offen', c: 'warn', ids };
 }
 // measures (Formblatt D) with labels
 function hzMeasures() { return hzItems('mass').map((m) => ({ ...m, label: hzLabel(m.id) })); }
@@ -5291,7 +5319,7 @@ class HeizUI {
       if (note.value !== r.note) note.value = r.note;
       hzAutoH(note);
       const linked = hzMeasuresFor(r.src.map((x) => x.key));
-      ms.replaceChildren(...linked.map((m) => h('button', { type: 'button', class: 'hz-mlink', onclick: () => this.goto('mass', m.id) }, m.label)));
+      ms.replaceChildren(r.ums?.t ? h('span', { class: 'hz-ums ' + (r.ums.c || '') }, 'Umsetzung: ' + r.ums.t) : null, ...linked.map((m) => h('button', { type: 'button', class: 'hz-mlink', title: m.f?.status || 'offen', onclick: () => this.goto('mass', m.id) }, m.label)));
     };
     return el;
   }
@@ -6653,6 +6681,7 @@ function buildHeizReport(o) {
   const KV = (rows) => { if (rows.length) B.push({ t: 'kv', rows }); };
   const TB = (cols, rows, opt = {}) => { if (rows.length) B.push({ t: 'table', cols, rows, ...opt }); };
   const stCell = (st) => (st ? { t: st, color: HZ_ST_HEX[st], bold: true } : { t: '–', color: '7A8494' });
+  const umsCell = (r) => ({ t: [r.ums?.t, r.ums?.ids ? '(' + r.ums.ids + ')' : ''].filter(Boolean).join(' ') || '–', color: r.ums?.c === 'warn' ? HZ_ST_HEX.O : r.ums?.c === 'ok' ? HZ_ST_HEX.OK : undefined });
   const photos = (keys, label) => {
     if (!o.photos) return;
     const list = [];
@@ -6698,6 +6727,8 @@ function buildHeizReport(o) {
     H1('Umgesetzte Maßnahmen', true);
     Pp(`Bezug: Prüfbericht vom ${fmtDay(date) || '[Datum]'}${anlagenIds !== '–' ? ', Heizungsanlage ' + anlagenIds : ''}.`, { muted: true });
     if (done.length || part.length) mTable([...done, ...part]); else Pp('Noch keine Maßnahme als umgesetzt markiert.');
+    H3('Stand je Prüfpunkt');
+    TB([{ label: 'Prüfpunkt', w: 0.5 }, { label: 'Status', w: 0.1, align: 'center' }, { label: 'Umsetzung', w: 0.4 }], [...matrix.main, ...matrix.more].filter((r) => r.st || r.ums?.ids).map((r) => [r.l, stCell(r.st), umsCell(r)]), { size: 8.4 });
     H1('Änderungs- und Prüfprotokoll', true);
     if (!aend.length) Pp('Keine Änderungen dokumentiert (Formblatt E).');
     const defA = { id: 'aend', item: HZ_AEND, group: { kind: 'aend' } };
@@ -6783,11 +6814,11 @@ function buildHeizReport(o) {
   // ---------- 4 matrix ----------
   H1('Prüfmatrix', true);
   Pp('Status: OK plausibel, geprüft · O Optimierungsbedarf · E weitere Empfehlung · NP nicht prüfbar · NA nicht anwendbar · S Sicherheits- / Hygienerisiko.', { muted: true, size: 8.5 });
-  const mrow = (r) => [r.l, stCell(eff(r)), [r.note || r.auto, r.open && !r.st ? `(${r.open} Prüfpunkt(e) nicht bewertet)` : ''].filter(Boolean).join(' '), mIdsFor(r.src.map((x) => x.key)).join(', ')];
+  const mrow = (r) => [r.l, stCell(eff(r)), [r.note || r.auto, r.open && !r.st ? `(${r.open} Prüfpunkt(e) nicht bewertet)` : ''].filter(Boolean).join(' '), umsCell(r)];
   H3('Prüfung nach § 60b');
-  TB([{ label: 'Prüfpunkt', w: 0.32 }, { label: 'Status', w: 0.07, align: 'center' }, { label: 'Befund / Beleg', w: 0.49 }, { label: 'Maßn.', w: 0.12 }], matrix.main.map(mrow), { size: 8.2 });
+  TB([{ label: 'Prüfpunkt', w: 0.3 }, { label: 'Status', w: 0.07, align: 'center' }, { label: 'Befund / Beleg', w: 0.45 }, { label: 'Umsetzung', w: 0.18 }], matrix.main.map(mrow), { size: 8.2 });
   H3('Weitere gesetzliche Pflichten und Ergänzungen');
-  TB([{ label: 'Prüfpunkt', w: 0.32 }, { label: 'Status', w: 0.07, align: 'center' }, { label: 'Befund / Beleg', w: 0.49 }, { label: 'Maßn.', w: 0.12 }], matrix.more.map(mrow), { size: 8.2 });
+  TB([{ label: 'Prüfpunkt', w: 0.3 }, { label: 'Status', w: 0.07, align: 'center' }, { label: 'Befund / Beleg', w: 0.45 }, { label: 'Umsetzung', w: 0.18 }], matrix.more.map(mrow), { size: 8.2 });
 
   // ---------- 5 details ----------
   if (o.details) {
