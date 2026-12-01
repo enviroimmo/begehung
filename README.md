@@ -106,7 +106,9 @@ Begehungs-App/
     Vorschaubilder/              ← verkleinerte Arbeitskopien für die App
     Begehungsdokumentation/      ← Berichte (PDF, Word, CSV)
       … Begehungsbericht 2026-11-07.pdf
+      … Prüfbericht Heizungsprüfung und -optimierung 2026-12-01.pdf
       Fotos/                     ← alle Einzelfotos in Originalqualität, benannt nach Raum
+        Heizungsoptimierung/     ← Fotos der Heizungs-Checkliste, z. B. Objekt_HK01_20261201_F005_Vorlauftemperatur.jpg
         0.01 Büro - Foto 1.jpg
         0.01 Büro - Foto 1 (bearbeitet).jpg   ← mit Zeichnung, volle Größe
         0.01 Büro - Foto 2.jpg
@@ -119,6 +121,16 @@ Die Fotos im Ordner `Fotos` sind die unveränderten Kameradateien. Die App selbs
 Berichte, die ohne Internet erstellt werden, legt die App beim nächsten Abgleich automatisch in `Begehungsdokumentation` ab.
 
 **Dokumentation im eigenen Projektordner ablegen:** Im Reiter *Projekt → OneDrive → Ordner wählen …* kannst du einen beliebigen Ordner in deinem OneDrive wählen, z. B. euren Projektordner `Projekte/2026-012 Musterstraße`. Die App legt dort den Unterordner `Begehungsdokumentation` mit dem Ordner `Fotos` an. Bereits abgelegte Berichte und Fotos werden automatisch mit verschoben. Pläne und App-Daten bleiben im Ordner `Begehungs-App`.
+
+### Heizungsoptimierung
+
+Im Reiter **Heizung** (bei Projekten ohne Pläne über den Button „Heizungsoptimierung“) steht die Checkliste nach dem Praxisleitfaden: Objekt und Prüfpflicht, Unterlagen, Begehung, Wärmeerzeuger, Heizkreise mit Raumstichproben, Warmwasser, Dämmung, Gebäudeautomation, Lüftung/Klima, Betrieb und Wartung, Prüfmatrix (Formblatt C), Maßnahmenplan (D), optional Änderungen und Nachkontrolle (E) sowie Abschluss.
+
+- Jeder Prüfpunkt hat die Bewertung **OK, O, E, NP, NA, S**, einen Befund (großes Schreibfeld für den Stift), Fotos und den Button „Maßnahme“.
+- Aus den Eingaben schlägt die App grau einen Status vor (z. B. „O – Räume überwärmt“). Erst „Übernehmen“ oder ein Statusknopf bestätigt ihn. Auf „OK“ setzt die App nie selbst.
+- Fristen, Spreizung, Laufzeit je Brennerstart und die Prüfpflicht nach § 60b rechnet die App aus. Heizkreise lassen sich mit einem Knopf kopieren.
+- „Nachforderungen“ listet fehlende Unterlagen und nicht prüfbare Punkte zum Weitergeben an den Betreiber.
+- Im Reiter **Bericht** wählst du oben zwischen **Begehungsbericht** und **Heizungsprüfung**. Der Heizungsbericht ist ein eigener Bericht (PDF oder Word); mit eingeschaltetem Formblatt E gibt es zusätzlich den getrennten **Umsetzungsnachweis**.
 
 ### Gut zu wissen
 

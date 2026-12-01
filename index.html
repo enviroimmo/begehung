@@ -327,12 +327,120 @@ body.ne-open{overflow:hidden}
 .draw-ed .de-stage.sketch{background:#2a3038}
 .draw-ed .de-pos{opacity:.75;white-space:nowrap;margin-right:6px}
 
+/* ---------- heating checklist ---------- */
+.or-start{margin-top:22px;padding-top:16px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:10px;align-items:center}
+.rep-mode{max-width:520px;margin:12px 0 4px}
+.rep-mode button{gap:8px}
+.hz .page-inner{max-width:1100px}
+.hz-head{display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap;margin-bottom:10px}
+.hz-head .muted{margin-top:4px;max-width:720px}
+.hz-alert{display:flex;gap:10px;align-items:flex-start;padding:10px 14px;border-radius:var(--radius);background:var(--warn-soft);color:#7a4b00;border:1px solid #f0d29c;margin:8px 0;font-size:14px}
+.hz-alert.crit{background:var(--danger-soft);color:#8c1f17;border-color:#efb7b1}
+.hz-alert .ico{margin-top:1px}
+.hz-opts{padding:10px 16px;margin:10px 0}
+.hz-legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:6px}
+.hz-legend b{display:inline-block;min-width:24px;text-align:center;border-radius:5px;padding:0 4px;color:#fff}
+b.st-OK,.hz-legend b.st-OK{color:#1d7a41}b.st-O{color:#c46a0c}b.st-E{color:#2563a8}b.st-NP{color:#5b3fa6}b.st-NA{color:#5b6676}b.st-S{color:#c2352b}
+.hz-legend b.st-OK{background:#1d7a41;color:#fff}.hz-legend b.st-O{background:#c46a0c;color:#fff}.hz-legend b.st-E{background:#2563a8;color:#fff}.hz-legend b.st-NP{background:#5b3fa6;color:#fff}.hz-legend b.st-NA{background:#7d8899;color:#fff}.hz-legend b.st-S{background:#c2352b;color:#fff}
+.hz-nav{position:sticky;top:-1px;z-index:5;display:flex;gap:6px;overflow-x:auto;padding:8px 0;margin:4px 0 2px;background:var(--bg);scrollbar-width:none}
+.hz-nav::-webkit-scrollbar{display:none}
+.hz-chip{flex:none;border:1px solid var(--line-strong);background:var(--surface);border-radius:99px;padding:0 13px;height:36px;font-weight:550;font-size:13.5px;color:var(--muted);cursor:pointer;white-space:nowrap}
+.hz-chip.warn{border-color:#e9b783;color:#9a5a00;background:#fff7ec}
+.hz-sec{margin-top:10px;overflow:hidden}
+.hz-sh{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;padding:14px 16px;cursor:pointer;text-align:left;min-height:56px}
+.hz-sh .t{font-weight:650;font-size:16.5px}
+.hz-sh .t small{display:block;font-weight:450;font-size:12.5px;color:var(--muted)}
+.hz-sh>.ico,.hz-it>.ico{transition:transform .15s ease;transform:rotate(-90deg);color:var(--muted)}
+.hz-sec.open>.hz-sh>.ico,.hz-item.open>.hz-ih .hz-it>.ico{transform:none}
+.hz-body{display:none;padding:2px 16px 18px;border-top:1px solid var(--line)}
+.hz-sec.open>.hz-body{display:block}
+.hz-marks{display:inline-flex;gap:4px}
+.hz-mk{font-size:11.5px;font-weight:700;padding:2px 7px;border-radius:99px;color:#fff}
+.hz-mk.st-S{background:#c2352b}.hz-mk.st-O{background:#c46a0c}.hz-mk.st-NP{background:#5b3fa6}
+.hz-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px;margin-top:14px}
+.hz-f{display:flex;flex-direction:column;gap:5px;min-width:0}
+.hz-f.wide{grid-column:1/-1}
+.hz-l{font-size:13px;color:var(--muted);font-weight:600}
+.hz-l .u{font-weight:450}
+.hz-l .ref,.hz-chk .ref{display:inline-block;margin-left:8px;font-size:11.5px;font-weight:600;color:var(--primary);background:var(--primary-soft);border-radius:5px;padding:1px 6px}
+.hz-in{display:flex;gap:6px}
+.hz-in input{flex:1;min-width:0}
+.hz-f input,.hz-f select,.hz-f textarea{min-height:44px;border:1px solid var(--line-strong);border-radius:var(--radius-sm);padding:8px 10px;background:#fff;font-size:15px;width:100%}
+.hz-in input{width:auto}
+.hz-f input.dflt{color:var(--faint);font-style:italic}
+.hz-src{flex:none;width:118px!important;font-size:13px!important;color:var(--faint)}
+.hz-src.set{color:var(--ink)}
+.hz-calc{padding:9px 12px;border-radius:var(--radius-sm);background:var(--surface-2);border:1px dashed var(--line-strong);font-size:14px}
+.hz-info{display:flex;gap:10px;padding:10px 12px;border-radius:var(--radius-sm);background:#eef5fb;color:#24476b;font-size:13.5px}
+.hz-warn{font-size:13px;color:#8a5200;background:var(--warn-soft);border-radius:6px;padding:6px 10px}
+.hz-hint{line-height:1.35}
+.hz-chips{display:flex;flex-wrap:wrap;gap:6px}
+.hz-opt{border:1px solid var(--line-strong);background:#fff;border-radius:99px;min-height:38px;padding:0 13px;font-size:14px;cursor:pointer;color:var(--muted)}
+.hz-opt.on{background:var(--primary-soft);border-color:var(--primary);color:var(--primary);font-weight:600}
+.hz-seg button{min-height:42px;font-size:14px}
+.hz-seg.doc button{font-size:13px;padding:0 4px}
+.hz-docnote{min-height:38px!important;font-size:14px!important}
+textarea.hz-long{resize:none;cursor:text;caret-color:transparent;min-height:44px;line-height:1.45;font-size:15px}
+.hz-chk{border:1px solid var(--line);border-left:4px solid var(--line-strong);border-radius:var(--radius-sm);padding:10px 12px;background:var(--surface-2);display:flex;flex-direction:column;gap:8px}
+.hz-chk[data-st=OK]{border-left-color:#2b9a55}.hz-chk[data-st=O]{border-left-color:#e07a16}.hz-chk[data-st=E]{border-left-color:#2563a8}.hz-chk[data-st=NP]{border-left-color:#7656c4}.hz-chk[data-st=NA]{border-left-color:#9aa3b0}.hz-chk[data-st=S]{border-left-color:#d1352a;background:#fdf2f1}
+.hz-chk-top{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.hz-chk-top .hz-l{font-size:14.5px;color:var(--ink)}
+.hz-st{display:flex;border:1px solid var(--line-strong);border-radius:var(--radius-sm);overflow:hidden;background:#fff;flex:none}
+.hz-st button{border:0;border-right:1px solid var(--line);background:transparent;min-width:44px;height:42px;font-weight:700;font-size:13.5px;cursor:pointer;color:var(--muted)}
+.hz-st button:last-child{border-right:0}
+.hz-st button.active.st-OK{background:#2b9a55;color:#fff}.hz-st button.active.st-O{background:#e07a16;color:#fff}.hz-st button.active.st-E{background:#2563a8;color:#fff}
+.hz-st button.active.st-NP{background:#7656c4;color:#fff}.hz-st button.active.st-NA{background:#7d8899;color:#fff}.hz-st button.active.st-S{background:#d1352a;color:#fff}
+.hz-sug{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13.5px;color:#4a5462;background:#fff;border:1px dashed var(--line-strong);border-radius:6px;padding:5px 6px 5px 10px}
+.hz-sug>span{flex:1;min-width:200px}
+.hz-auto{color:var(--muted)}
+.hz-acts{gap:6px}
+.hz-mlinks{display:inline-flex;gap:6px;flex-wrap:wrap}
+.hz-mlink{border:1px solid #e9b783;background:#fff7ec;color:#8a4f00;border-radius:99px;height:32px;padding:0 10px;font-weight:700;font-size:13px;cursor:pointer}
+.photos.hz-photos{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));margin-top:0}
+.photos.hz-photos:empty{display:none}
+.hz-pb{margin-top:16px;padding-top:12px;border-top:1px dashed var(--line)}
+.hz-pb .photos{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+.hz-group{margin-top:14px;display:flex;flex-direction:column;gap:10px}
+.hz-items{display:flex;flex-direction:column;gap:10px}
+.hz-item{border:1px solid var(--line);border-radius:var(--radius);background:#fff}
+.hz-ih{display:flex;align-items:center;gap:4px;padding:4px 6px 4px 0}
+.hz-it{flex:1;display:flex;align-items:center;gap:10px;border:0;background:transparent;min-height:48px;padding:0 10px;cursor:pointer;text-align:left;font-size:15.5px;font-weight:600;min-width:0}
+.hz-it .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hz-lab{display:inline-block;min-width:44px;padding:2px 8px;border-radius:6px;background:var(--primary-soft);color:var(--primary);font-size:13.5px;text-align:center}
+.hz-ibody{display:none;padding:0 14px 14px;border-top:1px solid var(--line)}
+.hz-item.open>.hz-ibody{display:block}
+.hz-empty{padding:6px 2px}
+.hz-roombox{margin-top:16px;padding-top:12px;border-top:1px dashed var(--line);display:flex;flex-direction:column;gap:10px}
+.hz-room{border:1px solid var(--line);border-radius:var(--radius-sm);padding:8px 10px;background:var(--surface-2)}
+.hz-room .hz-grid{margin-top:6px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.hz-room .hz-f.t-text:first-child{grid-column:span 2}
+.hz-room-h{display:flex;align-items:center;gap:6px}
+.hz-sub{margin:16px 0 8px!important;font-size:15px!important}
+.hz-p{margin-top:12px}
+.hz-matrix{display:flex;flex-direction:column;gap:8px}
+.hz-mrow{border:1px solid var(--line);border-left:4px solid var(--line-strong);border-radius:var(--radius-sm);padding:10px 12px;display:flex;flex-direction:column;gap:7px;background:#fff}
+.hz-mrow[data-st=OK]{border-left-color:#2b9a55}.hz-mrow[data-st=O]{border-left-color:#e07a16}.hz-mrow[data-st=E]{border-left-color:#2563a8}.hz-mrow[data-st=NP]{border-left-color:#7656c4}.hz-mrow[data-st=NA]{border-left-color:#9aa3b0}.hz-mrow[data-st=S]{border-left-color:#d1352a}
+.hz-ref{margin-top:10px}
+.hz-tablewrap{overflow-x:auto}
+.hz-table{width:100%;border-collapse:collapse;font-size:14px}
+.hz-table th{text-align:left;font-size:12.5px;color:var(--muted);font-weight:600;padding:4px 4px}
+.hz-table td{padding:3px 4px}
+.hz-table input{min-height:40px!important}
+.hz-nf{margin-top:16px}
+.hz-nf ul{margin:6px 0 0;padding-left:20px}
+@media (max-width:760px){
+  .hz-grid{grid-template-columns:minmax(0,1fr)}
+  .hz-room .hz-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hz-st button{min-width:38px}
+}
+
 </style>
 </head>
 <body>
 <div id="app"></div>
 <div id="toasts" aria-live="polite"></div>
 <script type="module">
+const APP_VERSION = '01.12.2026 10:25';
 // ======================================================================
 // Platform layer: installable offline app (data on the device, sync via OneDrive)
 // ======================================================================
@@ -546,6 +654,12 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const isPlain = (v) => v && typeof v === 'object' && !Array.isArray(v);
 const clone = (v) => (v == null ? v : JSON.parse(JSON.stringify(v)));
 
+// append()/replaceChildren() would show null or false as the text "null"/"false" – skip empty parts
+for (const m of ['append', 'replaceChildren']) {
+  const orig = Element.prototype[m];
+  Element.prototype[m] = function (...a) { return orig.apply(this, a.filter((x) => x != null && x !== false)); };
+}
+
 function uid(prefix = '') {
   return prefix + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 }
@@ -627,6 +741,8 @@ const ICONS = {
   down: '<path d="M6 9l6 6 6-6"/>',
   pen: '<path d="M3 17c2.5-4 4.5-5 6-2.5S12 18 14 13s3.5-6 7-8"/>',
   arrow: '<path d="M5 19L19 5M19 5h-8M19 5v8"/>',
+  flame: '<path d="M12 22c3.9 0 7-2.9 7-6.8 0-3.2-2-5.6-3.6-7.3-.2 1.7-1.2 2.8-2.4 3.1.5-3.3-.9-6.5-3.8-9-.2 3.6-4.2 6.6-4.2 12.1C5 19.1 8.1 22 12 22z"/><path d="M12 22c-1.7 0-3-1.3-3-3 0-2 1.7-3 2.2-4.8 1.6 1 3.8 2.6 3.8 4.8 0 1.7-1.3 3-3 3z"/>',
+  energy: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
   draw: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/><path d="M14 6l4 4"/>',
 };
 function icon(name) {
@@ -1106,8 +1222,8 @@ const PQ = {
 // ======================================================================
 const S = {
   projects: new Map(), projectsLoaded: false, projectsSlow: false,
-  pid: null, plans: new Map(), rooms: new Map(), photos: new Map(),
-  loaded: { plans: false, rooms: false, photos: false }, slow: false,
+  pid: null, plans: new Map(), rooms: new Map(), photos: new Map(), heiz: new Map(),
+  loaded: { plans: false, rooms: false, photos: false, heiz: false }, slow: false,
   unsubs: [],
 };
 const project = () => (S.pid ? S.projects.get(S.pid) : null);
@@ -1131,6 +1247,7 @@ function mapFor(path) {
     if (p[2] === 'plans') return ['plans', S.plans, p[3]];
     if (p[2] === 'rooms') return ['rooms', S.rooms, p[3]];
     if (p[2] === 'photos') return ['photos', S.photos, p[3]];
+    if (p[2] === 'heiz') return ['heiz', S.heiz, p[3]];
   }
   return [null, null, null];
 }
@@ -1176,17 +1293,18 @@ function subscribeProjects() {
 function openProjectData(pid) {
   closeProjectData();
   S.pid = pid;
-  S.loaded = { plans: false, rooms: false, photos: false };
+  S.loaded = { plans: false, rooms: false, photos: false, heiz: false };
   const base = `projects/${pid}`;
   const slow = (v) => { S.slow = v; emit('project'); };
   S.unsubs.push(subscribeCollection(base + '/plans', (m) => { S.plans = m; S.loaded.plans = true; }, 'plans', slow));
   S.unsubs.push(subscribeCollection(base + '/rooms', (m) => { S.rooms = m; S.loaded.rooms = true; }, 'rooms', slow));
   S.unsubs.push(subscribeCollection(base + '/photos', (m) => { S.photos = m; S.loaded.photos = true; }, 'photos', slow));
+  S.unsubs.push(subscribeCollection(base + '/heiz', (m) => { S.heiz = m; S.loaded.heiz = true; }, 'heiz', slow));
 }
 function closeProjectData() {
   for (const u of S.unsubs) { try { u(); } catch { /* ignore */ } }
   S.unsubs = [];
-  S.pid = null; S.plans = new Map(); S.rooms = new Map(); S.photos = new Map();
+  S.pid = null; S.plans = new Map(); S.rooms = new Map(); S.photos = new Map(); S.heiz = new Map();
   PlanSrc.reset();
 }
 
@@ -1858,7 +1976,7 @@ function showHome() {
   const list = h('div');
   const top = h('div', { class: 'topbar' },
     lastSectionBtn(),
-    h('div', { class: 'title' }, 'Begehungen', h('small', null, 'Pläne vorbereiten · Räume begehen · Bericht erstellen')),
+    h('div', { class: 'title' }, 'Begehungen', h('small', null, 'Pläne vorbereiten · Räume begehen · Bericht erstellen · Version ' + APP_VERSION)),
     h('div', { class: 'spacer' }), syncBadge(), fullscreenBtn());
   const main = h('div', { class: 'page' }, h('div', { class: 'page-inner' },
     h('div', { class: 'row' },
@@ -2020,18 +2138,29 @@ function showTab(tab) {
     titleEl.replaceChildren(pr?.name || 'Projekt', h('small', null, [pr?.objekt, pr?.datum ? fmtDay(pr.datum) : ''].filter(Boolean).join(' · ') || ' '));
   };
   setTitle();
-  const tabs = [['plan', 'Pläne', 'map'], ['rooms', 'Räume', 'list'], ['report', 'Bericht', 'report'], ['settings', 'Projekt', 'settings']];
+  // "Heizung" appears once the project has plans or the heating checklist was started
+  const tabsEl = h('div', { class: 'tabs' });
+  const renderTabs = () => {
+    const withHeiz = tab === 'heiz' || S.plans.size > 0 || S.heiz.size > 0;
+    const tabs = [['plan', 'Pläne', 'map'], ['rooms', 'Räume', 'list'], withHeiz ? ['heiz', 'Heizung', 'flame'] : null, ['report', 'Bericht', 'report'], ['settings', 'Projekt', 'settings']].filter(Boolean);
+    const sig = tabs.map((t) => t[0]).join();
+    if (tabsEl.dataset.sig === sig) return;
+    tabsEl.dataset.sig = sig;
+    tabsEl.replaceChildren(...tabs.map(([id, label, ic]) => h('button', { type: 'button', class: 'tab' + (id === tab ? ' active' : ''), 'data-tab': id, onclick: () => showTab(id) }, icon(ic), h('span', { class: 'lbl' }, label))));
+  };
+  renderTabs();
   const top = h('div', { class: 'topbar' },
     btn('', { icon: 'back', kind: 'ghost', alt: 'Zur Projektliste', onClick: () => showHome() }),
     lastSectionBtn(),
     titleEl,
     h('div', { class: 'spacer' }),
-    h('div', { class: 'tabs' }, tabs.map(([id, label, ic]) => h('button', { type: 'button', class: 'tab' + (id === tab ? ' active' : ''), onclick: () => showTab(id) }, icon(ic), h('span', { class: 'lbl' }, label)))),
+    tabsEl,
     syncBadge(), fullscreenBtn());
   const main = h('div', { style: { height: '100%' } });
   const banner = RT.canWrite === false ? h('div', { class: 'banner' }, 'Nur Lesezugriff – Änderungen werden nicht gespeichert.') : null;
   setScreen(top, main, banner);
   App.cleanup.push(onData((k) => {
+    if (k.has('plans') || k.has('heiz')) renderTabs();
     if (k.has('projects')) {
       if (!S.projects.has(S.pid) && S.projectsLoaded) { toast('Das Projekt wurde gelöscht.'); showHome(); return; }
       const cur = S.projects.get(S.pid);
@@ -2042,6 +2171,7 @@ function showTab(tab) {
   if (!p) return;
   if (tab === 'plan') renderPlanTab(main);
   else if (tab === 'rooms') renderRoomsTab(main);
+  else if (tab === 'heiz') renderHeizTab(main);
   else if (tab === 'report') renderReportTab(main);
   else renderSettingsTab(main);
 }
@@ -2292,7 +2422,12 @@ function renderPlanTab(main) {
       h('div', { class: 'big' }, 'Noch keine Pläne'),
       h('div', null, `Lade Grundrisse als PDF (auch mehrseitig) oder als Bild hoch. Bis ${PLATFORM.maxPlanMB} MB pro Datei.`),
       h('div', { style: { marginTop: '14px' } }, planUploadBtn('Pläne hochladen', { kind: 'primary' })),
-      h('div', { class: 'small', style: { marginTop: '14px' } }, 'Am PC kannst du die Dateien auch einfach hierher ziehen. Auf dem Tablet erscheinen dieselben Pläne und Räume automatisch.'));
+      h('div', { class: 'small', style: { marginTop: '14px' } }, 'Am PC kannst du die Dateien auch einfach hierher ziehen. Auf dem Tablet erscheinen dieselben Pläne und Räume automatisch.'),
+      h('div', { class: 'or-start' },
+        h('div', { class: 'small muted' }, 'Oder ohne Plan starten:'),
+        h('div', { class: 'row', style: { justifyContent: 'center' } },
+          btn('Energieausweis', { icon: 'energy', onClick: () => toast('Der Energieausweis folgt in einem späteren Update.', '', 4000) }),
+          btn('Heizungsoptimierung', { icon: 'flame', onClick: () => showTab('heiz') }))));
     dropZone(card, /pdf|png|jpe?g|webp/i, (f) => uploadPlans(f));
     main.append(h('div', { class: 'page' }, h('div', { class: 'page-inner' }, card)));
     const off = onData((k) => { if (k.has('plans')) { off(); if (App.tab === 'plan' && App.view === 'project') showTab('plan'); } });
@@ -2626,7 +2761,6 @@ class RoomPanel {
     this.el = h('div', { class: 'panel' });
     this.saveNotes = debounce((v) => this.patch({ notes: v }), 700);
     this.saveMangelText = debounce((id, v) => this.updateMangel(id, { text: v }), 700);
-    this.saveCaption = new Map();
     this.build();
   }
   room() { return S.rooms.get(this.roomId); }
@@ -2670,7 +2804,8 @@ class RoomPanel {
     this.mList = h('div');
     // photos
     this.pCount = h('span', { class: 'badge' });
-    this.pGrid = h('div', { class: 'photos' });
+    this.grid = new PhotoGrid(this.roomId, { title: () => { const r = this.room(); return r ? roomTitle(r) : ''; } });
+    this.pGrid = this.grid.el;
     this.meta = h('div', { class: 'inspected' });
 
     const body = h('div', { class: 'panel-body' },
@@ -2695,56 +2830,25 @@ class RoomPanel {
     this.refresh(true);
     if (!r) this.a.close();
   }
-  newSketch() {
-    if (!this.canPhoto()) return;
-    const portrait = window.innerHeight > window.innerWidth;
-    openPhotoDraw({ sketch: true, isNew: true, ratio: portrait ? 1.414 : 0.75, strokes: [] },
-      { roomId: this.roomId, onSaved: () => this.renderPhotos(true) });
-  }
+  newSketch() { newSketchFor(this.roomId, () => this.renderPhotos(true)); }
   // ---------- large writing field for the notes ----------
   editNotes() {
     if (this.notesEd) { this.notesEd.ta.focus(); return; }
     const r = this.room();
     if (!r) return;
     if (RT.canWrite === false) { toast('Nur Lesezugriff – Bemerkungen können nicht geändert werden.', 'error'); return; }
-    const ta = h('textarea', { class: 'notes-full', placeholder: 'Beobachtungen, Hinweise, Messwerte …', spellcheck: 'true', 'aria-label': 'Bemerkungen' });
-    ta.value = r.notes || '';
-    const start = ta.value;
-    ta.addEventListener('input', () => this.saveNotes(ta.value));
-    const sub = h('div', { class: 's' }, [roomTitle(r), roomSub(r)].filter(Boolean).join(' · '));
-    const ed = h('div', { class: 'notes-ed', role: 'dialog', 'aria-label': 'Bemerkungen bearbeiten' },
-      h('div', { class: 'ne-top' },
-        h('div', { class: 'grow ne-title' }, h('div', { class: 't' }, icon('edit'), 'Bemerkungen'), sub),
-        btn('Fertig', { icon: 'check', kind: 'primary', cls: 'ne-done', onClick: () => finish() })),
-      h('div', { class: 'ne-body' }, ta),
-      h('div', { class: 'ne-foot small muted' }, 'Mit dem Stift ins Feld schreiben – die Handschrift wird in Text umgewandelt. Unter dem Text ist immer Platz frei: mit dem Finger nach unten scrollen. Alles wird laufend gespeichert.'));
-    const vv = window.visualViewport;
-    const fitVV = () => { if (!vv) return; ed.style.height = vv.height + 'px'; ed.style.top = vv.offsetTop + 'px'; };
-    const onKey = (e) => { if (e.key === 'Escape' && !_modals.length) { e.preventDefault(); e.stopPropagation(); finish(); } };
-    let releaseBack = () => {};
-    const finish = (fromBack) => {
-      if (!this.notesEd) return;
-      this.notesEd = null;
-      if (ta.value !== start) this.saveNotes.flush(ta.value);
-      vv?.removeEventListener('resize', fitVV); vv?.removeEventListener('scroll', fitVV);
-      document.removeEventListener('keydown', onKey, true);
-      if (!fromBack) releaseBack();
-      ed.remove();
-      document.body.classList.remove('ne-open');
-      this.notes.value = ta.value;
-      this.growNotes();
-    };
-    this.notesEd = { ta, finish };
-    document.body.append(ed);
-    document.body.classList.add('ne-open');
-    vv?.addEventListener('resize', fitVV); vv?.addEventListener('scroll', fitVV); fitVV();
-    document.addEventListener('keydown', onKey, true);
-    releaseBack = backGuard(() => finish(true));
-    try { ta.focus({ preventScroll: true }); } catch { ta.focus(); }
-    ta.setSelectionRange(ta.value.length, ta.value.length);
-    // show the end of the text in the upper part, with free space below for writing
-    const padB = parseFloat(getComputedStyle(ta).paddingBottom) || 0;
-    ta.scrollTop = Math.max(0, ta.scrollHeight - padB - ta.clientHeight * 0.6);
+    const start = r.notes || '';
+    this.notesEd = openWriteField({
+      title: 'Bemerkungen', sub: [roomTitle(r), roomSub(r)].filter(Boolean).join(' · '), value: start,
+      placeholder: 'Beobachtungen, Hinweise, Messwerte …',
+      onInput: (v) => this.saveNotes(v),
+      onClose: (v) => {
+        this.notesEd = null;
+        if (v !== start) this.saveNotes.flush(v);
+        this.notes.value = v;
+        this.growNotes();
+      },
+    });
   }
   closeNotesEditor() { this.notesEd?.finish(); }
   growNotes() {
@@ -2862,55 +2966,115 @@ class RoomPanel {
     }));
   }
   // ---------- photos ----------
-  canPhoto() {
-    if (!RT.assets) { assetsUnavailable(); return false; }
-    if (RT.canWrite === false) { toast('Fotos können nur mit Bearbeitungsrechten gespeichert werden.', 'error'); return false; }
-    return true;
-  }
+  canPhoto() { return canAddPhoto(); }
   async addPhotos(files) {
-    if (!RT.assets) { assetsUnavailable(); return; }
-    files = (files || []).filter((f) => /^image\//.test(f.type || '') || /\.(jpe?g|png|webp|heic|heif)$/i.test(f.name || ''));
-    if (!files.length) return;
     const r = this.room();
     if (!r) return;
-    for (const f of files) {
-      try {
-        const pr = await processPhoto(f);
-        // keep the camera file unchanged as well (full quality for the OneDrive folder)
-        let full = null;
-        if (PLATFORM.keepOriginals && f.size > 0) {
-          try { full = new Blob([await f.arrayBuffer()], { type: f.type || 'image/jpeg' }); } catch (e) { console.warn('original', e); }
-        }
-        await PQ.add({ id: uid('ph'), pid: S.pid, roomId: this.roomId, blob: pr.blob, full, fullType: full ? full.type : null, caption: '', ts: Date.now(), w: pr.w, h: pr.h });
-      } catch (e) {
-        console.error(e);
-        toast('Foto konnte nicht verarbeitet werden.', 'error');
-      }
-    }
-    if (r.status === 'offen') this.patch({});
+    const n = await addPhotosFor(this.roomId, files);
+    if (n && this.room()?.status === 'offen') this.patch({});
     this.renderPhotos(true);
-    if (!IDB.ok) toast('Hinweis: Lokaler Zwischenspeicher nicht verfügbar – App bis zum Upload nicht schließen.', '', 6000);
   }
-  captionSaver(ph) {
-    if (!this.saveCaption.has(ph.id)) {
-      this.saveCaption.set(ph.id, debounce((v) => {
+  renderPhotos(force) {
+    this.pCount.textContent = this.grid.render(force);
+  }
+}
+
+// Large writing field (full screen) – for the stylus: handwriting is turned into text by the tablet.
+function openWriteField({ title, sub, value = '', placeholder = '', onInput, onClose, foot }) {
+  const ta = h('textarea', { class: 'notes-full', placeholder, spellcheck: 'true', 'aria-label': title });
+  ta.value = value;
+  ta.addEventListener('input', () => onInput?.(ta.value));
+  const ed = h('div', { class: 'notes-ed', role: 'dialog', 'aria-label': title + ' bearbeiten' },
+    h('div', { class: 'ne-top' },
+      h('div', { class: 'grow ne-title' }, h('div', { class: 't' }, icon('edit'), title), sub ? h('div', { class: 's' }, sub) : null),
+      btn('Fertig', { icon: 'check', kind: 'primary', cls: 'ne-done', onClick: () => finish() })),
+    h('div', { class: 'ne-body' }, ta),
+    h('div', { class: 'ne-foot small muted' }, foot || 'Mit dem Stift ins Feld schreiben – die Handschrift wird in Text umgewandelt. Unter dem Text ist immer Platz frei: mit dem Finger nach unten scrollen. Alles wird laufend gespeichert.'));
+  const vv = window.visualViewport;
+  const fitVV = () => { if (!vv) return; ed.style.height = vv.height + 'px'; ed.style.top = vv.offsetTop + 'px'; };
+  const onKey = (e) => { if (e.key === 'Escape' && !_modals.length) { e.preventDefault(); e.stopPropagation(); finish(); } };
+  let releaseBack = () => {};
+  let open = true;
+  const finish = (fromBack) => {
+    if (!open) return;
+    open = false;
+    vv?.removeEventListener('resize', fitVV); vv?.removeEventListener('scroll', fitVV);
+    document.removeEventListener('keydown', onKey, true);
+    if (fromBack !== true) releaseBack();
+    ed.remove();
+    document.body.classList.remove('ne-open');
+    onClose?.(ta.value);
+  };
+  document.body.append(ed);
+  document.body.classList.add('ne-open');
+  vv?.addEventListener('resize', fitVV); vv?.addEventListener('scroll', fitVV); fitVV();
+  document.addEventListener('keydown', onKey, true);
+  releaseBack = backGuard(() => finish(true));
+  try { ta.focus({ preventScroll: true }); } catch { ta.focus(); }
+  ta.setSelectionRange(ta.value.length, ta.value.length);
+  // show the end of the text in the upper part, with free space below for writing
+  const padB = parseFloat(getComputedStyle(ta).paddingBottom) || 0;
+  ta.scrollTop = Math.max(0, ta.scrollHeight - padB - ta.clientHeight * 0.6);
+  return { ta, finish };
+}
+
+function canAddPhoto() {
+  if (!RT.assets) { assetsUnavailable(); return false; }
+  if (RT.canWrite === false) { toast('Fotos können nur mit Bearbeitungsrechten gespeichert werden.', 'error'); return false; }
+  return true;
+}
+// Photos for a room – or for any other place (key), e.g. a check point of the heating checklist
+async function addPhotosFor(key, files) {
+  if (!RT.assets) { assetsUnavailable(); return 0; }
+  files = (files || []).filter((f) => /^image\//.test(f.type || '') || /\.(jpe?g|png|webp|heic|heif)$/i.test(f.name || ''));
+  let n = 0;
+  for (const f of files) {
+    try {
+      const pr = await processPhoto(f);
+      // keep the camera file unchanged as well (full quality for the OneDrive folder)
+      let full = null;
+      if (PLATFORM.keepOriginals && f.size > 0) {
+        try { full = new Blob([await f.arrayBuffer()], { type: f.type || 'image/jpeg' }); } catch (e) { console.warn('original', e); }
+      }
+      await PQ.add({ id: uid('ph'), pid: S.pid, roomId: key, blob: pr.blob, full, fullType: full ? full.type : null, caption: '', ts: Date.now(), w: pr.w, h: pr.h });
+      n++;
+    } catch (e) {
+      console.error(e);
+      toast('Foto konnte nicht verarbeitet werden.', 'error');
+    }
+  }
+  if (n && !IDB.ok) toast('Hinweis: Lokaler Zwischenspeicher nicht verfügbar – App bis zum Upload nicht schließen.', '', 6000);
+  return n;
+}
+
+// Photo thumbnails with caption, drawing button and lightbox
+class PhotoGrid {
+  constructor(key, { title = '', cls = 'photos' } = {}) {
+    this.key = key; this.title = title;
+    this.el = h('div', { class: cls });
+    this.savers = new Map();
+    this.sig = null;
+  }
+  list() { return photosForRoom(this.key); }
+  saver(ph) {
+    if (!this.savers.has(ph.id)) {
+      this.savers.set(ph.id, debounce((v) => {
         if (PQ.items.has(ph.id)) PQ.setCaption(ph.id, v);
         else if (S.photos.has(ph.id)) patchDoc(`projects/${S.pid}/photos/${ph.id}`, { caption: v });
       }, 700));
     }
-    return this.saveCaption.get(ph.id);
+    return this.savers.get(ph.id);
   }
-  renderPhotos(force) {
-    const list = photosForRoom(this.roomId);
-    this.pCount.textContent = list.length;
-    if (!force && this.pGrid.contains(document.activeElement)) return;
+  render(force) {
+    const list = this.list();
+    if (!force && this.el.contains(document.activeElement)) return list.length;
     const sig = list.map((p) => p.id + (p.pending ? 'p' : 'd') + (p.assetId || '') + (p.caption || '')).join('|');
-    if (!force && sig === this.photoSig) return;
-    this.photoSig = sig;
-    this.pGrid.replaceChildren(...list.map((ph, i) => {
+    if (!force && sig === this.sig) return list.length;
+    this.sig = sig;
+    this.el.replaceChildren(...list.map((ph, i) => {
       // caption: grows when tapped, so it is easy to write into with the stylus
       const cap = h('textarea', { class: 'cap', rows: 1, value: ph.caption || '', placeholder: 'Bildunterschrift …', 'aria-label': `Bildunterschrift Foto ${i + 1}`, enterkeyhint: 'done' });
-      const saver = this.captionSaver(ph);
+      const saver = this.saver(ph);
       const capDone = h('div', { class: 'cap-done' },
         h('span', { class: 'small muted grow' }, 'Mit dem Stift ins Feld schreiben'),
         btn('Fertig', { icon: 'check', sm: true, kind: 'primary', onClick: () => cap.blur() }));
@@ -2936,16 +3100,22 @@ class RoomPanel {
       });
       const drawB = ph.pending ? null : h('button', {
         type: 'button', class: 'draw-btn' + (ph.origAssetId || ph.sketch ? ' on' : ''), title: ph.sketch ? 'Skizze bearbeiten' : ph.origAssetId ? 'Zeichnung bearbeiten' : 'In Foto zeichnen', 'aria-label': ph.sketch ? 'Skizze bearbeiten' : 'In Foto zeichnen',
-        onclick: (e) => { e.stopPropagation(); openPhotoDraw(ph, { onSaved: () => this.renderPhotos(true) }); },
+        onclick: (e) => { e.stopPropagation(); openPhotoDraw(ph, { onSaved: () => this.render(true) }); },
       }, icon('draw'), h('span', null, ph.sketch ? 'Skizze' : ph.origAssetId ? 'Bearbeitet' : 'Zeichnen'));
       card = h('div', { class: 'photo' + (ph.sketch ? ' sketch' : '') },
-        h('div', { class: 'im', onclick: () => openLightbox(this.roomId, i) }, img,
+        h('div', { class: 'im', onclick: () => openLightbox(this.key, i, typeof this.title === 'function' ? this.title() : this.title) }, img,
           ph.pending ? h('span', { class: 'pend' }, 'wartet auf Upload') : null,
           h('span', { class: 'num' }, i + 1), drawB),
         cap, capDone);
       return card;
     }));
+    return list.length;
   }
+}
+function newSketchFor(key, onSaved) {
+  if (!canAddPhoto()) return;
+  const portrait = window.innerHeight > window.innerWidth;
+  openPhotoDraw({ sketch: true, isNew: true, ratio: portrait ? 1.414 : 0.75, strokes: [] }, { roomId: key, onSaved });
 }
 
 async function deletePhoto(ph) {
@@ -2960,7 +3130,7 @@ async function deletePhoto(ph) {
   for (const id of ids) RT.assets?.delete(id).catch(() => {});
 }
 
-function openLightbox(roomId, index) {
+function openLightbox(roomId, index, title) {
   let i = index;
   const img = h('img');
   const info = h('div', { class: 'grow' });
@@ -2973,7 +3143,8 @@ function openLightbox(roomId, index) {
     const ph = list[i];
     img.src = ph.src;
     const r = S.rooms.get(roomId);
-    info.textContent = `Foto ${i + 1} von ${list.length} · ${r ? roomTitle(r) : ''}${ph.caption ? ' – ' + ph.caption : ''}`;
+    const t = title || (r ? roomTitle(r) : '');
+    info.textContent = `Foto ${i + 1} von ${list.length}${t ? ' · ' + t : ''}${ph.caption ? ' – ' + ph.caption : ''}`;
   };
   const onKey = (e) => { if (e.key === 'Escape') close(); if (e.key === 'ArrowRight') { i++; show(); } if (e.key === 'ArrowLeft') { i--; show(); } };
   lb.append(
@@ -3533,7 +3704,7 @@ async function openPhotoDraw(ph, { onSaved, roomId } = {}) {
     hint.textContent = (fingerDraws
       ? 'Stift oder Finger zeichnen · zwei Finger: scrollen' + grows
       : 'Stift zeichnet · Finger: scrollen' + grows)
-      + ' · zwei Finger auseinander/zusammen: zoomen' + (sketch ? ' bis zur Übersicht' : '');
+      + ' · zwei Finger auseinander/zusammen: zoomen' + (sketch ? ' bis zur Übersicht' : '') + ' · Version ' + APP_VERSION;
   };
 
   const ed = h('div', { class: 'draw-ed', role: 'dialog', 'aria-label': sketch ? 'Skizze' : 'Foto bearbeiten' },
@@ -3689,6 +3860,1393 @@ async function renderFullEdited(fullId, strokes, W) {
   if (!blob) throw new Error('Bild konnte nicht erzeugt werden.');
   const res = await withTimeout(RT.assets.upload(blob, { type: 'image/jpeg' }), 300000, 'Speichern dauert zu lange');
   return res.id;
+}
+
+// ======================================================================
+// Heizungsoptimierung: checklist definition, rules and helpers
+// (based on the enviro.immo Praxisleitfaden and the GModG, Rechtsstand 12/2026)
+// ======================================================================
+const HZ_PHOTO_FOLDER = 'Heizungsoptimierung';
+const HZ_ST = {
+  OK: { l: 'OK', t: 'plausibel, geprüft, kein Optimierungsbedarf' },
+  O: { l: 'O', t: 'Optimierungsbedarf' },
+  E: { l: 'E', t: 'weitere Empfehlung' },
+  NP: { l: 'NP', t: 'nicht prüfbar' },
+  NA: { l: 'NA', t: 'nicht anwendbar' },
+  S: { l: 'S', t: 'Sicherheits-/Hygienerisiko oder erheblicher Defekt' },
+};
+const HZ_SEV = { S: 5, O: 4, NP: 3, E: 2, OK: 1, NA: 0 };
+const HZ_DOC = { vorliegend: 'liegt vor', nachgefordert: 'nachgefordert', fehlt: 'fehlt', na: 'nicht vorhanden / n. a.' };
+const HZ_SRC = ['Regler', 'GLT', 'Messgerät', 'Unterlage', 'Schätzung'];
+const YN = ['Ja', 'Nein', 'unklar'];
+const ERZ_TYP = ['Gas-Brennwertkessel', 'Öl-Brennwertkessel', 'Gas-/Öl-Niedertemperaturkessel', 'Konstanttemperaturkessel', 'Fernwärme-Übergabestation', 'Wärmepumpe', 'Biomassekessel', 'BHKW', 'Sonstiges'];
+const isKessel = (t) => /kessel|BHKW/i.test(t || '');
+const isFW = (t) => /Fernwärme/.test(t || '');
+const isWP = (t) => /Wärmepumpe/.test(t || '');
+const isAltKessel = (t) => /Niedertemperatur|Konstanttemperatur/.test(t || '');
+
+// ---------- small helpers ----------
+const hzNum = (v) => {
+  if (v == null || v === '') return null;
+  const m = /-?\d+(?:[.,]\d+)?/.exec(String(v).replace(/\s/g, ''));
+  return m ? parseFloat(m[0].replace(',', '.')) : null;
+};
+const hzFmt = (x, d = 1) => (x == null || !isFinite(x) ? '' : (Math.round(x * 10 ** d) / 10 ** d).toLocaleString('de-DE'));
+const hzAddYears = (iso, n) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ''); if (!m) return ''; return `${+m[1] + n}-${m[2]}-${m[3]}`; };
+const hzAvg = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : null);
+// 24-hour operation in a time program text like "0-24", "00:00–24:00", "24h", "durchgehend"
+const hz24h = (t) => /(^|\D)0?0(:00)?\s*[-–]\s*24(:00)?(\D|$)|24\s*\/\s*7|24\s*h|rund um die uhr|durchgehend|dauer/i.test(t || '');
+const hzStatus = (val) => (val && typeof val === 'object' ? val.st || '' : '');
+const hzNote = (val) => (val && typeof val === 'object' ? val.note || '' : '');
+
+// ---------- definition ----------
+// Field types: text, num, date, sel, multi, yn, long (large writing field), doc (document status),
+// chk (check point with status, note, photos, measure), calc (computed), info (hint)
+const HZ_SECTIONS = [
+  {
+    id: 'objekt', t: 'Objekt, Anlage und Prüfpflicht', form: 'Formblatt A', photos: 'Übersicht / Anlagenschema',
+    fields: [
+      { k: 'objekt', t: 'text', l: 'Objekt / Bezeichnung', def: (p) => p.objekt || p.name },
+      { k: 'adresse', t: 'text', l: 'Adresse', def: (p) => p.adresse },
+      { k: 'auftraggeber', t: 'text', l: 'Auftraggeber / Eigentümer', def: (p) => p.auftraggeber },
+      { k: 'ansprech', t: 'text', l: 'Ansprechpartner Betreiber / FM / SHK' },
+      { k: 'pruefer', t: 'text', l: 'Prüfer / fachkundige Person', def: (p) => p.ersteller },
+      { k: 'quali', t: 'sel', l: 'Qualifikation', o: ['Energieeffizienz-Experte (Energieberater)', 'Schornsteinfeger', 'SHK-Fachbetrieb', 'Sonstige fachkundige Person'] },
+      { k: 'datum', t: 'date', l: 'Prüfdatum', def: (p) => p.datum },
+      { k: 'art', t: 'sel', l: 'Gebäudeart', o: ['Nichtwohngebäude', 'Wohngebäude', 'gemischt genutzt'] },
+      { k: 'nutzung', t: 'sel', l: 'Gebäudenutzung', o: ['Büro / Verwaltung', 'Handel', 'Hotel / Gastronomie', 'Bildung', 'Gesundheit / Pflege', 'Produktion / Lager', 'Wohnen', 'gemischt', 'Sonstige'] },
+      { k: 'flaeche', t: 'num', l: 'Beheizte Fläche', u: 'm²' },
+      { k: 'einheiten', t: 'num', l: 'Selbständige Nutzungs- bzw. Wohneinheiten', hint: '§ 60b gilt in Gebäuden mit mindestens sechs Wohnungen oder sonstigen selbständigen Nutzungseinheiten.' },
+      { k: 'baujahr', t: 'num', l: 'Baujahr Gebäude' },
+      { k: 'sanierung', t: 'text', l: 'Sanierungen (Fenster, Dämmung …)', w: 1 },
+      { k: 'einbau', t: 'date', l: 'Einbau / Aufstellung der geprüften Heizungsanlage', hint: 'Bei unbekanntem Tag den 1. des Monats wählen.' },
+      { k: 'einbauBeleg', t: 'text', l: 'Beleg für das Einbaudatum', ph: 'z. B. Typenschild, Inbetriebnahmeprotokoll' },
+      { k: 'leistung', t: 'num', l: 'Nennleistung Heizung gesamt', u: 'kW' },
+      { k: 'leistungKlima', t: 'num', l: 'Nennleistung Klima / kombinierte Lüftung', u: 'kW', show: (c) => c.nwg() },
+      { k: 'ueb', t: 'multi', l: 'Wärmeübergabe', o: ['Heizkörper', 'Fußbodenheizung', 'Lufterhitzer / RLT-Heizregister', 'Deckenstrahlplatten / Hallenheizung'] },
+      { k: 'wwTyp', t: 'sel', l: 'Warmwasserbereitung', o: ['zentral mit Speicher und Zirkulation', 'zentral ohne Zirkulation', 'Frischwasserstation', 'dezentral (elektrisch)', 'keine über die Heizung'] },
+      { k: 'rltVorh', t: 'yn', l: 'Lüftungs- oder Klimaanlagen vorhanden' },
+      { k: 'glt', t: 'yn', l: 'Gebäudeautomation / GLT vorhanden' },
+      { k: 'pflicht', t: 'calc', l: 'Prüfpflicht', calc: (c) => hzPflicht(c) },
+      { k: 'p56', t: 'calc', l: 'Gebäudeautomation nach § 56', show: (c) => c.nwg(), calc: (c) => hz56(c) },
+      { k: 'ausnahme', t: 'sel', l: 'Ausnahme von der Prüfpflicht', o: ['keine', 'Gebäudeautomation nach § 56', 'Energieleistungsvertrag (Effizienzgarantie)', 'Anlage eines Versorgers / Netzbetreibers mit Effizienzüberwachung', 'Klärung erforderlich'] },
+      { k: 'ausnahmeNw', t: 'doc', l: 'Nachweis der Ausnahme', hint: 'Bei Gebäudeautomation die Projektunterlagen, sonst Gebäude-, Anlagen- und Betreiberdaten sowie der Vertrag.', show: (c) => !!c.v('ausnahme') && c.v('ausnahme') !== 'keine' },
+      { k: 'rechtsstand', t: 'calc', l: 'Rechtsstand', calc: (c) => hzRechtsstand(c.date()) },
+    ],
+  },
+  {
+    id: 'unterl', t: 'Unterlagen', form: 'Vorbereitung',
+    fields: [
+      { k: 'u_stamm', t: 'doc', l: 'Stammdaten: Adresse, Fläche, Einheiten, Baujahr, Sanierungen' },
+      { k: 'u_anlage', t: 'doc', l: 'Anlagenliste, Typenschilder, Schalt- und Hydraulikschema, Bedienungsanleitungen' },
+      { k: 'u_regler', t: 'doc', l: 'Zugang zum Regler (Leserechte)' },
+      { k: 'u_wartung', t: 'doc', l: 'Wartungsprotokolle, Schornsteinfegerberichte' },
+      { k: 'u_abgleich', t: 'doc', l: 'Inbetriebnahme- und Abgleichnachweise, Heizlastberechnung' },
+      { k: 'u_verbrauch', t: 'doc', l: 'Energieverbräuche der letzten 36 Monate (möglichst Monatswerte), Zählerstruktur, Energiepreise' },
+      { k: 'u_nutzung', t: 'doc', l: 'Nutzungszeiten, Solltemperaturen je Zone, Beschwerden, Leerstand' },
+      { k: 'u_ww', t: 'doc', l: 'Warmwasserkonzept, Hygieneunterlagen (Untersuchungsergebnisse)' },
+      { k: 'u_ga', t: 'doc', l: 'Gebäudeautomation: Projektunterlagen, Trenddaten / Datenexport' },
+      { k: 'u_insp', t: 'doc', l: 'Inspektionsberichte Klima- und Lüftungsanlagen', show: (c) => c.s('objekt', 'rltVorh') === 'Ja' },
+      { k: 'u_vorpruef', t: 'doc', l: 'Frühere Prüfberichte und Nachweise (§ 60b, § 96)' },
+      { k: 'u_freigabe', t: 'doc', l: 'Zutritt, Ansprechpartner, Eingriffsfreigabe und Vorgehen bei Störungen schriftlich vereinbart' },
+    ],
+  },
+  {
+    id: 'beg', t: 'Begehung', form: 'Ablauf', photos: 'Übersicht Technikraum',
+    fields: [
+      { k: 'info', t: 'info', l: 'Sicherheitsstopp: Bei Gasgeruch, CO-Alarm, Wasserleck, ungewöhnlich hohem Druck, austretendem Dampf, beschädigter Elektrik oder ausgelösten Sicherheitseinrichtungen Prüfung abbrechen und Betreiber bzw. Notdienst informieren. Bei vermuteter Gasgefahr keine Schalter betätigen.' },
+      { k: 'datum', t: 'date', l: 'Datum der Begehung', def: (p, c) => c.s('objekt', 'datum') || p.datum },
+      { k: 'zeit', t: 'text', l: 'Uhrzeit', ph: 'z. B. 9:30–12:00' },
+      { k: 'teilnehmer', t: 'text', l: 'Teilnehmende', def: (p) => p.teilnehmer },
+      { k: 'wetter', t: 'text', l: 'Wetter' },
+      { k: 'aussenT', t: 'num', l: 'Außentemperatur', u: '°C', src: 1 },
+      { k: 'betrieb', t: 'sel', l: 'Betriebszustand', o: ['Heizbetrieb', 'Übergangszeit', 'Sommerbetrieb', 'Störung'], warn: (c) => (c.v('betrieb') === 'Sommerbetrieb' ? 'Keine repräsentative Heizlast: Heizperiodenmessung oder GLT-Trends nachfordern.' : null) },
+      { k: 'nzMoFr', t: 'text', l: 'Nutzungszeit Mo–Fr', ph: 'z. B. 7–18' },
+      { k: 'nzSa', t: 'text', l: 'Nutzungszeit Sa', ph: 'z. B. keine' },
+      { k: 'nzSo', t: 'text', l: 'Nutzungszeit So / Feiertag', ph: 'z. B. keine' },
+      { k: 'sollT', t: 'text', l: 'Solltemperaturen je Zone', w: 1, ph: 'z. B. Büro 21 °C, Flure 18 °C' },
+      { k: 'beschwerden', t: 'long', l: 'Beschwerden und bekannte Probleme' },
+      { k: 'freigaben', t: 'sel', l: 'Freigaben', o: ['nur lesen, fotografieren, messen', 'kleine Änderungen nach Freigabe', 'Änderungen durch Betreiber / Fachbetrieb'] },
+      { k: 'zugang', t: 'text', l: 'Zugangsgrenzen', w: 1 },
+      { k: 'messgeraete', t: 'text', l: 'Messgeräte (ID, Messmethode)', w: 1, ph: 'z. B. Kontaktfühler KF-01/02, Raumlogger RL-01 bis 04' },
+      { k: 'c_sicherheit', t: 'chk', l: 'Sicherheitsrelevante Auffälligkeiten', hint: 'Bei Gefahr Prüfung abbrechen. Instandsetzung hat Vorrang vor energetischer Optimierung.' },
+      { k: 'abschluss', t: 'long', l: 'Abschlussgespräch: dringliche Auffälligkeiten, nachgeforderte Daten' },
+    ],
+  },
+  {
+    id: 'erz', t: 'Wärmeerzeuger', form: 'Formblatt A/B',
+    group: { kind: 'erz', prefix: 'WE', add: 'Wärmeerzeuger', title: (it) => it.f?.typ || 'Wärmeerzeuger', photos: 'Typenschild, Anzeige, Zähler' },
+    item: [
+      { k: 'typ', t: 'sel', l: 'Art', o: ERZ_TYP },
+      { k: 'hersteller', t: 'text', l: 'Hersteller' },
+      { k: 'modell', t: 'text', l: 'Typ / Modell' },
+      { k: 'baujahr', t: 'num', l: 'Baujahr' },
+      { k: 'einbau', t: 'date', l: 'Einbau / Inbetriebnahme' },
+      { k: 'leistung', t: 'num', l: 'Nennleistung', u: 'kW' },
+      { k: 'energie', t: 'sel', l: 'Energieträger', o: ['Erdgas', 'Heizöl', 'Fernwärme', 'Strom', 'Holz / Pellets', 'Biogas / Biomethan', 'Sonstiges'] },
+      { k: 'status', t: 'sel', l: 'Status', o: ['in Betrieb', 'Reserve', 'außer Betrieb', 'Störung'] },
+      { k: 'zaehler', t: 'text', l: 'Zählerstand Wärme / Brennstoff (mit Einheit)' },
+      { k: 'bh1', t: 'num', l: 'Betriebsstunden (Beginn)', u: 'h', show: (c) => isKessel(c.v('typ')) },
+      { k: 'st1', t: 'num', l: 'Starts (Beginn)', show: (c) => isKessel(c.v('typ')) },
+      { k: 'bh2', t: 'num', l: 'Betriebsstunden (Ende Messzeitraum)', u: 'h', show: (c) => isKessel(c.v('typ')) },
+      { k: 'st2', t: 'num', l: 'Starts (Ende Messzeitraum)', show: (c) => isKessel(c.v('typ')) },
+      { k: 'takt', t: 'calc', l: 'Mittlere Laufzeit je Start', show: (c) => isKessel(c.v('typ')), calc: (c) => {
+        const dh = c.n('bh2') - c.n('bh1'), ds = c.n('st2') - c.n('st1');
+        if (!(dh > 0) || !(ds > 0)) return 'Zählerstände zu Beginn und Ende des Messzeitraums eintragen.';
+        return `${hzFmt(dh / ds * 60, 0)} Minuten je Start (${hzFmt(dh, 0)} h / ${hzFmt(ds, 0)} Starts). Bewertung hängt von Anlagenart, Leistung, Last und Herstellerangaben ab – keine feste Mindestlaufzeit.`;
+      } },
+      { k: 'rlKessel', t: 'num', l: 'Rücklauftemperatur am Erzeuger', u: '°C', src: 1, show: (c) => isKessel(c.v('typ')) },
+      { k: 'rlSchutz', t: 'yn', l: 'Rücklauftemperaturanhebung / Kesselschutz vorhanden', show: (c) => isAltKessel(c.v('typ')), hint: 'Bei älteren Nicht-Brennwertkesseln keine Absenkung der Rücklauftemperatur ohne Freigabe.' },
+      { k: 'fwVertrag', t: 'num', l: 'Vertragliche Rücklauftemperatur', u: '°C', show: (c) => isFW(c.v('typ')) },
+      { k: 'fwRl', t: 'num', l: 'Rücklauftemperatur Primär (Ist)', u: '°C', src: 1, show: (c) => isFW(c.v('typ')) },
+      { k: 'fwLeistung', t: 'num', l: 'Vertragliche Anschlussleistung', u: 'kW', show: (c) => isFW(c.v('typ')) },
+      { k: 'jaz', t: 'num', l: 'Jahresarbeitszahl (gemessen)', show: (c) => isWP(c.v('typ')) },
+      { k: 'elZusatz', t: 'yn', l: 'Elektrische Zusatzheizung aktiv', show: (c) => isWP(c.v('typ')) },
+      { k: 'wpInfo', t: 'info', l: 'Wärmepumpen: Betriebsprüfung nach § 60a gesondert beurteilen (nach der ersten Heizperiode, spätestens zwei Jahre nach Inbetriebnahme).', show: (c) => isWP(c.v('typ')) },
+      { k: 'c_erz', t: 'chk', l: 'Wärmeerzeugung (Betrieb, Takten, Rücklauf, Kaskade)', hint: 'Bei Alarmen oder Defekten hat Instandsetzung Vorrang. Zusätzliche Diagnose – nicht alles ist Teil der Mindestprüfung nach § 60b.',
+        sug: (c) => {
+          if (c.v('status') === 'Störung') return { st: 'S', why: 'Erzeuger in Störung – Instandsetzung vor Optimierung.' };
+          if (isFW(c.v('typ')) && c.n('fwRl') != null && c.n('fwVertrag') != null && c.n('fwRl') > c.n('fwVertrag')) return { st: 'O', why: `Rücklauf ${hzFmt(c.n('fwRl'))} °C über dem Vertragswert ${hzFmt(c.n('fwVertrag'))} °C.` };
+          if (isWP(c.v('typ')) && c.v('elZusatz') === 'Ja') return { st: 'O', why: 'Elektrische Zusatzheizung aktiv – Ursache prüfen.' };
+          return null;
+        } },
+      { k: 'notiz', t: 'long', l: 'Bemerkungen' },
+    ],
+  },
+  {
+    id: 'hk', t: 'Heizkreise', form: 'Formblatt B',
+    group: { kind: 'hk', prefix: 'HK', add: 'Heizkreis', title: (it) => it.f?.zone || 'Heizkreis', photos: 'Regler, Pumpe, Verteiler', copy: true, rooms: true },
+    item: [
+      { k: 'zone', t: 'text', l: 'Versorgte Zone / Bezeichnung', w: 1 },
+      { k: 'art', t: 'sel', l: 'Heizkreisart', o: ['Heizkörper', 'Fußbodenheizung', 'Lufterhitzer / RLT-Heizregister', 'Deckenstrahlplatten', 'gemischt', 'Primärkreis / Speicherladung'] },
+      { k: 'mischer', t: 'sel', l: 'Hydraulik', o: ['gemischt (Mischer)', 'ungemischt (direkt)', 'über Weiche / Pufferspeicher'] },
+      { k: 'regelung', t: 'sel', l: 'Regelung', o: ['witterungsgeführt', 'raumgeführt', 'konstant (ohne Führungsgröße)', 'über GLT'] },
+      { k: 'raumregel', t: 'sel', l: 'Raumweise Regelung', o: ['Thermostatventile / Einzelraumregelung', 'Gruppenregelung gleichartiger Räume', 'fehlt'], hint: 'In Nichtwohngebäuden dürfen Räume gleicher Art und Nutzung gemeinsam geregelt werden.' },
+      { k: 'neigung', t: 'num', l: 'Heizkurve: Neigung', src: 1 },
+      { k: 'niveau', t: 'num', l: 'Heizkurve: Niveau / Parallelverschiebung', u: 'K', src: 1 },
+      { k: 'raumTag', t: 'num', l: 'Raum-Soll Tag', u: '°C' },
+      { k: 'raumNacht', t: 'num', l: 'Raum-Soll Nacht / Absenkung', u: '°C' },
+      { k: 'vlSoll', t: 'num', l: 'Vorlauf Soll', u: '°C', src: 1 },
+      { k: 'vlIst', t: 'num', l: 'Vorlauf Ist', u: '°C', src: 1 },
+      { k: 'rlIst', t: 'num', l: 'Rücklauf Ist', u: '°C', src: 1 },
+      { k: 'spreizung', t: 'calc', l: 'Spreizung', calc: (c) => {
+        const vl = c.n('vlIst'), rl = c.n('rlIst');
+        if (vl == null || rl == null) return 'Vorlauf und Rücklauf (zeitgleich, im laufenden Heizbetrieb) eintragen.';
+        const a = c.sn('beg', 'aussenT');
+        return `${hzFmt(vl - rl)} K (VL ${hzFmt(vl)} °C / RL ${hzFmt(rl)} °C${a != null ? `, außen ${hzFmt(a)} °C` : ''}). Keine starren Grenzwerte – Auslegung und Lastzustand berücksichtigen.`;
+      }, warn: (c) => {
+        const vl = c.n('vlIst'), rl = c.n('rlIst');
+        if (vl == null || rl == null) return null;
+        if (vl - rl < 5 && vl > 45) return 'Geringe Spreizung bei hohem Vorlauf: Durchfluss, Pumpenmodus, Mischer, Heizkurve und Raumkomfort prüfen.';
+        if (vl - rl > 18) return 'Große Spreizung: zu wenig Durchfluss möglich (Ventil, Luft, Filter, Hydraulik) – nicht einfach den Vorlauf erhöhen.';
+        return null;
+      } },
+      { k: 'vlMax', t: 'text', l: 'Vorlauf Min / Max (Begrenzungen)' },
+      { k: 'heizMoFr', t: 'text', l: 'Heizzeit Mo–Fr', ph: 'z. B. 6–18 oder 0–24' },
+      { k: 'heizSaSo', t: 'text', l: 'Heizzeit Sa–So', ph: 'z. B. Absenkung' },
+      { k: 'absenk', t: 'sel', l: 'Außerhalb der Heizzeit', o: ['Absenkbetrieb', 'Abschaltbetrieb (Frostschutz)', 'keine Absenkung'] },
+      { k: 'ferien', t: 'yn', l: 'Ferien- / Feiertagsprogramm aktiv' },
+      { k: 'sommer', t: 'sel', l: 'Sommerbetrieb', o: ['automatisch über Heizgrenze', 'manuelle Umschaltung', 'ganzjährig in Betrieb'] },
+      { k: 'heizgrenze', t: 'num', l: 'Heizgrenze', u: '°C', src: 1 },
+      { k: 'hysterese', t: 'text', l: 'Hysterese / Mittelwertbildung' },
+      { k: 'pHersteller', t: 'text', l: 'Pumpe: Hersteller / Typ' },
+      { k: 'pBaujahr', t: 'num', l: 'Pumpe: Baujahr' },
+      { k: 'pEEI', t: 'text', l: 'Pumpe: EEI laut Typenschild', ph: 'z. B. ≤ 0,23' },
+      { k: 'pRegel', t: 'sel', l: 'Pumpe: Regelart', o: ['Proportionaldruck (Δp-v)', 'Konstantdruck (Δp-c)', 'feste Stufe / Konstantdrehzahl', 'automatisches Regelverfahren', 'ungeregelt (alte Pumpe)'] },
+      { k: 'pSoll', t: 'text', l: 'Pumpe: Sollwert / Stufe', ph: 'z. B. 4,5 m' },
+      { k: 'pLeistung', t: 'num', l: 'Pumpe: Leistung', u: 'W', src: 1 },
+      { k: 'pVolumen', t: 'num', l: 'Pumpe: Volumenstrom', u: 'm³/h', src: 1 },
+      { k: 'pGeraeusch', t: 'yn', l: 'Fließgeräusche / Pfeifen an Ventilen' },
+      { k: 'abgleich', t: 'sel', l: 'Hydraulischer Abgleich', o: ['Nachweis liegt vor', 'nicht nachgewiesen', 'unklar'], hint: 'Ein Foto oder ein voreinstellbares Ventil allein beweist keinen Abgleich.' },
+      { k: 'c_kurve', t: 'chk', l: 'Vorlauftemperatur / Heizkurve', ref: '§ 60b Abs. 2 Nr. 1', hint: 'Vorlauf so niedrig wie möglich, solange alle relevanten Räume ausreichend warm sind. Erst hydraulische oder lokale Fehler ausschließen.',
+        sug: (c) => {
+          if (c.s('beg', 'betrieb') === 'Sommerbetrieb') return { st: 'NP', why: 'Sommerbetrieb – keine repräsentative Heizlast.' };
+          const r = c.roomDelta();
+          if (r && r.n >= 2 && r.avg > 1.5 && r.min > -0.5) return { st: 'O', why: `Räume überwärmt (Ø ${r.avg > 0 ? '+' : ''}${hzFmt(r.avg)} K über Soll) – Hydraulik prüfen, dann Niveau schrittweise senken.` };
+          return null;
+        } },
+      { k: 'c_zeiten', t: 'chk', l: 'Absenk- und Abschaltzeiten, Sommer- und Urlaubsbetrieb', ref: '§ 60b Abs. 2 Nr. 2',
+        sug: (c) => {
+          const nz = [c.s('beg', 'nzMoFr'), c.s('beg', 'nzSa'), c.s('beg', 'nzSo')].join(' ');
+          const nutzung24 = hz24h(nz);
+          if (!nutzung24 && c.s('beg', 'nzMoFr') && (hz24h(c.v('heizMoFr')) || c.v('absenk') === 'keine Absenkung')) return { st: 'O', why: `Heizbetrieb ohne Absenkung, Nutzung Mo–Fr ${c.s('beg', 'nzMoFr')}.` };
+          if (c.v('sommer') === 'ganzjährig in Betrieb') return { st: 'O', why: 'Heizkreis ganzjährig in Betrieb.' };
+          if (c.nwg() && c.v('ferien') === 'Nein') return { st: 'E', why: 'Ferien- / Feiertagsprogramm fehlt.' };
+          return null;
+        } },
+      { k: 'c_heizgrenze', t: 'chk', l: 'Heizgrenztemperatur', ref: '§ 60b Abs. 2 Nr. 6', hint: 'Heizgrenzen über 20 °C können auffällig sein; daraus allein folgt noch kein Mangel.',
+        sug: (c) => {
+          const hg = c.n('heizgrenze'), r = c.roomDelta();
+          if (hg != null && hg >= 20 && r && r.avg > 1) return { st: 'O', why: `Heizgrenze ${hzFmt(hg)} °C und Räume warm – niedrigere Heizgrenze in kleinen Schritten testen.` };
+          return null;
+        }, warn: (c) => (c.n('heizgrenze') > 20 ? `Heizgrenze ${hzFmt(c.n('heizgrenze'))} °C – auffällig, Wirksamkeit in der Übergangszeit prüfen.` : null) },
+      { k: 'c_pumpe', t: 'chk', l: 'Einstellung der Umwälzpumpe', ref: '§ 60b Abs. 2 Nr. 4',
+        sug: (c) => {
+          if (c.v('pRegel') === 'feste Stufe / Konstantdrehzahl' && /Heizkörper|gemischt/.test(c.v('art') || '')) return { st: 'O', why: 'Feste Stufe bei variablem Bedarf – Regelart und Sollwert prüfen.' };
+          if (c.v('pGeraeusch') === 'Ja') return { st: 'O', why: 'Fließgeräusche – Differenzdruck, Ventile und Abgleich prüfen.' };
+          return null;
+        } },
+      { k: 'c_effpumpe', t: 'chk', l: 'Effizienz der Heizungspumpe', ref: '§ 60b Abs. 1 Satz 3 Nr. 2',
+        sug: (c) => {
+          if (c.v('pRegel') === 'ungeregelt (alte Pumpe)') return { st: 'E', why: 'Ungeregelte Pumpe – Austausch gegen Hocheffizienzpumpe prüfen.' };
+          const eei = hzNum(c.v('pEEI'));
+          if (eei != null && eei > 0.23) return { st: 'E', why: `EEI ${hzFmt(eei, 2)} – Austausch prüfen.` };
+          if (c.n('pBaujahr') != null && c.n('pBaujahr') < 2013) return { st: 'E', why: `Pumpe Baujahr ${c.n('pBaujahr')} – Hocheffizienzpumpe prüfen.` };
+          return null;
+        } },
+      { k: 'c_vlred', t: 'chk', l: 'Möglichkeiten zur Absenkung der Vorlauftemperatur', ref: '§ 60b Abs. 1 Satz 3 Nr. 4', hint: 'Heizkurve und Hydraulik optimieren, einzelne unterdimensionierte Heizflächen vergrößern, Wärmebedarf senken.',
+        sug: (c) => { const r = c.roomDelta(); return r && r.n >= 2 && r.avg > 1 ? { st: 'E', why: 'Räume über Soll – Potenzial für niedrigere Vorlauftemperatur.' } : null; } },
+      { k: 'c_hydraulik', t: 'chk', l: 'Hydraulik und Heizflächen', ref: 'ergänzend',
+        sug: (c) => {
+          const r = c.roomDelta();
+          if (r && r.n >= 2 && r.max - r.min > 3) return { st: 'E', why: `Raumtemperaturen streuen um ${hzFmt(r.max - r.min)} K – hydraulisches Ungleichgewicht prüfen (Fachplanung Abgleich).` };
+          if (c.v('abgleich') === 'nicht nachgewiesen' && c.v('pGeraeusch') === 'Ja') return { st: 'E', why: 'Abgleich nicht nachgewiesen, Fließgeräusche.' };
+          return null;
+        } },
+      { k: 'c_regelung', t: 'chk', l: 'Zentrale selbsttätige Regelung nach Außentemperatur und Zeit', ref: '§ 61',
+        sug: (c) => {
+          if (c.v('regelung') === 'konstant (ohne Führungsgröße)') return { st: 'O', why: 'Keine Führungsgröße – Nachrüstpflicht nach § 61 Abs. 2 (Frist abgelaufen).' };
+          if (/witterungsgeführt|GLT|raumgeführt/.test(c.v('regelung') || '') && (c.v('heizMoFr') || c.v('absenk'))) return { st: 'OK', why: 'Regelung mit Führungsgröße und Zeitprogramm vorhanden.' };
+          return null;
+        } },
+      { k: 'c_raumweise', t: 'chk', l: 'Raumweise Regelung der Raumtemperatur', ref: '§ 63',
+        sug: (c) => {
+          if (c.v('raumregel') === 'fehlt') return { st: 'O', why: 'Raumweise Regelung fehlt – Nachrüstpflicht nach § 63 Abs. 3.' };
+          if (c.v('raumregel')) return { st: 'OK', why: c.v('raumregel') + ' vorhanden.' };
+          return null;
+        } },
+      { k: 'notiz', t: 'long', l: 'Sonstige Auffälligkeiten' },
+    ],
+  },
+  {
+    id: 'raum', hidden: true,
+    group: { kind: 'raum', prefix: 'R', add: 'Raum', title: (it) => it.f?.raum || 'Raum' },
+    item: [
+      { k: 'raum', t: 'text', l: 'Raum', rooms: 1 },
+      { k: 'lage', t: 'multi', l: 'Lage', o: ['Nordseite', 'Ecke', 'oberstes Geschoss', 'weit vom Verteiler', 'zu warm', 'zu kalt'] },
+      { k: 'soll', t: 'num', l: 'Soll', u: '°C' },
+      { k: 'ist', t: 'num', l: 'Ist', u: '°C', src: 1 },
+      { k: 'rf', t: 'num', l: 'rel. Feuchte', u: '%' },
+      { k: 'ventil', t: 'text', l: 'Ventilstellung / Nutzung / Befund', w: 1 },
+    ],
+  },
+  {
+    id: 'ww', t: 'Trinkwarmwasser und Zirkulation', form: 'Formblatt B', photos: 'Speicher, Regler, Zirkulation',
+    show: (c) => c.s('objekt', 'wwTyp') !== 'keine über die Heizung',
+    fields: [
+      { k: 'info', t: 'info', l: 'Hygiene ist eine harte Randbedingung. Keine pauschale Nachtabschaltung oder Absenkung der Warmwassertemperatur; bei Gefahr keine Trinkwasserinstallation öffnen oder eigenständig spülen.' },
+      { k: 'typ', t: 'calc', l: 'Anlagentyp', calc: (c) => c.s('objekt', 'wwTyp') || 'Im Abschnitt „Objekt“ angeben.' },
+      { k: 'gross', t: 'yn', l: 'Großanlage (Speicher > 400 l oder > 3 l Leitungsinhalt)' },
+      { k: 'volumen', t: 'num', l: 'Speichervolumen', u: 'l' },
+      { k: 'wwSoll', t: 'num', l: 'Warmwasser-Sollwert', u: '°C', src: 1 },
+      { k: 'wwAus', t: 'num', l: 'Warmwasser am Austritt (Ist)', u: '°C', src: 1 },
+      { k: 'zirkRl', t: 'num', l: 'Zirkulationsrücklauf (Ist)', u: '°C', src: 1 },
+      { k: 'zirkPumpe', t: 'sel', l: 'Zirkulationspumpe', o: ['zeitgesteuert', 'temperaturgesteuert', 'Dauerbetrieb', 'keine Zirkulation'] },
+      { k: 'zirkZeiten', t: 'text', l: 'Zirkulationszeiten' },
+      { k: 'ladezeiten', t: 'text', l: 'Speicherladung / Ladezeiten' },
+      { k: 'hygiene', t: 'doc', l: 'Hygieneunterlagen / Untersuchungsergebnisse' },
+      { k: 'zustaendig', t: 'text', l: 'Zuständigkeit Trinkwasseranlage' },
+      { k: 'c_tww', t: 'chk', l: 'Trinkwarmwasser hygienisch sicher', ref: '§ 60b Abs. 2 Nr. 5', hint: 'Zentrale Großanlage: üblicher Maßstab 60 °C am Austritt. Abweichende Konzepte nur bei nachgewiesen regelkonformer Auslegung.',
+        sug: (c) => {
+          const t = c.n('wwAus');
+          if (c.v('gross') !== 'Ja' || t == null) return null;
+          if (t < 60) return { st: 'S', why: `Austritt ${hzFmt(t)} °C unter 60 °C – Betreiber sofort informieren, Fachprüfung veranlassen, keine eigenständige Optimierung.` };
+          return { st: 'OK', why: `Austritt ${hzFmt(t)} °C – zunächst plausibel, keine automatische Absenkung.` };
+        } },
+      { k: 'c_zirk', t: 'chk', l: 'Zirkulation hygienisch sicher und bedarfsgerecht', ref: '§ 60b Abs. 2 Nr. 3', hint: 'Zentrale Großanlage: im Zirkulationssystem mindestens 55 °C.',
+        sug: (c) => {
+          const t = c.n('zirkRl');
+          if (c.v('zirkPumpe') === 'keine Zirkulation') return { st: 'NA', why: 'Keine Zirkulation.' };
+          if (c.v('gross') !== 'Ja' || t == null) return null;
+          if (t < 55) return { st: 'S', why: `Zirkulationsrücklauf ${hzFmt(t)} °C unter 55 °C – hygienisch auffällig.` };
+          return { st: 'OK', why: `Zirkulationsrücklauf ${hzFmt(t)} °C.` };
+        } },
+      { k: 'notiz', t: 'long', l: 'Bemerkungen (Dämmung, Fühler, Ladehysterese, Abgleich der Zirkulation)' },
+    ],
+  },
+  {
+    id: 'daemm', t: 'Dämmung von Leitungen und Armaturen', form: 'Formblatt B',
+    group: { kind: 'daemm', prefix: 'D', add: 'Abschnitt', title: (it) => [it.f?.leitung, it.f?.ort].filter(Boolean).join(' · ') || 'Leitungsabschnitt', photos: 'Übersicht und Detail' },
+    fields: [
+      { k: 'c_daemm', t: 'chk', l: 'Dämmung der Rohrleitungen und Armaturen', ref: '§ 60b Abs. 1 Satz 3 Nr. 3',
+        sug: (c) => {
+          const it = c.items('daemm');
+          if (!it.length) return null;
+          const bad = it.filter((x) => x.f?.zustand && x.f.zustand !== 'in Ordnung');
+          if (bad.length) return { st: 'E', why: `${bad.length} Abschnitt(e) mit fehlender oder schadhafter Dämmung.` };
+          if (it.every((x) => x.f?.zustand === 'in Ordnung')) return { st: 'OK', why: 'Erfasste Abschnitte in Ordnung.' };
+          return null;
+        } },
+      { k: 'c_69', t: 'chk', l: 'Nachrüstpflicht: ungedämmte, zugängliche Leitungen in unbeheizten Räumen', ref: '§ 69 Abs. 2',
+        sug: (c) => {
+          const it = c.items('daemm');
+          if (!it.length) return null;
+          const p = it.filter(hzDaemmPflicht);
+          if (p.length) return { st: 'O', why: `${p.length} Abschnitt(e) fallen unter die Nachrüstpflicht (Anlage 8).` };
+          return { st: 'OK', why: 'Keine ungedämmten, zugänglichen Leitungen in unbeheizten Räumen erfasst.' };
+        } },
+    ],
+    item: [
+      { k: 'ort', t: 'text', l: 'Lage / Bezeichnung', w: 1 },
+      { k: 'leitung', t: 'sel', l: 'Leitung', o: ['Heizung Vorlauf / Rücklauf', 'Warmwasser', 'Zirkulation', 'Armatur / Flansch / Pumpe', 'Speicher / Verteiler'] },
+      { k: 'raum', t: 'sel', l: 'Umgebung', o: ['unbeheizt', 'beheizt'] },
+      { k: 'zustand', t: 'sel', l: 'Zustand', o: ['ungedämmt', 'beschädigt / unterbrochen', 'feucht', 'unzureichend', 'in Ordnung'] },
+      { k: 'zugaenglich', t: 'yn', l: 'Zugänglich' },
+      { k: 'laenge', t: 'num', l: 'Länge (geschätzt)', u: 'm' },
+      { k: 'da', t: 'num', l: 'Außendurchmesser', u: 'mm' },
+      { k: 'staerke', t: 'num', l: 'Dämmstärke (soweit erkennbar)', u: 'mm' },
+      { k: 'anzahl', t: 'num', l: 'Anzahl Armaturen / Flansche' },
+      { k: 'pflicht', t: 'calc', l: 'Einstufung', calc: (c) => (hzDaemmPflicht(c.item) ? 'Nachrüstpflicht nach § 69 Abs. 2 (Anforderungen nach Anlage 8).' : c.v('zustand') && c.v('zustand') !== 'in Ordnung' ? 'Reparatur / Ergänzung der Dämmung als Empfehlung.' : '–') },
+    ],
+  },
+  {
+    id: 'ga', t: 'Gebäudeautomation', form: '§ 56', show: (c) => c.nwg(),
+    fields: [
+      { k: 'pflicht', t: 'calc', l: 'Pflicht', calc: (c) => hz56(c) },
+      { k: 'vorh', t: 'sel', l: 'System vorhanden', o: ['ja, GA-System / GLT', 'teilweise (Einzelregler mit Fernzugriff)', 'nein'] },
+      { k: 'system', t: 'text', l: 'Hersteller / System' },
+      { k: 'f1', t: 'yn', l: 'Verbräuche aller Hauptenergieträger überwachen, protokollieren, analysieren' },
+      { k: 'f2', t: 'yn', l: 'Herstellerunabhängige, frei konfigurierbare Schnittstelle' },
+      { k: 'f3', t: 'yn', l: 'Effizienz-Sollwerte / Vergleichswerte (Benchmarking)' },
+      { k: 'f4', t: 'yn', l: 'Effizienzverluste gebäudetechnischer Systeme erkennen' },
+      { k: 'f5', t: 'yn', l: 'Betreiber über Effizienzverbesserungen informieren' },
+      { k: 'f6', t: 'yn', l: 'Raumklimaqualität überwachen' },
+      { k: 'licht', t: 'yn', l: 'Automatische Beleuchtungssteuerung (zoniert, Präsenzerkennung)' },
+      { k: 'trends', t: 'yn', l: 'Trenddaten verfügbar / exportiert' },
+      { k: 'c_ga', t: 'chk', l: 'Gebäudeautomation und Beleuchtungssteuerung', ref: '§ 56',
+        sug: (c) => {
+          if (!hz56need(c)) return hz56known(c) ? { st: 'NA', why: 'Nennleistung bis 70 kW.' } : null;
+          const fs = ['f1', 'f2', 'f3', 'f4', 'f5', 'f6', 'licht'].map((k) => c.v(k));
+          if (c.v('vorh') === 'nein' || fs.some((x) => x === 'Nein')) return { st: 'O', why: 'Funktionen nach § 56 fehlen – Nachrüstung bis 31.12.2029.' };
+          if (fs.every((x) => x === 'Ja')) return { st: 'OK', why: 'Alle Funktionen vorhanden.' };
+          return null;
+        } },
+      { k: 'notiz', t: 'long', l: 'Bemerkungen (Trends, Alarme, Verriegelungen, Nachtfreigaben)' },
+    ],
+  },
+  {
+    id: 'rlt', t: 'Lüftungs- und Klimaanlagen', form: '§§ 74 ff.', show: (c) => c.s('objekt', 'rltVorh') === 'Ja',
+    group: { kind: 'rlt', prefix: 'L', add: 'Anlage', title: (it) => [it.f?.name, it.f?.art].filter(Boolean).join(' · ') || 'Anlage', photos: 'Typenschild, Regler' },
+    fields: [
+      { k: 'info', t: 'info', l: 'Inspektionspflicht für Klimaanlagen und kombinierte Klima-/Lüftungsanlagen über 12 kW Kälteleistung; Übergangsfristen für Lüftungsanlagen über 12 kW ab 01.01.2027. Entfällt in Nichtwohngebäuden mit Gebäudeautomation nach § 56.' },
+    ],
+    item: [
+      { k: 'name', t: 'text', l: 'Bezeichnung' },
+      { k: 'art', t: 'sel', l: 'Art', o: ['Klimaanlage', 'kombinierte Klima- und Lüftungsanlage', 'Lüftungsanlage', 'Lüftungsanlage mit Heizregister'] },
+      { k: 'kaelte', t: 'num', l: 'Nennleistung Kältebedarf', u: 'kW' },
+      { k: 'leistung', t: 'num', l: 'Nennleistung (Lüftung / Heizregister)', u: 'kW' },
+      { k: 'baujahr', t: 'num', l: 'Inbetriebnahme (Jahr)' },
+      { k: 'inspektion', t: 'date', l: 'Letzte energetische Inspektion' },
+      { k: 'zeiten', t: 'text', l: 'Betriebszeiten' },
+      { k: 'heizkuehl', t: 'yn', l: 'Gleichzeitiges Heizen und Kühlen in Zonen' },
+      { k: 'c_insp', t: 'chk', l: 'Energetische Inspektion', ref: '§§ 74–76',
+        sug: (c) => {
+          const k = c.n('kaelte'), y = c.n('baujahr');
+          if (!/Klima/.test(c.v('art') || '') || k == null) return null;
+          if (k <= 12) return { st: 'NA', why: 'Kälteleistung bis 12 kW.' };
+          const last = c.v('inspektion');
+          const every = k > 70 ? 5 : 10;
+          const ref = last ? +last.slice(0, 4) : y;
+          const now = +(c.date() || todayISO()).slice(0, 4);
+          if (ref != null && now - ref >= every) return { st: 'O', why: `Inspektion fällig (alle ${every} Jahre${last ? ', letzte ' + fmtDay(last) : ''}).` };
+          if (last) return { st: 'OK', why: 'Inspektion ' + fmtDay(last) + '.' };
+          return null;
+        } },
+      { k: 'c_rltbetrieb', t: 'chk', l: 'Betrieb, Zeiten und Heizregister', ref: 'ergänzend',
+        sug: (c) => (c.v('heizkuehl') === 'Ja' ? { st: 'O', why: 'Gleichzeitiges Heizen und Kühlen – Verriegelung prüfen (MSR).' } : null) },
+      { k: 'notiz', t: 'long', l: 'Bemerkungen' },
+    ],
+  },
+  {
+    id: 'betr', t: 'Betrieb und Wartung', form: '§§ 58–60',
+    fields: [
+      { k: 'vertrag', t: 'yn', l: 'Wartungsvertrag vorhanden' },
+      { k: 'firma', t: 'text', l: 'Wartungsfirma' },
+      { k: 'letzte', t: 'date', l: 'Letzte Wartung' },
+      { k: 'einweisung', t: 'yn', l: 'Bedienpersonal eingewiesen' },
+      { k: 'bedienung', t: 'sel', l: 'Bedienung', o: ['sachgerecht (Automatikbetrieb)', 'Handbetrieb / Übersteuerungen festgestellt', 'unklar'] },
+      { k: 'stoerungen', t: 'long', l: 'Störungen, Alarme, Fehlbetrieb' },
+      { k: 'c_betrieb', t: 'chk', l: 'Betriebsbereitschaft, sachgerechte Bedienung, Wartung', ref: '§§ 58–60',
+        sug: (c) => {
+          if (c.v('bedienung') === 'Handbetrieb / Übersteuerungen festgestellt') return { st: 'O', why: 'Handbetrieb / Übersteuerung – in Automatik zurückführen.' };
+          const l = c.v('letzte');
+          if (l && (+(c.date() || todayISO()).slice(0, 4)) - +l.slice(0, 4) >= 2) return { st: 'E', why: 'Letzte Wartung ' + fmtDay(l) + '.' };
+          if (c.v('vertrag') === 'Ja' && c.v('bedienung') === 'sachgerecht (Automatikbetrieb)' && l) return { st: 'OK', why: 'Wartung und Bedienung in Ordnung.' };
+          return null;
+        } },
+    ],
+  },
+];
+
+// The legal check matrix (Formblatt C) and further checks. Each row collects the check points listed in "src".
+const HZ_MATRIX = [
+  { k: 'r_vl', l: 'Abs. 2 Nr. 1 – Vorlauftemperatur / Heizkurve', src: [['hk', 'c_kurve']] },
+  { k: 'r_zeit', l: 'Abs. 2 Nr. 2 – Nacht-, Abschalt-, Sommer- und Urlaubsbetrieb', src: [['hk', 'c_zeiten']] },
+  { k: 'r_zirk', l: 'Abs. 2 Nr. 3 – Zirkulation hygienisch sicher', src: [['ww', 'c_zirk']] },
+  { k: 'r_pumpe', l: 'Abs. 2 Nr. 4 – Einstellung der Umwälzpumpe', src: [['hk', 'c_pumpe']] },
+  { k: 'r_tww', l: 'Abs. 2 Nr. 5 – Trinkwarmwasser hygienisch sicher', src: [['ww', 'c_tww']] },
+  { k: 'r_hg', l: 'Abs. 2 Nr. 6 – Heizgrenztemperatur', src: [['hk', 'c_heizgrenze']] },
+  { k: 'r_info', l: 'Abs. 2 Nr. 7 – Information über weitere Einsparmaßnahmen und erneuerbare Energien', src: [] },
+  { k: 'r_param', l: 'Abs. 1 Satz 3 Nr. 1 – Einstellbare Betriebsparameter gesamt', src: [], agg: ['r_vl', 'r_zeit', 'r_zirk', 'r_pumpe', 'r_tww', 'r_hg'] },
+  { k: 'r_effp', l: 'Abs. 1 Satz 3 Nr. 2 – Effiziente Heizungspumpe', src: [['hk', 'c_effpumpe']] },
+  { k: 'r_daemm', l: 'Abs. 1 Satz 3 Nr. 3 – Dämmung von Rohrleitungen und Armaturen', src: [['daemm', 'c_daemm']] },
+  { k: 'r_vlred', l: 'Abs. 1 Satz 3 Nr. 4 – Möglichkeiten niedrigerer Vorlauftemperatur', src: [['hk', 'c_vlred']] },
+  { k: 'r_hydr', l: 'Ergänzend – Hydraulik, Heizflächen, Wärmeerzeugung', src: [['hk', 'c_hydraulik'], ['erz', 'c_erz']] },
+];
+const HZ_MATRIX2 = [
+  { k: 'r_61', l: '§ 61 – Zentrale Regelung nach Außentemperatur und Zeit', src: [['hk', 'c_regelung']] },
+  { k: 'r_63', l: '§ 63 – Raumweise Regelung der Raumtemperatur', src: [['hk', 'c_raumweise']] },
+  { k: 'r_69', l: '§ 69 Abs. 2 – Dämmung ungedämmter Leitungen in unbeheizten Räumen', src: [['daemm', 'c_69']] },
+  { k: 'r_56', l: '§ 56 – Gebäudeautomation und Beleuchtungssteuerung', src: [['ga', 'c_ga']], show: (c) => c.nwg() },
+  { k: 'r_74', l: '§§ 74–76 – Inspektion von Klima- und Lüftungsanlagen', src: [['rlt', 'c_insp'], ['rlt', 'c_rltbetrieb']], show: (c) => c.s('objekt', 'rltVorh') === 'Ja' },
+  { k: 'r_betr', l: '§§ 58–60 – Betrieb, Bedienung und Wartung', src: [['betr', 'c_betrieb']] },
+  { k: 'r_sich', l: 'Sicherheit – Auffälligkeiten bei der Begehung', src: [['beg', 'c_sicherheit']] },
+];
+const HZ_MASS = [
+  { k: 'befund', t: 'long', l: 'Ist-Befund / Beleg' },
+  { k: 'massnahme', t: 'long', l: 'Maßnahme' },
+  { k: 'ziel', t: 'text', l: 'Ziel / Prüfkriterium / Rückfallwert', w: 1 },
+  { k: 'einstufung', t: 'sel', l: 'Einstufung', o: ['Optimierung nach § 60b (Frist 1 Jahr)', 'Optimierung', 'gesetzliche Pflicht (andere Vorschrift)', 'Empfehlung'] },
+  { k: 'prio', t: 'sel', l: 'Priorität', o: ['hoch', 'mittel', 'gering'] },
+  { k: 'zustaendig', t: 'sel', l: 'Zuständig', o: ['Betreiber', 'Energieeffizienz-Experte', 'SHK-Fachbetrieb', 'MSR / Gebäudeautomation', 'Fachplanung', 'Eigentümer', 'Sonstige'] },
+  { k: 'termin', t: 'date', l: 'Termin' },
+  { k: 'freigabe', t: 'text', l: 'Freigabe durch' },
+  { k: 'status', t: 'sel', l: 'Status', o: ['offen', 'in Umsetzung', 'umgesetzt', 'teilweise umgesetzt', 'zurückgestellt'] },
+];
+const HZ_AEND = [
+  { k: 'mass', t: 'mref', l: 'Maßnahme' },
+  { k: 'ort', t: 'text', l: 'Anlage / Ort' },
+  { k: 'ziel', t: 'text', l: 'Ziel / Sicherheitsgrenze / Rückfallwert', w: 1 },
+  { k: 'freigabe', t: 'text', l: 'Freigabe durch / Datum' },
+  { k: 'rows', t: 'rows', l: 'Änderungen', cols: [['wann', 'Datum, Uhrzeit, Person'], ['vorher', 'Parameter / vorher'], ['nachher', 'Nachher / Einheit'], ['beleg', 'Beleg / Ergebnis']] },
+  { k: 'npDatum', t: 'date', l: 'Nachprüfung am' },
+  { k: 'npZeitraum', t: 'text', l: 'Zeitraum / Außentemperatur' },
+  { k: 'komfort', t: 'long', l: 'Komfort, Daten, Auffälligkeiten' },
+  { k: 'ergebnis', t: 'sel', l: 'Ergebnis', o: ['umgesetzt und geprüft', 'teilweise umgesetzt / offen', 'zurückgestellt bzw. rückgängig gemacht'] },
+  { k: 'offen', t: 'text', l: 'Offene Maßnahmen / nächste Kontrolle', w: 1 },
+  { k: 'verantw', t: 'text', l: 'Verantwortlich' },
+];
+const HZ_ABSCHL = [
+  { k: 'a1', t: 'yn', l: 'Anlagen und Heizkreise zugeordnet, Ist-Einstellungen und Typenschilder dokumentiert' },
+  { k: 'a2', t: 'yn', l: 'Kritische Räume erfasst; offene Daten und Risiken mit dem Betreiber besprochen' },
+  { k: 'a3', t: 'yn', l: 'Prüfgrenze und nicht prüfbare Punkte benannt' },
+  { k: 'grenze', t: 'long', l: 'Prüfgrenze und Einschränkungen' },
+  { k: 'gesamt', t: 'multi', l: 'Gesamtbewertung', o: ['Kein Optimierungsbedarf anhand der ausreichend geprüften Punkte festgestellt', 'Optimierungsbedarf festgestellt; Liste mit Fristen an Verantwortlichen übergeben', 'Weitere Empfehlungen übergeben (nicht automatisch § 60b-Umsetzungspflicht)', 'Prüfung unvollständig; Nachprüfung / fehlende Unterlagen erforderlich'] },
+  { k: 'frist', t: 'calc', l: 'Frist für erforderliche Optimierung', calc: (c) => (!hzBasis(c).pflicht ? 'Keine gesetzliche Frist (keine Prüfpflicht).' : c.date() ? fmtDay(hzAddYears(c.date(), 1)) + ' (ein Jahr nach der Prüfung)' : 'Prüfdatum fehlt.') },
+  { k: 'zusammenfassung', t: 'long', l: 'Zusammenfassung für den Bericht (optional)' },
+  { k: 'name', t: 'text', l: 'Fachkundige Person (Name)', def: (p, c) => c.s('objekt', 'pruefer') || p.ersteller },
+];
+
+// ---------- legal helpers ----------
+// Legal basis of the check: "Pflicht zur Prüfung nach § 60b GModG" or only "Prüfung nach § 60b GModG"
+function hzBasis(c) {
+  const units = c.sn('objekt', 'einheiten');
+  const ein = c.s('objekt', 'einbau');
+  const aus = c.s('objekt', 'ausnahme');
+  const erz = c.items('erz');
+  const para = erz.length && erz.every((x) => isWP(x.f?.typ)) ? '§ 60a' : '§ 60b';
+  const ausnahme = !!aus && aus !== 'keine' && aus !== 'Klärung erforderlich';
+  const pflicht = units != null && units >= 6 && !ausnahme;
+  let frist = '', fristText = '';
+  if (pflicht && para === '§ 60b' && ein) {
+    if (ein < '2009-10-01') { frist = '2027-09-30'; fristText = 'Prüfung und Optimierung bis 30.09.2027 (Einbau vor dem 01.10.2009)'; }
+    else { frist = hzAddYears(ein, 16); fristText = `Prüfung und Optimierung bis ${fmtDay(frist)} (innerhalb eines Jahres nach Ablauf von 15 Jahren seit Einbau)`; }
+  }
+  // reason shown in the app only (the report says just "Prüfung nach …")
+  let why = '';
+  if (units == null) why = 'Anzahl der Nutzungseinheiten fehlt – Pflicht kann nicht beurteilt werden.';
+  else if (units < 6) why = 'Keine Prüfpflicht: weniger als sechs selbständige Nutzungseinheiten.';
+  else if (ausnahme) why = `Keine Prüfpflicht: Ausnahme (${aus}) – Nachweis ${HZ_DOC[c.s('objekt', 'ausnahmeNw')] || 'erforderlich'}.`;
+  else if (para === '§ 60b' && !ein) why = 'Einbaudatum fehlt – Frist kann nicht berechnet werden.';
+  else if (para === '§ 60a') why = 'Wärmepumpe: Betriebsprüfung nach § 60a gesondert beurteilen.';
+  if (aus === 'Klärung erforderlich') why = (why ? why + ' ' : '') + 'Ausnahme noch zu klären.';
+  return { pflicht, para, text: `${pflicht ? 'Pflicht zur Prüfung' : 'Prüfung'} nach ${para} GModG`, frist, fristText, why };
+}
+// text in the app
+function hzPflicht(c) {
+  const b = hzBasis(c);
+  return [b.text + (b.fristText ? ': ' + b.fristText : '') + '.', b.why].filter(Boolean).join(' ');
+}
+const hz56known = (c) => c.sn('objekt', 'leistung') != null || c.sn('objekt', 'leistungKlima') != null;
+const hz56need = (c) => c.nwg() && Math.max(c.sn('objekt', 'leistung') ?? 0, c.sn('objekt', 'leistungKlima') ?? 0) > 70;
+function hz56(c) {
+  if (!hz56known(c)) return 'Nennleistung Heizung bzw. Klima angeben.';
+  if (!hz56need(c)) return 'Keine Pflicht nach § 56 (Nennleistung bis 70 kW).';
+  return 'Pflicht: Gebäudeautomation mit den Funktionen nach § 56 Abs. 2 und automatische Beleuchtungssteuerung bis 31.12.2029 (Nennleistung über 70 kW).';
+}
+function hzRechtsstand(date) {
+  return (date || todayISO()) >= '2027-01-01'
+    ? 'GModG in der ab 01.01.2027 geltenden Fassung. § 60b verlangt eine allgemeine Prüfung der wesentlichen Einstellungen, Komponenten und Betriebsparameter; der Einzelkatalog wird als Arbeitsstandard weiter geprüft.'
+    : 'GModG (vormals GEG) in der seit 29.07.2026 geltenden Fassung.';
+}
+function hzDaemmPflicht(it) {
+  const f = it?.f || {};
+  return f.zustand === 'ungedämmt' && f.raum === 'unbeheizt' && f.zugaenglich !== 'Nein' && /Heizung|Warmwasser|Zirkulation/.test(f.leitung || '');
+}
+
+// ---------- data access ----------
+const HZ_BY_ID = new Map();
+for (const sec of HZ_SECTIONS) HZ_BY_ID.set(sec.id, sec);
+const hzSecDef = (id) => HZ_BY_ID.get(id);
+const hzGroupDef = (kind) => HZ_SECTIONS.find((x) => x.group?.kind === kind);
+function hzItems(kind, parent) {
+  return [...S.heiz.values()].filter((x) => x.kind === kind && (parent === undefined || x.parent === parent)).sort((a, b) => (a.order || 0) - (b.order || 0));
+}
+// labels like HK01, WE1, M01 – numbering by order
+function hzItemLabels(all) {
+  const out = new Map();
+  const by = new Map();
+  for (const it of [...all].sort((a, b) => (a.order || 0) - (b.order || 0))) {
+    if (!it.kind) continue;
+    const key = it.kind + (it.kind === 'raum' ? '|' + (it.parent || '') : '');
+    const n = (by.get(key) || 0) + 1;
+    by.set(key, n);
+    const pre = { hk: 'HK', erz: 'WE', daemm: 'D', rlt: 'L', mass: 'M', aend: 'Ä', raum: 'R' }[it.kind] || '';
+    out.set(it.id, pre + (it.kind === 'hk' || it.kind === 'mass' || it.kind === 'daemm' ? String(n).padStart(2, '0') : n));
+  }
+  return out;
+}
+let _hzLabelCache = { sig: '', map: new Map() };
+function hzLabel(id) {
+  const sig = [...S.heiz.values()].map((x) => x.id + (x.order || '')).join('|');
+  if (sig !== _hzLabelCache.sig) _hzLabelCache = { sig, map: hzItemLabels([...S.heiz.values()]) };
+  return _hzLabelCache.map.get(id) || '';
+}
+const hzDoc = (id) => S.heiz.get(id);
+const hzVals = (id) => hzDoc(id)?.f || {};
+const hzPath = (id) => `projects/${S.pid}/heiz/${id}`;
+// write one or more values of a section or item (the first write creates the document)
+function hzSet(id, patch, base = {}) {
+  if (RT.canWrite === false) return;
+  const cur = S.heiz.get(id);
+  if (cur) patchDoc(hzPath(id), { ...patch, updatedAt: Date.now() });
+  else saveDoc(hzPath(id), deepMerge({ ...base, createdAt: Date.now(), updatedAt: Date.now() }, patch));
+}
+const hzSetField = (id, k, v, base) => hzSet(id, { f: { [k]: v } }, base);
+const hzCfg = () => hzVals('cfg');
+const hzStarted = () => S.heiz.size > 0;
+
+// context for rules and computed fields
+function hzCtx(docId, def) {
+  const vals = () => hzVals(docId);
+  const p = project() || {};
+  const c = {
+    id: docId, def, item: hzDoc(docId),
+    v: (k) => { const x = vals()[k]; if (x !== undefined && x !== '') return x; const f = ((hzDoc(docId)?.kind ? def?.item : def?.fields) || []).find((y) => y.k === k); return f?.def ? f.def(p, c) || '' : (x ?? ''); },
+    n: (k) => hzNum(c.v(k)),
+    s: (sec, k) => { if (sec === docId) return c.v(k); const x = hzVals(sec)[k]; if (x !== undefined && x !== '') return x; const f = hzSecDef(sec)?.fields?.find((y) => y.k === k); return f?.def ? f.def(p, hzCtx(sec, hzSecDef(sec))) || '' : (x ?? ''); },
+    sn: (sec, k) => hzNum(c.s(sec, k)),
+    items: (kind) => hzItems(kind),
+    nwg: () => (c.s('objekt', 'art') || 'Nichtwohngebäude') !== 'Wohngebäude',
+    date: () => c.s('objekt', 'datum') || '',
+    // room samples of this heating circuit: deviation from the set temperature
+    roomDelta: () => {
+      const ds = hzItems('raum', docId).map((r) => { const ist = hzNum(r.f?.ist), soll = hzNum(r.f?.soll) ?? hzNum(vals().raumTag); return ist != null && soll != null ? ist - soll : null; }).filter((x) => x != null);
+      if (!ds.length) return null;
+      return { n: ds.length, avg: hzAvg(ds), min: Math.min(...ds), max: Math.max(...ds) };
+    },
+  };
+  return c;
+}
+function hzFieldVisible(f, c) { try { return !f.show || !!f.show(c); } catch { return true; } }
+function hzSectionVisible(sec) { try { return !sec.show || !!sec.show(hzCtx(sec.id, sec)); } catch { return true; } }
+function hzSuggest(f, c) { try { return f.sug ? f.sug(c) : null; } catch (e) { console.warn(e); return null; } }
+
+// results are cached while the screen updates (many parts ask for the same lists)
+let _hzTick = null;
+const hzMemo = (key, fn) => { if (!_hzTick) return fn(); if (!_hzTick.has(key)) _hzTick.set(key, fn()); return _hzTick.get(key); };
+// all check points of the checklist with their current status (confirmed or suggested)
+function hzChecks() { return hzMemo('checks', hzChecks0); }
+function hzChecks0() {
+  const out = [];
+  const push = (docId, def, f, label, title, isItem) => {
+    const c = hzCtx(docId, def);
+    if (!hzFieldVisible(f, c)) return;
+    const val = hzVals(docId)[f.k];
+    const sug = hzSuggest(f, c);
+    out.push({ docId, sec: def.id, kind: isItem ? def.group.kind : null, k: f.k, f, label, title, st: hzStatus(val), note: hzNote(val), sug, key: 'hz:' + docId + ':' + f.k });
+  };
+  for (const sec of HZ_SECTIONS) {
+    if (sec.hidden || !hzSectionVisible(sec)) continue;
+    for (const f of sec.fields || []) if (f.t === 'chk') push(sec.id, sec, f, '', sec.t, false);
+    if (sec.group && sec.item) {
+      for (const it of hzItems(sec.group.kind)) for (const f of sec.item) if (f.t === 'chk') push(it.id, sec, f, hzLabel(it.id), sec.group.title(it), true);
+    }
+  }
+  return out;
+}
+const hzWorst = (sts) => sts.filter(Boolean).sort((a, b) => HZ_SEV[b] - HZ_SEV[a])[0] || '';
+// matrix rows: status suggested from the check points, text from their notes
+function hzMatrixRows() { return hzMemo('matrix', () => hzMatrixRows0(hzChecks())); }
+function hzMatrixRows0(checks) {
+  const mv = hzVals('matrix');
+  const c0 = hzCtx('objekt', hzSecDef('objekt'));
+  const build = (rows, extra) => rows.filter((r) => !r.show || r.show(c0)).map((r) => {
+    const src = checks.filter((x) => r.src.some(([kind, k]) => (x.kind === kind || (!x.kind && x.sec === kind)) && x.k === k));
+    const sts = src.map((x) => x.st || '');
+    const confirmed = sts.filter(Boolean);
+    let sug = '';
+    if (confirmed.length) sug = hzWorst(confirmed);
+    const auto = src.filter((x) => x.st || x.note).map((x) => `${x.label ? x.label + ': ' : ''}${x.st ? x.st + (x.note ? ' – ' : '') : ''}${x.note || ''}`).join('; ');
+    const open = src.filter((x) => !x.st).length;
+    const val = mv[r.k] || {};
+    return { ...r, src, st: val.st || '', note: val.note || '', sug, auto, open, extra };
+  });
+  const main = build(HZ_MATRIX, false), more = build(HZ_MATRIX2, true);
+  // Nr. 1 overall: from the rows Abs. 2 Nr. 1 to 6
+  const param = main.find((r) => r.k === 'r_param');
+  if (param) {
+    const sts = main.filter((r) => param.agg.includes(r.k)).map((r) => r.st || r.sug);
+    param.sug = hzWorst(sts);
+    param.auto = main.filter((r) => param.agg.includes(r.k) && (r.st || r.sug) && (r.st || r.sug) !== 'OK' && (r.st || r.sug) !== 'NA').map((r) => r.l.split(' – ')[0] + ': ' + (r.st || r.sug)).join('; ');
+  }
+  return { main, more };
+}
+// measures (Formblatt D) with labels
+function hzMeasures() { return hzItems('mass').map((m) => ({ ...m, label: hzLabel(m.id) })); }
+function hzMeasuresFor(checkKeys) { return hzMeasures().filter((m) => checkKeys.includes(m.ref)); }
+
+// list of documents and data still to be requested
+function hzNachforderungen() { return hzMemo('nf', hzNachforderungen0); }
+function hzNachforderungen0() {
+  const out = [];
+  const add = (what, why) => out.push({ what, why });
+  for (const sec of HZ_SECTIONS) {
+    if (sec.hidden || !hzSectionVisible(sec)) continue;
+    const c = hzCtx(sec.id, sec);
+    for (const f of sec.fields || []) {
+      if (f.t !== 'doc' || !hzFieldVisible(f, c)) continue;
+      const st = hzVals(sec.id)[f.k];
+      const note = hzVals(sec.id)[f.k + '_n'];
+      if (st === 'nachgefordert' || st === 'fehlt') add(f.l, HZ_DOC[st] + (note ? ' – ' + note : ''));
+    }
+  }
+  for (const ch of hzChecks()) if (ch.st === 'NP') add(`${ch.label ? ch.label + ' ' : ''}${ch.f.l}`, 'nicht prüfbar' + (ch.note ? ' – ' + ch.note : ''));
+  if (hzVals('beg').betrieb === 'Sommerbetrieb') add('Messwerte aus der Heizperiode bzw. GLT-Trends', 'Begehung im Sommerbetrieb – keine repräsentative Heizlast');
+  return out;
+}
+
+// ---------- photo names (report and OneDrive) ----------
+// docs: { 'heiz/<id>': {data}, 'photos/<id>': {data}, project: {data} } as in the sync engine
+function hzPhotoNames(docs) {
+  const out = new Map();
+  const items = [];
+  for (const [k, v] of Object.entries(docs || {})) if (k.startsWith('heiz/') && v && !v.del && v.data) items.push({ ...v.data, id: k.slice(5) });
+  const photos = [];
+  for (const [k, v] of Object.entries(docs || {})) if (k.startsWith('photos/') && v && !v.del && v.data && String(v.data.roomId || '').startsWith('hz:')) photos.push({ ...v.data, id: k.slice(7) });
+  if (!photos.length) return out;
+  const labels = hzItemLabels(items);
+  const byId = new Map(items.map((x) => [x.id, x]));
+  const proj = docs.project?.data || {};
+  const obj = String(hzVals2(byId, 'objekt').objekt || proj.objekt || proj.name || 'Objekt').replace(/[\\/:*?"<>|#%&{}~]+/g, '-').replace(/\s+/g, '-').slice(0, 30);
+  photos.sort((a, b) => (a.ts || 0) - (b.ts || 0));
+  let n = 0;
+  for (const ph of photos) {
+    const [, docId, fk] = ph.roomId.split(':');
+    const d = new Date(ph.ts || Date.now());
+    const ymd = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+    out.set(ph.id, `${obj}_${hzArea(docId, byId, labels)}_${ymd}_F${String(++n).padStart(3, '0')}_${hzMotiv(docId, fk, byId, ph)}`);
+  }
+  return out;
+}
+const hzVals2 = (byId, id) => byId.get(id)?.f || {};
+function hzArea(docId, byId, labels) {
+  if (labels.has(docId)) {
+    const it = byId.get(docId);
+    if (it?.kind === 'raum' && it.parent) return (labels.get(it.parent) || 'HK') + '-' + labels.get(docId);
+    return labels.get(docId);
+  }
+  return { objekt: 'Objekt', unterl: 'Unterlagen', beg: 'Technikraum', ww: 'WW', daemm: 'Daemmung', ga: 'GA', rlt: 'RLT', betr: 'Betrieb', matrix: 'Pruefung' }[docId] || 'Allg';
+}
+function hzMotiv(docId, fk, byId, ph) {
+  if (ph?.sketch) return 'Skizze';
+  const it = byId.get(docId);
+  const def = it ? hzGroupDef(it.kind) : hzSecDef(docId);
+  let l;
+  if (fk) l = (it ? def?.item : def?.fields)?.find((f) => f.k === fk)?.l;
+  else if (it) l = { erz: 'Erzeuger', hk: 'Heizkreis', raum: 'Raum', daemm: 'Leitung', rlt: 'Anlage', mass: 'Massnahme' }[it.kind];
+  else l = def?.photos || def?.t;
+  return String(l || 'Foto').split(/[,(/–]/)[0].trim().replace(/[\\/:*?"<>|#%&{}~]+/g, '-').replace(/\s+/g, '-').slice(0, 28) || 'Foto';
+}
+// same naming for the current project (report)
+function hzPhotoNamesState() {
+  const docs = { project: { data: project() || {} } };
+  for (const [id, d] of S.heiz) docs['heiz/' + id] = { data: d };
+  for (const [id, d] of S.photos) docs['photos/' + id] = { data: d };
+  for (const it of PQ.items.values()) if (it.pid === S.pid && String(it.roomId || '').startsWith('hz:') && !docs['photos/' + it.id]) docs['photos/' + it.id] = { data: { roomId: it.roomId, ts: it.ts, caption: it.caption } };
+  return hzPhotoNames(docs);
+}
+const hzPhotoNo = (name) => (/_F(\d{3})_/.exec(name || '') || [])[1] ? 'F' + /_F(\d{3})_/.exec(name)[1] : '';
+
+// ======================================================================
+// Heizungsoptimierung: checklist screen (tab "Heizung")
+// ======================================================================
+// grow a read-only text field with its content (only measurable while visible)
+function hzAutoH(ta) { if (!ta.offsetParent) return; ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight + 2, 320) + 'px'; }
+const HZ_OPEN_KEY = () => 'begehung.hz.open.' + S.pid;
+function hzOpenSet() { try { return new Set(JSON.parse(localStorage.getItem(HZ_OPEN_KEY()) || '["objekt"]')); } catch { return new Set(['objekt']); } }
+function hzSaveOpen(set) { try { localStorage.setItem(HZ_OPEN_KEY(), JSON.stringify([...set])); } catch { /* ignore */ } }
+
+function renderHeizTab(main) {
+  if (!S.loaded.heiz && !S.heiz.size) {
+    main.append(h('div', { class: 'page' }, h('div', { class: 'empty' }, h('div', { class: 'spinner', style: { margin: '0 auto 12px' } }), 'Checkliste wird geladen …')));
+    const off = onData((k) => { if (k.has('heiz') || k.has('project')) { off(); if (App.tab === 'heiz' && App.view === 'project') showTab('heiz'); } });
+    App.cleanup.push(off);
+    setTimeout(() => { if (!S.loaded.heiz && App.tab === 'heiz') { S.loaded.heiz = true; emit('heiz'); } }, 2500);
+    return;
+  }
+  // the first visit creates the checklist (so the tab stays visible on projects without plans)
+  if (!S.heiz.has('cfg')) hzSet('cfg', { f: { formE: false } });
+  const ui = new HeizUI();
+  main.append(ui.el);
+  App.cleanup.push(onData((k) => { if (k.has('heiz') || k.has('photos') || k.has('pending') || k.has('projects') || k.has('rooms')) ui.update(); }));
+  App.cleanup.push(() => ui.destroy());
+  ui.update();
+}
+
+class HeizUI {
+  constructor() {
+    this.ups = new Set();
+    this.open = hzOpenSet();
+    this.el = h('div', { class: 'page hz' });
+    this.inner = h('div', { class: 'page-inner' });
+    this.el.append(this.inner);
+    this.build();
+  }
+  destroy() { this.ups.clear(); }
+  up(fn) { this.ups.add(fn); return fn; }
+  update() {
+    _hzTick = new Map();
+    try { for (const fn of [...this.ups]) { try { fn(); } catch (e) { console.error(e); } } } finally { _hzTick = null; }
+  }
+  readOnly() { return RT.canWrite === false; }
+
+  build() {
+    const sub = h('div', { class: 'muted small' });
+    this.up(() => { sub.textContent = hzPflicht(hzCtx('objekt', hzSecDef('objekt'))); });
+    const alerts = h('div');
+    this.up(() => {
+      const a = [];
+      const st = hzStatus(hzVals('beg').c_sicherheit);
+      if (st === 'S') a.push(h('div', { class: 'hz-alert crit' }, icon('info'), h('div', null, h('b', null, 'Sicherheitsrisiko erfasst. '), 'Prüfung abbrechen bzw. unterbrechen und Betreiber oder Notdienst informieren. Instandsetzung hat Vorrang vor der Optimierung.')));
+      if (hzChecks().some((x) => x.st === 'S' && x.k !== 'c_sicherheit')) a.push(h('div', { class: 'hz-alert crit' }, icon('info'), h('div', null, h('b', null, 'Prüfpunkt mit „S“: '), 'Betreiber sofort informieren und qualifizierte Fachprüfung veranlassen.')));
+      if (hzVals('beg').betrieb === 'Sommerbetrieb') a.push(h('div', { class: 'hz-alert' }, icon('info'), h('div', null, 'Begehung im Sommerbetrieb: keine repräsentative Heizlast. Heizperiodenmessung oder GLT-Trends nachfordern.')));
+      alerts.replaceChildren(...a);
+    });
+    const formE = h('input', { type: 'checkbox' });
+    formE.addEventListener('change', () => hzSetField('cfg', 'formE', formE.checked));
+    this.up(() => { formE.checked = !!hzCfg().formE; });
+    const nav = h('div', { class: 'hz-nav' });
+    this.nav = nav;
+    this.secs = h('div', { class: 'hz-secs' });
+    this.inner.append(
+      h('div', { class: 'hz-head' },
+        h('div', { class: 'grow' }, h('h1', null, 'Heizungsoptimierung'), sub),
+        h('div', { class: 'row' },
+          btn('Nachforderungen', { icon: 'list', onClick: () => hzNachforderungDialog() }),
+          btn('Bericht erstellen', { icon: 'report', kind: 'primary', onClick: () => { App.reportMode = 'heiz'; lsSetSafe('begehung.reportMode.' + S.pid, 'heiz'); showTab('report'); } }))),
+      alerts,
+      h('div', { class: 'card hz-opts' },
+        h('label', { class: 'fld check' }, formE, 'Formblatt E einblenden: Änderungen und Nachkontrolle dokumentieren'),
+        h('div', { class: 'hz-legend small muted' }, Object.entries(HZ_ST).map(([k, v]) => h('span', null, h('b', { class: 'st-' + k }, k), ' ' + v.t)))),
+      nav, this.secs);
+    const order = [
+      ...HZ_SECTIONS.filter((x) => !x.hidden).map((x) => ({ id: x.id, t: x.t, form: x.form, sec: x, show: () => hzSectionVisible(x) })),
+      { id: 'matrix', t: 'Prüfmatrix § 60b und weitere Pflichten', form: 'Formblatt C', render: () => this.renderMatrix() },
+      { id: 'mass', t: 'Maßnahmenplan', form: 'Formblatt D', render: () => this.renderMeasures() },
+      { id: 'aend', t: 'Änderungen und Nachkontrolle', form: 'Formblatt E', render: () => this.renderAend(), show: () => !!hzCfg().formE },
+      { id: 'abschl', t: 'Abschluss und Gesamtbewertung', form: 'Formblatt C', render: () => this.renderAbschluss() },
+    ];
+    for (const s of order) this.secs.append(this.sectionCard(s));
+  }
+
+  // ---------- section frame ----------
+  sectionCard(s) {
+    const body = h('div', { class: 'hz-body' });
+    const prog = h('span', { class: 'badge' });
+    const marks = h('span', { class: 'hz-marks' });
+    const card = h('div', { class: 'card hz-sec', id: 'hz-' + s.id });
+    let built = false;
+    const ensure = () => {
+      if (built) return;
+      built = true;
+      body.append(s.render ? s.render() : this.renderSection(s.sec));
+      this.update();
+    };
+    const setOpen = (o) => {
+      card.classList.toggle('open', o);
+      if (o) { this.open.add(s.id); ensure(); requestAnimationFrame(() => $$('textarea.hz-long', card).forEach(hzAutoH)); } else this.open.delete(s.id);
+      hzSaveOpen(this.open);
+    };
+    const head = h('button', { type: 'button', class: 'hz-sh', onclick: () => setOpen(!card.classList.contains('open')) },
+      icon('down'), h('span', { class: 'grow t' }, s.t, h('small', null, s.form || '')), marks, prog);
+    card.append(head, body);
+    const chip = h('button', { type: 'button', class: 'hz-chip', onclick: () => { setOpen(true); setTimeout(() => card.scrollIntoView({ behavior: 'smooth', block: 'start' }), 30); } }, s.t.split(/ und | – |,/)[0]);
+    this.nav.append(chip);
+    this.up(() => {
+      const vis = !s.show || s.show();
+      card.classList.toggle('hidden', !vis); chip.classList.toggle('hidden', !vis);
+      const p = this.progress(s.id);
+      prog.textContent = p.total ? `${p.done}/${p.total}` : '';
+      prog.className = 'badge' + (p.total && p.done >= p.total ? ' ok' : '');
+      prog.classList.toggle('hidden', !p.total);
+      const cnt = this.marks(s.id);
+      marks.replaceChildren(...['S', 'O', 'NP'].filter((k) => cnt[k]).map((k) => h('span', { class: 'hz-mk st-' + k }, `${cnt[k]} ${k}`)));
+      chip.classList.toggle('warn', !!(cnt.S || cnt.O));
+    });
+    if (this.open.has(s.id)) { card.classList.add('open'); ensure(); }
+    return card;
+  }
+  progress(id) {
+    const count = (docId, defs, c) => {
+      let done = 0, total = 0;
+      const vals = hzVals(docId);
+      for (const f of defs) {
+        if (['info', 'calc'].includes(f.t) || !hzFieldVisible(f, c)) continue;
+        total++;
+        const v = vals[f.k];
+        if (f.t === 'chk' ? hzStatus(v) : Array.isArray(v) ? v.length : v != null && v !== '' && !(isPlain(v) && !Object.keys(v).length)) done++;
+        else if (f.def && c.v(f.k)) done++;
+      }
+      return [done, total];
+    };
+    let d = 0, t = 0;
+    const add = ([a, b]) => { d += a; t += b; };
+    const sec = hzSecDef(id);
+    if (sec) {
+      if (sec.fields) add(count(id, sec.fields, hzCtx(id, sec)));
+      if (sec.group && sec.item) for (const it of hzItems(sec.group.kind)) add(count(it.id, sec.item, hzCtx(it.id, sec)));
+    } else if (id === 'matrix') {
+      const m = hzMatrixRows(); for (const r of [...m.main, ...m.more]) { t++; if (r.st) d++; }
+    } else if (id === 'abschl') add(count('abschl', HZ_ABSCHL, hzCtx('abschl', { fields: HZ_ABSCHL })));
+    return { done: d, total: t };
+  }
+  marks(id) {
+    const cnt = {};
+    const sec = hzSecDef(id);
+    if (sec) for (const ch of hzChecks()) if (ch.sec === id && ch.st) cnt[ch.st] = (cnt[ch.st] || 0) + 1;
+    if (id === 'matrix') { const m = hzMatrixRows(); for (const r of [...m.main, ...m.more]) if (r.st) cnt[r.st] = (cnt[r.st] || 0) + 1; }
+    return cnt;
+  }
+
+  // ---------- sections ----------
+  renderSection(sec) {
+    const wrap = h('div');
+    if (sec.fields) wrap.append(this.fieldGrid(sec.id, sec, sec.fields));
+    if (sec.photos) wrap.append(this.photoBlock('hz:' + sec.id, sec.photos, sec.t));
+    if (sec.group) wrap.append(this.groupList(sec));
+    return wrap;
+  }
+  fieldGrid(docId, def, fields, base) {
+    const grid = h('div', { class: 'hz-grid' });
+    const c = () => hzCtx(docId, def);
+    for (const f of fields) grid.append(this.field(docId, def, f, c, base));
+    return grid;
+  }
+  // one input; registers an updater that refreshes value, visibility, warnings and computed text
+  field(docId, def, f, c, base) {
+    const vals = () => hzVals(docId);
+    const save = (v) => hzSetField(docId, f.k, v, base);
+    const wrap = h('div', { class: 'hz-f t-' + f.t + (f.w || ['long', 'chk', 'info', 'calc', 'multi', 'rows', 'doc'].includes(f.t) ? ' wide' : '') });
+    const warnEl = h('div', { class: 'hz-warn hidden' });
+    const label = h('div', { class: 'hz-l' }, f.l, f.u ? h('span', { class: 'u' }, ' [' + f.u + ']') : null, f.ref ? h('span', { class: 'ref' }, f.ref) : null);
+    const hint = f.hint ? h('div', { class: 'hz-hint small muted' }, f.hint) : null;
+    let upd = () => {};
+    const ro = this.readOnly();
+    const placeholderDef = () => { try { return f.def ? f.def(project() || {}, c()) || '' : ''; } catch { return ''; } };
+    if (f.t === 'info') {
+      wrap.append(h('div', { class: 'hz-info' }, icon('info'), h('div', null, f.l)));
+    } else if (f.t === 'calc') {
+      const out = h('div', { class: 'hz-calc' });
+      wrap.append(label, out);
+      upd = () => { let t = ''; try { t = f.calc(c()) || ''; } catch (e) { console.warn(e); } if (out.textContent !== t) out.textContent = t; };
+    } else if (f.t === 'text' || f.t === 'num' || f.t === 'date') {
+      const inp = h('input', { type: f.t === 'date' ? 'date' : 'text', inputmode: f.t === 'num' ? 'decimal' : null, placeholder: f.ph || '', disabled: ro });
+      if (f.rooms) {
+        const dl = h('datalist', { id: 'dl-' + docId + f.k }, roomsSorted().map((r) => h('option', { value: roomTitle(r) })));
+        inp.setAttribute('list', dl.id);
+        wrap.append(dl);
+      }
+      const sv = debounce((v) => save(v), 600);
+      inp.addEventListener('input', () => sv(inp.value.trim()));
+      inp.addEventListener('change', () => sv.flush(inp.value.trim()));
+      inp.addEventListener('blur', () => { if ((vals()[f.k] ?? '') !== inp.value.trim()) sv.flush(inp.value.trim()); });
+      const row = h('div', { class: 'hz-in' }, inp);
+      if (f.src) row.append(this.srcSel(docId, f, base));
+      wrap.append(label, row);
+      upd = () => {
+        const v = vals()[f.k] ?? '';
+        if (document.activeElement !== inp && inp.value !== v) inp.value = v;
+        const d = placeholderDef();
+        if (d && f.t !== 'date') inp.placeholder = d;
+        if (d && f.t === 'date' && !v && document.activeElement !== inp) inp.value = d;
+        inp.classList.toggle('dflt', !!d && !v);
+      };
+    } else if (f.t === 'sel' || f.t === 'mref') {
+      const sel = h('select', { disabled: ro });
+      sel.addEventListener('change', () => save(sel.value));
+      wrap.append(label, sel);
+      let sig = '';
+      upd = () => {
+        const opts = f.t === 'mref' ? hzMeasures().map((m) => [m.id, `${m.label} – ${(m.f?.massnahme || m.f?.befund || '').slice(0, 60)}`]) : f.o.map((o) => [o, o]);
+        const v = vals()[f.k] ?? '';
+        const s2 = JSON.stringify(opts) + v;
+        if (s2 !== sig) {
+          sig = s2;
+          sel.replaceChildren(h('option', { value: '' }, '–'), ...opts.map(([k, l]) => h('option', { value: k }, l)), v && !opts.some(([k]) => k === v) ? h('option', { value: v }, v) : null);
+        }
+        if (document.activeElement !== sel) sel.value = v;
+      };
+    } else if (f.t === 'multi') {
+      const box = h('div', { class: 'hz-chips' });
+      const btns = f.o.map((o) => h('button', { type: 'button', class: 'hz-opt', disabled: ro, onclick: () => {
+        const cur = Array.isArray(vals()[f.k]) ? vals()[f.k] : [];
+        save(cur.includes(o) ? cur.filter((x) => x !== o) : [...cur, o]);
+      } }, o));
+      box.append(...btns);
+      wrap.append(label, box);
+      upd = () => { const cur = Array.isArray(vals()[f.k]) ? vals()[f.k] : []; btns.forEach((b, i) => b.classList.toggle('on', cur.includes(f.o[i]))); };
+    } else if (f.t === 'yn') {
+      const seg = h('div', { class: 'seg hz-seg' }, YN.map((o) => h('button', { type: 'button', 'data-v': o, disabled: ro, onclick: () => save(vals()[f.k] === o ? '' : o) }, o)));
+      wrap.append(label, seg);
+      upd = () => { for (const b of seg.children) b.classList.toggle('active', b.dataset.v === vals()[f.k]); };
+    } else if (f.t === 'doc') {
+      const seg = h('div', { class: 'seg hz-seg doc' }, Object.entries(HZ_DOC).map(([k, l]) => h('button', { type: 'button', 'data-v': k, disabled: ro, onclick: () => save(vals()[f.k] === k ? '' : k) }, l)));
+      const note = h('input', { type: 'text', placeholder: 'Bemerkung (optional)', class: 'hz-docnote', disabled: ro });
+      const sv = debounce((v) => hzSetField(docId, f.k + '_n', v, base), 600);
+      note.addEventListener('input', () => sv(note.value.trim()));
+      note.addEventListener('blur', () => sv.flush(note.value.trim()));
+      wrap.append(label, seg, note);
+      upd = () => {
+        for (const b of seg.children) b.classList.toggle('active', b.dataset.v === vals()[f.k]);
+        const v = vals()[f.k + '_n'] ?? '';
+        if (document.activeElement !== note && note.value !== v) note.value = v;
+      };
+    } else if (f.t === 'long') {
+      const ta = h('textarea', { class: 'hz-long', readonly: true, rows: 2, placeholder: 'Antippen zum Schreiben …' });
+      const open = () => {
+        if (ro) return;
+        const start = vals()[f.k] || '';
+        const sv = debounce((v) => save(v), 700);
+        openWriteField({ title: f.l, sub: this.where(docId, def), value: start, onInput: (v) => sv(v), onClose: (v) => { if (v !== start) sv.flush(v); ta.value = v; } });
+      };
+      ta.addEventListener('click', open);
+      ta.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+      wrap.append(label, ta);
+      upd = () => { const v = vals()[f.k] || ''; if (ta.value !== v) ta.value = v; hzAutoH(ta); };
+    } else if (f.t === 'chk') {
+      return this.check(docId, def, f, c, base);
+    } else if (f.t === 'rows') {
+      return this.rowsField(docId, f, base);
+    }
+    if (hint) wrap.append(hint);
+    wrap.append(warnEl);
+    this.up(() => {
+      const cc = c();
+      wrap.classList.toggle('hidden', !hzFieldVisible(f, cc));
+      upd();
+      let w = null;
+      try { w = f.warn ? f.warn(cc) : null; } catch { /* ignore */ }
+      warnEl.textContent = w || '';
+      warnEl.classList.toggle('hidden', !w);
+    });
+    return wrap;
+  }
+  srcSel(docId, f, base) {
+    const sel = h('select', { class: 'hz-src', title: 'Quelle des Werts', disabled: this.readOnly() }, h('option', { value: '' }, 'Quelle'), HZ_SRC.map((o) => h('option', { value: o }, o)));
+    sel.addEventListener('change', () => hzSetField(docId, f.k + '_src', sel.value, base));
+    this.up(() => { const v = hzVals(docId)[f.k + '_src'] || ''; if (document.activeElement !== sel) sel.value = v; sel.classList.toggle('set', !!v); });
+    return sel;
+  }
+  where(docId, def) {
+    const it = hzDoc(docId);
+    if (it?.kind) return [hzLabel(docId), def?.group?.title?.(it)].filter(Boolean).join(' · ');
+    return def?.t || '';
+  }
+
+  // ---------- check point: status, suggestion, finding, photos, measure ----------
+  check(docId, def, f, c, base) {
+    const vals = () => hzVals(docId);
+    const cur = () => (isPlain(vals()[f.k]) ? vals()[f.k] : {});
+    const ro = this.readOnly();
+    const setSt = (st) => hzSetField(docId, f.k, { ...cur(), st: cur().st === st ? '' : st, ts: Date.now() }, base);
+    const seg = h('div', { class: 'hz-st' }, Object.entries(HZ_ST).map(([k, v]) => h('button', { type: 'button', class: 'st-' + k, 'data-v': k, title: v.t, disabled: ro, onclick: () => setSt(k) }, k)));
+    const sugEl = h('div', { class: 'hz-sug hidden' });
+    const note = h('textarea', { class: 'hz-long', readonly: true, rows: 1, placeholder: 'Befund / Beleg – antippen zum Schreiben …' });
+    const key = 'hz:' + docId + ':' + f.k;
+    const openNote = () => {
+      if (ro) return;
+      const start = cur().note || '';
+      const sv = debounce((v) => hzSetField(docId, f.k, { ...cur(), note: v }, base), 700);
+      openWriteField({ title: f.l, sub: ['Befund', this.where(docId, def)].filter(Boolean).join(' · '), value: start, onInput: (v) => sv(v), onClose: (v) => { if (v !== start) sv.flush(v); note.value = v; } });
+    };
+    note.addEventListener('click', openNote);
+    const grid = new PhotoGrid(key, { title: () => [this.where(docId, def), f.l].filter(Boolean).join(' – '), cls: 'photos hz-photos' });
+    const mlinks = h('span', { class: 'hz-mlinks' });
+    const actions = h('div', { class: 'row hz-acts' },
+      fileBtn('Foto', { icon: 'camera', sm: true, accept: 'image/*', capture: 'environment', check: () => !ro && canAddPhoto(), onFiles: async (fl) => { await addPhotosFor(key, fl); grid.render(true); } }),
+      fileBtn('', { icon: 'image', sm: true, alt: 'Aus Galerie', accept: 'image/*', multiple: true, check: () => !ro && canAddPhoto(), onFiles: async (fl) => { await addPhotosFor(key, fl); grid.render(true); } }),
+      btn('Maßnahme', { icon: 'plus', sm: true, disabled: ro, onClick: () => this.addMeasure({ ref: key, befund: [this.where(docId, def), f.l].filter(Boolean).join(' – ') + (cur().note ? ': ' + cur().note : ''), st: cur().st }) }),
+      mlinks);
+    const wrap = h('div', { class: 'hz-f t-chk wide' },
+      h('div', { class: 'hz-chk' },
+        h('div', { class: 'hz-chk-top' }, h('div', { class: 'grow hz-l' }, f.l, f.ref ? h('span', { class: 'ref' }, f.ref) : null), seg),
+        f.hint ? h('div', { class: 'hz-hint small muted' }, f.hint) : null,
+        sugEl, note, actions, grid.el));
+    this.up(() => {
+      const cc = c();
+      wrap.classList.toggle('hidden', !hzFieldVisible(f, cc));
+      const st = cur().st || '';
+      for (const b of seg.children) b.classList.toggle('active', b.dataset.v === st);
+      wrap.firstChild.dataset.st = st;
+      const sug = hzSuggest(f, cc);
+      if (sug && sug.st !== st) {
+        sugEl.replaceChildren(h('span', null, 'Vorschlag: ', h('b', { class: 'st-' + sug.st }, sug.st), ' – ' + sug.why),
+          ro ? null : btn('Übernehmen', { sm: true, onClick: () => hzSetField(docId, f.k, { ...cur(), st: sug.st, note: cur().note || sug.why, ts: Date.now() }, base) }));
+        sugEl.classList.remove('hidden');
+      } else sugEl.classList.add('hidden');
+      const n = cur().note || '';
+      if (note.value !== n) note.value = n;
+      hzAutoH(note);
+      grid.render();
+      const ms = hzMeasuresFor([key]);
+      mlinks.replaceChildren(...ms.map((m) => h('button', { type: 'button', class: 'hz-mlink', onclick: () => this.goto('mass', m.id) }, m.label)));
+    });
+    return wrap;
+  }
+
+  // ---------- photos of a section or item ----------
+  photoBlock(key, hint, title) {
+    const ro = this.readOnly();
+    const grid = new PhotoGrid(key, { title });
+    const cnt = h('span', { class: 'badge' });
+    const el = h('div', { class: 'hz-pb' },
+      h('div', { class: 'row' }, h('div', { class: 'hz-l grow' }, 'Fotos', h('span', { class: 'muted' }, hint ? ' – ' + hint : ''), ' ', cnt),
+        fileBtn('Foto', { icon: 'camera', sm: true, kind: 'primary', accept: 'image/*', capture: 'environment', check: () => !ro && canAddPhoto(), onFiles: async (f) => { await addPhotosFor(key, f); grid.render(true); } }),
+        fileBtn('Galerie', { icon: 'image', sm: true, accept: 'image/*', multiple: true, check: () => !ro && canAddPhoto(), onFiles: async (f) => { await addPhotosFor(key, f); grid.render(true); } }),
+        btn('Skizze', { icon: 'draw', sm: true, disabled: ro, title: 'Skizze, z. B. Anlagenschema', onClick: () => newSketchFor(key, () => grid.render(true)) })),
+      grid.el);
+    this.up(() => { const n = grid.render(); cnt.textContent = n; cnt.classList.toggle('hidden', !n); });
+    return el;
+  }
+
+  // ---------- repeatable items (generators, circuits, pipe sections, ventilation) ----------
+  groupList(sec) {
+    const g = sec.group;
+    const list = h('div', { class: 'hz-items' });
+    const addBtn = btn(g.add + ' hinzufügen', { icon: 'plus', disabled: this.readOnly(), onClick: () => {
+      const id = uid('hz');
+      hzSet(id, { kind: g.kind, order: Date.now(), f: {} });
+      this.open.add(id); hzSaveOpen(this.open);
+    } });
+    const wrap = h('div', { class: 'hz-group' }, list, h('div', { class: 'row' }, addBtn));
+    let sig = null;
+    const cards = new Map();
+    this.up(() => {
+      const items = hzItems(g.kind);
+      const s2 = items.map((x) => x.id).join('|');
+      if (s2 === sig) return;
+      sig = s2;
+      if (list.contains(document.activeElement) && items.length >= cards.size) {
+        // keep existing cards (and the focus), only add new ones
+        for (const it of items) if (!cards.has(it.id)) { const cd = this.itemCard(sec, it.id); cards.set(it.id, cd); list.append(cd); }
+        return;
+      }
+      for (const [id, cd] of cards) if (!items.some((x) => x.id === id)) { cd.remove(); cards.delete(id); }
+      list.replaceChildren(...items.map((it) => { if (!cards.has(it.id)) cards.set(it.id, this.itemCard(sec, it.id)); return cards.get(it.id); }));
+      if (!items.length) list.append(h('div', { class: 'muted small hz-empty' }, `Noch keine Einträge. Mit „${g.add} hinzufügen“ anlegen.`));
+      setTimeout(() => this.update(), 0);
+    });
+    return wrap;
+  }
+  itemCard(sec, id) {
+    const g = sec.group;
+    const title = h('span', { class: 'grow t' });
+    const lab = h('b', { class: 'hz-lab' });
+    const body = h('div', { class: 'hz-ibody' });
+    const card = h('div', { class: 'hz-item', 'data-id': id });
+    let built = false;
+    const ensure = () => {
+      if (built) return;
+      built = true;
+      body.append(this.fieldGrid(id, sec, sec.item));
+      if (g.rooms) body.append(this.roomList(id));
+      if (g.photos) body.append(this.photoBlock('hz:' + id, g.photos, () => this.where(id, sec)));
+      this.update();
+    };
+    const toggle = (o) => { card.classList.toggle('open', o); if (o) { this.open.add(id); ensure(); requestAnimationFrame(() => $$('textarea.hz-long', card).forEach(hzAutoH)); } else this.open.delete(id); hzSaveOpen(this.open); };
+    const ro = this.readOnly();
+    const head = h('div', { class: 'hz-ih' },
+      h('button', { type: 'button', class: 'hz-it', onclick: () => toggle(!card.classList.contains('open')) }, icon('down'), lab, title),
+      g.copy ? btn('', { icon: 'layers', sm: true, kind: 'ghost', alt: 'Kopieren', title: 'Als neuen ' + g.add + ' kopieren', disabled: ro, onClick: () => this.copyItem(id) }) : null,
+      btn('', { icon: 'trash', sm: true, kind: 'ghost', alt: 'Löschen', disabled: ro, onClick: () => this.deleteItem(id, g.add) }));
+    const marks = h('span', { class: 'hz-marks' });
+    head.firstChild.append(marks);
+    card.append(head, body);
+    this.up(() => {
+      const it = hzDoc(id);
+      if (!it) return;
+      lab.textContent = hzLabel(id);
+      title.textContent = g.title(it);
+      const cnt = {};
+      for (const f of sec.item) if (f.t === 'chk') { const st = hzStatus(it.f?.[f.k]); if (st) cnt[st] = (cnt[st] || 0) + 1; }
+      marks.replaceChildren(...['S', 'O', 'NP'].filter((k) => cnt[k]).map((k) => h('span', { class: 'hz-mk st-' + k }, `${cnt[k]} ${k}`)));
+    });
+    if (this.open.has(id)) { card.classList.add('open'); ensure(); }
+    return card;
+  }
+  copyItem(id) {
+    const it = hzDoc(id);
+    if (!it) return;
+    const skip = new Set(['vlIst', 'rlIst', 'pLeistung', 'pVolumen', 'notiz', 'zone']);
+    const f = {};
+    for (const [k, v] of Object.entries(it.f || {})) { if (skip.has(k) || k.startsWith('c_') || skip.has(k.replace(/_src$/, ''))) continue; f[k] = v; }
+    f.zone = (it.f?.zone ? it.f.zone + ' (Kopie)' : '');
+    const nid = uid('hz');
+    hzSet(nid, { kind: it.kind, order: Date.now(), f });
+    this.open.add(nid); hzSaveOpen(this.open);
+    toast(`${hzLabel(id)} kopiert – Einstellungen übernommen, Messwerte und Bewertungen leer.`, 'ok', 4500);
+  }
+  async deleteItem(id, what) {
+    const it = hzDoc(id);
+    if (!it) return;
+    const kids = hzItems('raum', id);
+    const phs = [...S.photos.values(), ...[...PQ.items.values()].filter((x) => x.pid === S.pid)].filter((p) => [id, ...kids.map((k) => k.id)].some((x) => p.roomId === 'hz:' + x || String(p.roomId || '').startsWith('hz:' + x + ':')));
+    if (!(await confirmBox(`${hzLabel(id)} löschen?`, `${what} ${hzLabel(id)} wird mit allen Angaben${kids.length ? ', ' + kids.length + ' Raumstichprobe(n)' : ''}${phs.length ? ' und ' + phs.length + ' Foto(s)' : ''} gelöscht.`, 'Löschen', true))) return;
+    for (const ph of phs) await deletePhoto(S.photos.has(ph.id) ? { ...S.photos.get(ph.id), pending: false } : { id: ph.id, pending: true });
+    for (const k of kids) removeDoc(hzPath(k.id));
+    removeDoc(hzPath(id));
+  }
+  // room samples of a heating circuit
+  roomList(hkId) {
+    const list = h('div', { class: 'hz-rooms' });
+    const sec = hzSecDef('raum');
+    const ro = this.readOnly();
+    const add = btn('Raum hinzufügen', { icon: 'plus', sm: true, disabled: ro, onClick: () => {
+      const soll = hzVals(hkId).raumTag || '';
+      hzSet(uid('hz'), { kind: 'raum', parent: hkId, order: Date.now(), f: soll ? { soll } : {} });
+    } });
+    const el = h('div', { class: 'hz-roombox' },
+      h('div', { class: 'hz-l' }, 'Raumstichproben', h('span', { class: 'muted small' }, ' – repräsentative und ungünstige Räume (Nord, Ecke, oberstes Geschoss, weit vom Verteiler)')),
+      list, h('div', { class: 'row' }, add));
+    let sig = null;
+    const rows = new Map();
+    this.up(() => {
+      const items = hzItems('raum', hkId);
+      const s2 = items.map((x) => x.id).join('|');
+      if (s2 === sig) return;
+      sig = s2;
+      for (const [id, r] of rows) if (!items.some((x) => x.id === id)) { r.remove(); rows.delete(id); }
+      list.replaceChildren(...items.map((it) => {
+        if (!rows.has(it.id)) {
+          const key = 'hz:' + it.id;
+          const grid = new PhotoGrid(key, { title: () => hzVals(it.id).raum || 'Raum', cls: 'photos hz-photos' });
+          const row = h('div', { class: 'hz-room' },
+            h('div', { class: 'hz-room-h' }, h('b', { class: 'hz-lab' }, ''), h('span', { class: 'grow' }),
+              fileBtn('', { icon: 'camera', sm: true, alt: 'Foto', accept: 'image/*', capture: 'environment', check: () => !ro && canAddPhoto(), onFiles: async (f) => { await addPhotosFor(key, f); grid.render(true); } }),
+              btn('', { icon: 'trash', sm: true, kind: 'ghost', alt: 'Raum löschen', disabled: ro, onClick: () => this.deleteItem(it.id, 'Raumstichprobe') })),
+            this.fieldGrid(it.id, sec, sec.item), grid.el);
+          this.up(() => { if (hzDoc(it.id)) { row.querySelector('.hz-lab').textContent = hzLabel(it.id); grid.render(); } });
+          rows.set(it.id, row);
+        }
+        return rows.get(it.id);
+      }));
+      setTimeout(() => this.update(), 0);
+    });
+    return el;
+  }
+
+  // ---------- matrix (Formblatt C) ----------
+  renderMatrix() {
+    const wrap = h('div');
+    const mk = (title, extra) => {
+      const box = h('div', { class: 'hz-matrix' });
+      const rowsEl = new Map();
+      this.up(() => {
+        const m = hzMatrixRows();
+        const rows = extra ? m.more : m.main;
+        for (const [k, el] of rowsEl) if (!rows.some((r) => r.k === k)) { el.remove(); rowsEl.delete(k); }
+        rows.forEach((r) => {
+          if (!rowsEl.has(r.k)) { const el = this.matrixRow(r.k); rowsEl.set(r.k, el); box.append(el); }
+          rowsEl.get(r.k)._upd(r);
+        });
+      });
+      return h('div', null, h('h3', { class: 'hz-sub' }, title), box);
+    };
+    wrap.append(
+      h('div', { class: 'small muted hz-p' }, 'Der Vorschlag ergibt sich aus den bewerteten Prüfpunkten der Abschnitte (der ungünstigste Status zählt). Mit „Übernehmen“ oder direkt über die Statusknöpfe bestätigen. Ohne eigenen Text übernimmt der Bericht die Befunde der Prüfpunkte.'),
+      mk('Prüfung nach § 60b', false),
+      mk('Weitere gesetzliche Pflichten und Ergänzungen', true));
+    return wrap;
+  }
+  matrixRow(k) {
+    const ro = this.readOnly();
+    const cur = () => (isPlain(hzVals('matrix')[k]) ? hzVals('matrix')[k] : {});
+    const set = (p) => hzSetField('matrix', k, { ...cur(), ...p, ts: Date.now() });
+    const seg = h('div', { class: 'hz-st' }, Object.entries(HZ_ST).map(([s2, v]) => h('button', { type: 'button', class: 'st-' + s2, 'data-v': s2, title: v.t, disabled: ro, onclick: () => set({ st: cur().st === s2 ? '' : s2 }) }, s2)));
+    const lab = h('div', { class: 'grow hz-l' });
+    const sug = h('div', { class: 'hz-sug hidden' });
+    const auto = h('div', { class: 'hz-auto small' });
+    const note = h('textarea', { class: 'hz-long', readonly: true, rows: 1, placeholder: k === 'r_info' ? 'Information über weitere Einsparmaßnahmen und erneuerbare Energien – antippen …' : 'Eigener Befund (optional) – antippen …' });
+    note.addEventListener('click', () => {
+      if (ro) return;
+      const start = cur().note || '';
+      const sv = debounce((v) => set({ note: v }), 700);
+      openWriteField({ title: lab.textContent, sub: 'Prüfmatrix', value: start || (k === 'r_info' ? '' : ''), onInput: (v) => sv(v), onClose: (v) => { if (v !== start) sv.flush(v); note.value = v; } });
+    });
+    const ms = h('span', { class: 'hz-mlinks' });
+    const el = h('div', { class: 'hz-mrow' }, h('div', { class: 'hz-chk-top' }, lab, seg), sug, auto, note, ms);
+    el._upd = (r) => {
+      if (lab.textContent !== r.l) lab.textContent = r.l;
+      const st = r.st || '';
+      for (const b of seg.children) b.classList.toggle('active', b.dataset.v === st);
+      el.dataset.st = st;
+      if (r.sug && r.sug !== st) {
+        sug.replaceChildren(h('span', null, 'Vorschlag: ', h('b', { class: 'st-' + r.sug }, r.sug)), ro ? null : btn('Übernehmen', { sm: true, onClick: () => set({ st: r.sug }) }));
+        sug.classList.remove('hidden');
+      } else sug.classList.add('hidden');
+      const t = [r.auto, r.open ? `${r.open} Prüfpunkt(e) noch nicht bewertet` : ''].filter(Boolean).join(' · ');
+      auto.textContent = t; auto.classList.toggle('hidden', !t);
+      if (note.value !== r.note) note.value = r.note;
+      hzAutoH(note);
+      const linked = hzMeasuresFor(r.src.map((x) => x.key));
+      ms.replaceChildren(...linked.map((m) => h('button', { type: 'button', class: 'hz-mlink', onclick: () => this.goto('mass', m.id) }, m.label)));
+    };
+    return el;
+  }
+
+  // ---------- measures (Formblatt D) ----------
+  addMeasure({ ref = '', befund = '', st = '' } = {}) {
+    const id = uid('hz');
+    const d = hzCtx('objekt', hzSecDef('objekt')).date();
+    const f = { befund, status: 'offen', prio: st === 'S' ? 'hoch' : 'mittel' };
+    if (st === 'O') {
+      if (/§ 6[13]|§ 69|§ 56|§§ 7/.test(this.refLabel(ref))) f.einstufung = 'gesetzliche Pflicht (andere Vorschrift)';
+      else if (hzBasis(hzCtx('objekt', hzSecDef('objekt'))).pflicht) { f.einstufung = 'Optimierung nach § 60b (Frist 1 Jahr)'; if (d) f.termin = hzAddYears(d, 1); }
+      else f.einstufung = 'Optimierung';
+    }
+    else if (st === 'E') f.einstufung = 'Empfehlung';
+    hzSet(id, { kind: 'mass', order: Date.now(), ref, f });
+    this.open.add('mass'); this.open.add(id); hzSaveOpen(this.open);
+    toast(`Maßnahme ${hzLabel(id) || ''} angelegt – im Maßnahmenplan ergänzen.`, 'ok', 3500);
+    setTimeout(() => this.goto('mass', id), 60);
+  }
+  refLabel(ref) {
+    if (!ref) return '';
+    const [, docId, k] = ref.split(':');
+    const it = hzDoc(docId);
+    const def = it ? hzGroupDef(it.kind) : hzSecDef(docId);
+    const f = (it ? def?.item : def?.fields)?.find((x) => x.k === k);
+    return [it ? hzLabel(docId) : def?.t, f?.l, f?.ref ? '(' + f.ref + ')' : ''].filter(Boolean).join(' ');
+  }
+  renderMeasures() {
+    const def = { id: 'mass', t: 'Maßnahmenplan', item: HZ_MASS, group: { kind: 'mass', add: 'Maßnahme', title: (it) => (it.f?.massnahme || it.f?.befund || 'Maßnahme').split('\n')[0].slice(0, 80) } };
+    const list = h('div', { class: 'hz-items' });
+    let sig = null;
+    const cards = new Map();
+    this.up(() => {
+      const items = hzItems('mass');
+      const s2 = items.map((x) => x.id).join('|');
+      if (s2 === sig) return;
+      sig = s2;
+      for (const [id, cd] of cards) if (!items.some((x) => x.id === id)) { cd.remove(); cards.delete(id); }
+      list.replaceChildren(...items.map((it) => {
+        if (!cards.has(it.id)) {
+          const cd = this.itemCard(def, it.id);
+          const refEl = h('div', { class: 'small muted hz-ref' });
+          cd.querySelector('.hz-ibody').prepend(refEl);
+          this.up(() => { const m = hzDoc(it.id); if (!m) return; const t = m.ref ? 'Aus Prüfpunkt: ' + (this.refLabel(m.ref) || '(gelöscht)') : ''; refEl.textContent = t; refEl.classList.toggle('hidden', !t); });
+          cards.set(it.id, cd);
+        }
+        return cards.get(it.id);
+      }));
+      if (!items.length) list.append(h('div', { class: 'muted small hz-empty' }, 'Noch keine Maßnahmen. Am schnellsten direkt am Prüfpunkt mit „Maßnahme“ anlegen.'));
+      setTimeout(() => this.update(), 0);
+    });
+    return h('div', null,
+      h('div', { class: 'small muted hz-p' }, 'Je Befund eine Maßnahme. Nicht ausreichend belegte Punkte mit Klärungsauftrag statt fiktivem Sollwert aufnehmen. Gesetzliche Maßnahmen von freiwilligen Empfehlungen unterscheiden.'),
+      list, h('div', { class: 'row' }, btn('Maßnahme hinzufügen', { icon: 'plus', disabled: this.readOnly(), onClick: () => this.addMeasure() })));
+  }
+  // ---------- changes and follow-up check (Formblatt E, optional) ----------
+  renderAend() {
+    const def = { id: 'aend', t: 'Änderung', item: HZ_AEND, group: { kind: 'aend', add: 'Änderung', title: (it) => { const m = it.f?.mass && hzDoc(it.f.mass); return [m ? hzLabel(m.id) : '', it.f?.ort].filter(Boolean).join(' · ') || 'Änderung'; }, photos: 'Vorher / nachher, Regleranzeige' } };
+    return h('div', null,
+      h('div', { class: 'small muted hz-p' }, 'Jede Änderung braucht eine dokumentierte Freigabe und einen Rückstellwert. Nur einen Parameter zur selben Zeit ändern; danach über einen geeigneten Zeitraum beobachten.'),
+      this.groupList(def));
+  }
+  rowsField(docId, f, base) {
+    const ro = this.readOnly();
+    const cur = () => (Array.isArray(hzVals(docId)[f.k]) ? hzVals(docId)[f.k] : []);
+    const tbody = h('tbody');
+    const wrap = h('div', { class: 'hz-f wide' }, h('div', { class: 'hz-l' }, f.l),
+      h('div', { class: 'hz-tablewrap' }, h('table', { class: 'hz-table' }, h('thead', null, h('tr', null, f.cols.map(([, l]) => h('th', null, l)), h('th'))), tbody)),
+      h('div', { class: 'row' }, btn('Zeile hinzufügen', { icon: 'plus', sm: true, disabled: ro, onClick: () => hzSetField(docId, f.k, [...cur(), { id: uid('z') }], base) })));
+    let sig = null;
+    this.up(() => {
+      const rows = cur();
+      const s2 = rows.map((r) => r.id).join('|');
+      if (s2 === sig && tbody.contains(document.activeElement)) return;
+      if (s2 === sig) { $$('input', tbody).forEach((inp) => { const r = rows.find((x) => x.id === inp.dataset.r); if (r && inp.value !== (r[inp.dataset.c] || '')) inp.value = r[inp.dataset.c] || ''; }); return; }
+      sig = s2;
+      tbody.replaceChildren(...rows.map((r) => h('tr', null, f.cols.map(([c]) => {
+        const inp = h('input', { type: 'text', value: r[c] || '', 'data-r': r.id, 'data-c': c, disabled: ro });
+        const sv = debounce(() => hzSetField(docId, f.k, cur().map((x) => (x.id === r.id ? { ...x, [c]: inp.value.trim() } : x)), base), 600);
+        inp.addEventListener('input', sv); inp.addEventListener('blur', () => sv.flush());
+        return h('td', null, inp);
+      }), h('td', null, btn('', { icon: 'x', sm: true, kind: 'ghost', alt: 'Zeile löschen', disabled: ro, onClick: () => hzSetField(docId, f.k, cur().filter((x) => x.id !== r.id), base) })))));
+      if (!rows.length) tbody.append(h('tr', null, h('td', { colspan: f.cols.length + 1, class: 'muted small' }, 'Noch keine Einträge.')));
+    });
+    return wrap;
+  }
+  // ---------- final assessment ----------
+  renderAbschluss() {
+    const def = { id: 'abschl', t: 'Abschluss', fields: HZ_ABSCHL };
+    const sugEl = h('div', { class: 'hz-sug hidden' });
+    this.up(() => {
+      const m = hzMatrixRows();
+      const sts = [...m.main, ...m.more].map((r) => r.st || r.sug).filter(Boolean);
+      const t = [];
+      if (sts.includes('O') || sts.includes('S')) t.push('Optimierungsbedarf festgestellt');
+      if (sts.includes('E')) t.push('Weitere Empfehlungen');
+      if (sts.includes('NP') || hzNachforderungen().length) t.push('Prüfung unvollständig / Nachforderungen');
+      if (sts.length && !t.length) t.push('Kein Optimierungsbedarf');
+      sugEl.textContent = t.length ? 'Aus der Prüfmatrix: ' + t.join(' · ') : '';
+      sugEl.classList.toggle('hidden', !t.length);
+    });
+    const nf = h('div', { class: 'hz-nf' });
+    this.up(() => {
+      const list = hzNachforderungen();
+      nf.replaceChildren(h('div', { class: 'hz-l' }, `Nachforderungen (${list.length})`),
+        list.length ? h('ul', { class: 'small' }, list.map((x) => h('li', null, h('b', null, x.what), ' – ' + x.why))) : h('div', { class: 'muted small' }, 'Keine offenen Nachforderungen.'));
+    });
+    return h('div', null, sugEl, this.fieldGrid('abschl', def, HZ_ABSCHL), nf);
+  }
+  goto(secId, itemId) {
+    const card = $('#hz-' + secId, this.el);
+    if (!card) return;
+    if (!card.classList.contains('open')) card.querySelector('.hz-sh')?.click();
+    setTimeout(() => {
+      const it = itemId ? card.querySelector(`.hz-item[data-id="${itemId}"]`) : null;
+      if (it && !it.classList.contains('open')) it.querySelector('.hz-it')?.click();
+      (it || card).scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 60);
+  }
+}
+
+function hzNachforderungDialog() {
+  const list = hzNachforderungen();
+  const p = project() || {};
+  const text = `Nachforderungen – ${hzVals('objekt').objekt || p.objekt || p.name || ''}\n\n` + (list.length ? list.map((x, i) => `${i + 1}. ${x.what} (${x.why})`).join('\n') : 'Keine offenen Nachforderungen.');
+  modal({
+    title: 'Nachforderungen', wide: true,
+    body: h('div', null,
+      h('div', { class: 'small muted', style: { marginBottom: '10px' } }, 'Aus Unterlagen mit „nachgefordert“ oder „fehlt“ und aus nicht prüfbaren Punkten (NP). Zum Weitergeben an den Betreiber kopieren.'),
+      list.length ? h('ol', null, list.map((x) => h('li', null, h('b', null, x.what), ' – ' + x.why))) : h('div', { class: 'muted' }, 'Keine offenen Nachforderungen.')),
+    actions: [
+      { label: 'Text kopieren', icon: 'file', onClick: async () => { try { await navigator.clipboard.writeText(text); toast('In die Zwischenablage kopiert.', 'ok'); } catch { toast('Kopieren nicht möglich.', 'error'); } return false; } },
+      { label: 'Schließen', primary: true },
+    ],
+  });
 }
 
 // ======================================================================
@@ -3856,7 +5414,7 @@ function renderSettingsTab(main) {
 
 function storageCard() {
   const box = h('div', { class: 'muted' }, 'Wird ermittelt …');
-  const card = h('div', { class: 'card section' }, h('h2', null, 'Speicherplatz'), box);
+  const card = h('div', { class: 'card section' }, h('h2', null, 'Speicherplatz'), box, h('div', { class: 'small muted', style: { marginTop: '8px' } }, 'App-Version: ' + APP_VERSION));
   if (!RT.assets) { box.textContent = 'Nicht verfügbar.'; return card; }
   RT.assets.list().then(({ usage }) => {
     if (!usage) { box.textContent = 'Nicht verfügbar.'; return; }
@@ -3982,6 +5540,7 @@ async function deleteProject(p) {
   for (const x of S.photos.values()) removeDoc(`projects/${p.id}/photos/${x.id}`);
   for (const x of S.rooms.values()) removeDoc(`projects/${p.id}/rooms/${x.id}`);
   for (const x of S.plans.values()) removeDoc(`projects/${p.id}/plans/${x.id}`);
+  for (const x of S.heiz.values()) removeDoc(`projects/${p.id}/heiz/${x.id}`);
   for (const pend of [...PQ.items.values()].filter((x) => x.pid === p.id)) await PQ.remove(pend.id);
   removeDoc('projects/' + p.id);
   for (const a of assets) { RT.assets?.delete(a).catch(() => {}); IDB.del('files', a); }
@@ -4218,8 +5777,9 @@ async function collectImages(d, progress) {
 // ======================================================================
 // PDF via pdf-lib
 // ======================================================================
-const PDF_MAP = { '≤': '<=', '≥': '>=', '→': '->', '←': '<-', '✓': 'x', '✔': 'x', '×': 'x', '\t': ' ', ' ': ' ', 'ℓ': 'l', '·': '·', '⌀': 'Ø', 'Ø': 'Ø', '±': '±', '°': '°', '³': '³' };
-async function buildPdf(d, img, progress) {
+const PDF_MAP = { 'Δ': 'd', '≤': '<=', '≥': '>=', '→': '->', '←': '<-', '✓': 'x', '✔': 'x', '×': 'x', '\t': ' ', ' ': ' ', 'ℓ': 'l', '·': '·', '⌀': 'Ø', 'Ø': 'Ø', '±': '±', '°': '°', '³': '³' };
+// PDF writer shared by both reports
+async function pdfKit() {
   const L = await loadScript(LIB.pdflib, 'PDFLib');
   const { PDFDocument, StandardFonts, rgb } = L;
   const doc = await PDFDocument.create();
@@ -4227,13 +5787,10 @@ async function buildPdf(d, img, progress) {
   const FB = await doc.embedFont(StandardFonts.HelveticaBold);
   const cs = new Set(F.getCharacterSet());
   const clean = (t) => [...String(t ?? '')].map((ch) => (ch === '\n' || cs.has(ch.codePointAt(0)) ? ch : (PDF_MAP[ch] && [...PDF_MAP[ch]].every((c) => cs.has(c.codePointAt(0))) ? PDF_MAP[ch] : (ch.codePointAt(0) > 0xffff ? '' : '?')))).join('').replace(/\r/g, '');
-  const p = d.p, o = d.o;
-  doc.setTitle(clean(`${o.title} – ${p.name}`)); doc.setAuthor(clean(p.ersteller || '')); doc.setCreator('Begehungs-App'); doc.setProducer('pdf-lib');
+  doc.setCreator('Begehungs-App'); doc.setProducer('pdf-lib');
   try { doc.setLanguage('de-DE'); } catch { /* older pdf-lib */ }
   const C = { ink: rgb(0.09, 0.13, 0.18), muted: rgb(0.36, 0.4, 0.46), line: rgb(0.85, 0.87, 0.9), head: rgb(0.94, 0.95, 0.96), zebra: rgb(0.975, 0.98, 0.985), primary: rgb(0.043, 0.42, 0.38), white: rgb(1, 1, 1) };
   const hex = (x) => rgb(parseInt(x.slice(1, 3), 16) / 255, parseInt(x.slice(3, 5), 16) / 255, parseInt(x.slice(5, 7), 16) / 255);
-  const PRIO_C = { hoch: hex('#c2352b'), mittel: hex('#c46a0c'), gering: hex('#9a7a12') };
-  const ST_C = { offen: hex('#5b6676'), begangen: hex('#1d7a41'), nz: hex('#5b3fa6') };
   const A4 = [595.28, 841.89];
   const M = { l: 48, r: 48, t: 54, b: 58 };
   const W = {
@@ -4324,6 +5881,30 @@ async function buildPdf(d, img, progress) {
     },
   };
   const sizeFit = (im, maxW, maxH) => { const sc = Math.min(maxW / im.w, maxH / im.h); return [im.w * sc, im.h * sc]; };
+  // page footer on every page (optionally not on the cover)
+  const footer = (text, skipFirst) => {
+    const pages = doc.getPages();
+    const n = pages.length;
+    const foot = clean(text);
+    pages.forEach((pg, i) => {
+      if (skipFirst && i === 0) return;
+      const { width } = pg.getSize();
+      pg.drawLine({ start: { x: M.l, y: 38 }, end: { x: width - M.r, y: 38 }, thickness: 0.5, color: C.line });
+      const left = foot.length > 90 ? foot.slice(0, 88) + '…' : foot;
+      pg.drawText(left, { x: M.l, y: 26, size: 8, font: F, color: C.muted });
+      const t = `Seite ${i + 1} von ${n}`;
+      pg.drawText(t, { x: width - M.r - F.widthOfTextAtSize(t, 8), y: 26, size: 8, font: F, color: C.muted });
+    });
+  };
+  return { L, rgb, doc, F, FB, clean, C, hex, A4, M, W, sizeFit, footer };
+}
+
+async function buildPdf(d, img, progress) {
+  const { doc, F, FB, clean, C, hex, A4, M, W, sizeFit, footer } = await pdfKit();
+  const p = d.p, o = d.o;
+  doc.setTitle(clean(`${o.title} – ${p.name}`)); doc.setAuthor(clean(p.ersteller || ''));
+  const PRIO_C = { hoch: hex('#c2352b'), mittel: hex('#c46a0c'), gering: hex('#9a7a12') };
+  const ST_C = { offen: hex('#5b6676'), begangen: hex('#1d7a41'), nz: hex('#5b3fa6') };
 
   // ---------- cover ----------
   if (o.cover) {
@@ -4521,18 +6102,7 @@ async function buildPdf(d, img, progress) {
     }
   }
   // ---------- footer ----------
-  const pages = doc.getPages();
-  const n = pages.length;
-  const foot = clean(`${p.name || ''} – ${o.title || 'Begehungsbericht'}`);
-  pages.forEach((pg, i) => {
-    if (o.cover && i === 0) return;
-    const { width } = pg.getSize();
-    pg.drawLine({ start: { x: M.l, y: 38 }, end: { x: width - M.r, y: 38 }, thickness: 0.5, color: C.line });
-    const left = foot.length > 90 ? foot.slice(0, 88) + '…' : foot;
-    pg.drawText(left, { x: M.l, y: 26, size: 8, font: F, color: C.muted });
-    const t = `Seite ${i + 1} von ${n}`;
-    pg.drawText(t, { x: width - M.r - F.widthOfTextAtSize(t, 8), y: 26, size: 8, font: F, color: C.muted });
-  });
+  footer(`${p.name || ''} – ${o.title || 'Begehungsbericht'}`, o.cover);
   progress('PDF wird gespeichert …');
   return doc.save();
 }
@@ -4540,10 +6110,10 @@ async function buildPdf(d, img, progress) {
 // ======================================================================
 // Word via docx
 // ======================================================================
-async function buildDocx(d, img, progress) {
+// Word helpers shared by both reports
+async function docxKit() {
   const D = await loadScript(LIB.docx, 'docx');
   const { Document, Packer, Paragraph, TextRun, HeadingLevel, Table, TableRow, TableCell, WidthType, ImageRun, AlignmentType, Footer, PageNumber, ShadingType, BorderStyle, PageBreak } = D;
-  const p = d.p, o = d.o;
   const PX = 643; // content width in px at 96 dpi (A4, 2 cm margins)
   const T = (text, opt = {}) => new TextRun({ text: String(text ?? ''), ...opt });
   const P = (text, opt = {}) => {
@@ -4571,6 +6141,36 @@ async function buildDocx(d, img, progress) {
     ],
   });
   const image = (im, maxW, maxH) => { const sc = Math.min(maxW / im.w, maxH / im.h, 1e9); return new ImageRun({ type: 'jpg', data: im.bytes, transformation: { width: Math.round(im.w * sc), height: Math.round(im.h * sc) } }); };
+  // document with styles and footer
+  const makeDoc = ({ children, title, description, footerText, cover, creator }) => new D.Document({
+    creator: creator || 'Begehungs-App', title, description,
+    styles: {
+      default: { document: { run: { font: 'Arial', size: 20, color: '18212D' } } },
+      paragraphStyles: [
+        { id: 'Heading1', name: 'Heading 1', basedOn: 'Normal', next: 'Normal', quickFormat: true, run: { size: 32, bold: true, color: '0B6B61' }, paragraph: { spacing: { before: 240, after: 160 } } },
+        { id: 'Heading2', name: 'Heading 2', basedOn: 'Normal', next: 'Normal', quickFormat: true, run: { size: 25, bold: true, color: '18212D' }, paragraph: { spacing: { before: 280, after: 80 } } },
+        { id: 'Heading3', name: 'Heading 3', basedOn: 'Normal', next: 'Normal', quickFormat: true, run: { size: 21, bold: true, color: '18212D' }, paragraph: { spacing: { before: 200, after: 60 } } },
+      ],
+    },
+    sections: [{
+      properties: { titlePage: !!cover, page: { size: { width: 11906, height: 16838 }, margin: { top: 1134, right: 1134, bottom: 1134, left: 1134 } } },
+      footers: {
+        first: new D.Footer({ children: [new D.Paragraph({ children: [] })] }),
+        default: new D.Footer({ children: [new D.Paragraph({ alignment: D.AlignmentType.RIGHT, children: [
+          new D.TextRun({ text: `${footerText}    `, size: 15, color: '7A8494' }),
+          new D.TextRun({ children: ['Seite ', D.PageNumber.CURRENT, ' von ', D.PageNumber.TOTAL_PAGES], size: 15, color: '7A8494' }),
+        ] })] }),
+      },
+      children,
+    }],
+  });
+  return { D, T, P, cell, table, image, PX, border, borders, noB, noBorders, makeDoc };
+}
+
+async function buildDocx(d, img, progress) {
+  const { D, T, P, table, image, PX, noBorders, makeDoc } = await docxKit();
+  const { Paragraph, TextRun, HeadingLevel, Table, TableRow, TableCell, WidthType, ImageRun, AlignmentType } = D;
+  const p = d.p, o = d.o;
   const PRIO_HEX = { hoch: 'C2352B', mittel: 'C46A0C', gering: '9A7A12' };
   const ST_HEX = { offen: '5B6676', begangen: '1D7A41', nz: '5B3FA6' };
   const children = [];
@@ -4696,29 +6296,9 @@ async function buildDocx(d, img, progress) {
       children.push(P('', { after: 200 }));
     }
   }
-  const doc = new Document({
-    creator: p.ersteller || 'Begehungs-App', title: `${o.title} – ${p.name}`, description: 'Begehungsbericht',
-    styles: {
-      default: { document: { run: { font: 'Arial', size: 20, color: '18212D' } } },
-      paragraphStyles: [
-        { id: 'Heading1', name: 'Heading 1', basedOn: 'Normal', next: 'Normal', quickFormat: true, run: { size: 32, bold: true, color: '0B6B61' }, paragraph: { spacing: { before: 240, after: 160 } } },
-        { id: 'Heading2', name: 'Heading 2', basedOn: 'Normal', next: 'Normal', quickFormat: true, run: { size: 25, bold: true, color: '18212D' }, paragraph: { spacing: { before: 280, after: 80 } } },
-      ],
-    },
-    sections: [{
-      properties: { titlePage: !!o.cover, page: { size: { width: 11906, height: 16838 }, margin: { top: 1134, right: 1134, bottom: 1134, left: 1134 } } },
-      footers: {
-        first: new Footer({ children: [new Paragraph({ children: [] })] }),
-        default: new Footer({ children: [new Paragraph({ alignment: AlignmentType.RIGHT, children: [
-          new TextRun({ text: `${p.name || ''} – ${o.title || 'Begehungsbericht'}    `, size: 15, color: '7A8494' }),
-          new TextRun({ children: ['Seite ', PageNumber.CURRENT, ' von ', PageNumber.TOTAL_PAGES], size: 15, color: '7A8494' }),
-        ] })] }),
-      },
-      children,
-    }],
-  });
+  const doc = makeDoc({ children, title: `${o.title} – ${p.name}`, description: 'Begehungsbericht', footerText: `${p.name || ''} – ${o.title || 'Begehungsbericht'}`, cover: o.cover, creator: p.ersteller });
   progress('Word-Datei wird gespeichert …');
-  return Packer.toBlob(doc);
+  return D.Packer.toBlob(doc);
 }
 
 function defectsCSV(d) {
@@ -4731,9 +6311,22 @@ function defectsCSV(d) {
 // Report tab
 // ======================================================================
 function renderReportTab(main) {
-  const o = reportOpts();
   const inner = h('div', { class: 'page-inner' });
   main.append(h('div', { class: 'page' }, inner));
+  // two independent reports: inspection report (rooms) and heating check report
+  const heizOk = hzStarted();
+  const noRooms = !S.plans.size && !S.rooms.size;
+  let mode = App.reportMode || lsGetSafe('begehung.reportMode.' + S.pid) || (noRooms && heizOk ? 'heiz' : 'begehung');
+  App.reportMode = null;
+  if (!heizOk) mode = 'begehung';
+  const seg = heizOk ? h('div', { class: 'seg rep-mode' }, [['begehung', 'Begehungsbericht'], ['heiz', 'Heizungsprüfung']].map(([k, l]) =>
+    h('button', { type: 'button', class: k === mode ? 'active' : '', onclick: () => { if (k === mode) return; lsSetSafe('begehung.reportMode.' + S.pid, k); showTab('report'); } }, icon(k === 'heiz' ? 'flame' : 'report'), l))) : null;
+  inner.append(h('h1', null, 'Bericht'), seg);
+  if (mode === 'heiz') renderHeizReport(inner);
+  else renderBegehungReport(inner);
+}
+function renderBegehungReport(inner) {
+  const o = reportOpts();
   const statsBox = h('div');
   const status = h('div');
   const coverBox = h('div');
@@ -4795,7 +6388,6 @@ function renderReportTab(main) {
     } finally { running = false; }
   };
   inner.append(
-    h('h1', null, 'Bericht'),
     statsBox,
     h('div', { class: 'card section' },
       h('h2', null, 'Umfang'),
@@ -4824,6 +6416,483 @@ function renderReportTab(main) {
   );
   renderStats();
   App.cleanup.push(onData((k) => { if (k.has('rooms') || k.has('photos')) renderStats(); if (k.has('projects')) renderCover(); }));
+}
+
+// ======================================================================
+// Heizungsprüfung: report (PDF and Word), independent of the inspection report
+// ======================================================================
+const HZ_REPORT_DEFAULTS = { kind: 'pruef', title: '', cover: true, method: true, details: true, photos: true, nf: true, perRow: 2, quality: 'standard' };
+const HZ_ST_HEX = { S: 'C2352B', O: 'C46A0C', E: '2563A8', NP: '5B3FA6', OK: '1D7A41', NA: '5B6676' };
+function hzReportOpts() { try { return { ...HZ_REPORT_DEFAULTS, ...(JSON.parse(localStorage.getItem('begehung.hzreport.' + S.pid) || '{}')) }; } catch { return { ...HZ_REPORT_DEFAULTS }; } }
+function hzSaveReportOpts(o) { try { localStorage.setItem('begehung.hzreport.' + S.pid, JSON.stringify(o)); } catch { /* ignore */ } }
+const hzDefaultTitle = (kind) => (kind === 'umsetzung' ? 'Nachweis der Umsetzung – Heizungsoptimierung' : 'Prüfbericht Heizungsprüfung und -optimierung');
+
+// value of a field as text for the report
+function hzFieldText(docId, def, f) {
+  const c = hzCtx(docId, def);
+  if (!hzFieldVisible(f, c)) return '';
+  const vals = hzVals(docId);
+  if (f.t === 'calc') {
+    // computed text; hints that only ask for missing input are left out of the report
+    let t = '';
+    try { t = f.calc(c) || ''; } catch { return ''; }
+    return /eintragen\.$|angeben\.$|fehlt – |^Im Abschnitt|^–$/.test(t) ? '' : t;
+  }
+  if (['info', 'chk', 'rows'].includes(f.t)) return '';
+  let v = vals[f.k];
+  if ((v == null || v === '') && f.def) v = c.v(f.k);
+  if (v == null || v === '' || (Array.isArray(v) && !v.length)) return '';
+  if (f.t === 'multi') v = v.join(', ');
+  else if (f.t === 'date') v = fmtDay(v);
+  else if (f.t === 'doc') v = (HZ_DOC[v] || v) + (vals[f.k + '_n'] ? ' – ' + vals[f.k + '_n'] : '');
+  else if (f.t === 'mref') { const m = hzDoc(v); v = m ? hzLabel(m.id) : ''; }
+  v = String(v);
+  if (f.u && f.t === 'num') v += ' ' + f.u;
+  if (vals[f.k + '_src']) v += ` (${vals[f.k + '_src']})`;
+  return v;
+}
+function hzKv(docId, def, fields) {
+  return fields.filter((f) => !['chk', 'info', 'long', 'rows'].includes(f.t)).map((f) => [f.l, hzFieldText(docId, def, f)]).filter(([, v]) => v);
+}
+function hzLongs(docId, def, fields) {
+  return fields.filter((f) => f.t === 'long').map((f) => [f.l, hzFieldText(docId, def, f)]).filter(([, v]) => v);
+}
+
+// ---------- content model: one list of blocks for PDF and Word ----------
+function buildHeizReport(o) {
+  const p = project() || {};
+  const oc = hzCtx('objekt', hzSecDef('objekt'));
+  const names = hzPhotoNamesState();
+  const usedPhotos = [];
+  const B = [];
+  const H1 = (t, big) => B.push({ t: 'h1', text: t, big });
+  const H2 = (t) => B.push({ t: 'h2', text: t });
+  const H3 = (t) => B.push({ t: 'h3', text: t });
+  const Pp = (text, opt = {}) => { if (text) B.push({ t: 'p', text, ...opt }); };
+  const KV = (rows) => { if (rows.length) B.push({ t: 'kv', rows }); };
+  const TB = (cols, rows, opt = {}) => { if (rows.length) B.push({ t: 'table', cols, rows, ...opt }); };
+  const stCell = (st) => (st ? { t: st, color: HZ_ST_HEX[st], bold: true } : { t: '–', color: '7A8494' });
+  const photos = (keys, label) => {
+    if (!o.photos) return;
+    const list = [];
+    for (const [key, lab] of keys) for (const ph of photosForRoom(key)) {
+      const no = hzPhotoNo(names.get(ph.id));
+      list.push({ ph, caption: [no, lab, ph.caption && ph.caption !== 'Skizze' ? ph.caption : ''].filter(Boolean).join(' · ') });
+    }
+    const phs = list.filter((x) => !x.ph.sketch), sks = list.filter((x) => x.ph.sketch);
+    if (phs.length) { B.push({ t: 'photos', list: phs, label }); usedPhotos.push(...phs.map((x) => x.ph)); }
+    for (const sk of sks) { B.push({ t: 'sketch', ph: sk.ph, caption: sk.caption || 'Skizze' }); usedPhotos.push(sk.ph); }
+  };
+  const checks = hzChecks();
+  const matrix = hzMatrixRows();
+  const measures = hzMeasures();
+  const nf = hzNachforderungen();
+  const objName = oc.v('objekt') || p.objekt || p.name || '';
+  const date = oc.date();
+  const erz = hzItems('erz'), hks = hzItems('hk');
+  const anlagenIds = [...erz, ...hks].map((x) => hzLabel(x.id)).join(', ') || '–';
+  const basis = hzBasis(oc);
+  const rowCode = (r) => r.l.split(' – ')[0];
+  const mIdsFor = (keys) => measures.filter((m) => keys.includes(m.ref)).map((m) => m.label);
+  const all = [...matrix.main, ...matrix.more];
+  const eff = (r) => r.st || '';
+  const oRows = all.filter((r) => eff(r) === 'O' || eff(r) === 'S');
+  const npRows = all.filter((r) => eff(r) === 'NP');
+  const cover = {
+    title: o.title || hzDefaultTitle(o.kind), name: objName, sub: [oc.v('adresse')].filter(Boolean).join(' · '),
+    info: [['Auftraggeber', oc.v('auftraggeber')], ['Prüfer / fachkundige Person', [oc.v('pruefer'), oc.v('quali')].filter(Boolean).join(', ')], ['Prüfdatum', fmtDay(date)],
+      ['Rechtsgrundlage', basis.text],
+      ['Gegenstand', anlagenIds !== '–' ? 'Heizungsanlage ' + anlagenIds : ''], ['Berichtsdatum', fmtDay(todayISO())]].filter(([, v]) => v),
+  };
+  const mText = (m) => [m.f?.massnahme, m.f?.ziel ? 'Ziel: ' + m.f.ziel : '', m.f?.freigabe ? 'Freigabe: ' + m.f.freigabe : ''].filter(Boolean).join('\n');
+  const mTable = (list) => TB([{ label: 'ID', w: 0.065 }, { label: 'Befund', w: 0.25 }, { label: 'Maßnahme / Ziel', w: 0.25 }, { label: 'Einstufung', w: 0.13 }, { label: 'Zuständig', w: 0.11 }, { label: 'Termin', w: 0.105 }, { label: 'Status', w: 0.09 }],
+    list.map((m) => [{ t: m.label, bold: true }, m.f?.befund || '', mText(m), [m.f?.einstufung, m.f?.prio ? 'Prio ' + m.f.prio : ''].filter(Boolean).join(', '), m.f?.zustaendig || '', fmtDay(m.f?.termin), m.f?.status || 'offen']), { size: 8 });
+  const sign = (text) => B.push({ t: 'sign', text, name: hzVals('abschl').name || oc.v('pruefer') || p.ersteller || '' });
+
+  if (o.kind === 'umsetzung') {
+    const done = measures.filter((m) => /umgesetzt/.test(m.f?.status || '') && m.f?.status !== 'teilweise umgesetzt');
+    const part = measures.filter((m) => m.f?.status === 'teilweise umgesetzt');
+    const open = measures.filter((m) => !/umgesetzt/.test(m.f?.status || ''));
+    const aend = hzItems('aend');
+    H1('Umgesetzte Maßnahmen', true);
+    Pp(`Bezug: Prüfbericht vom ${fmtDay(date) || '[Datum]'}${anlagenIds !== '–' ? ', Heizungsanlage ' + anlagenIds : ''}.`, { muted: true });
+    if (done.length || part.length) mTable([...done, ...part]); else Pp('Noch keine Maßnahme als umgesetzt markiert.');
+    H1('Änderungs- und Prüfprotokoll', true);
+    if (!aend.length) Pp('Keine Änderungen dokumentiert (Formblatt E).');
+    const defA = { id: 'aend', item: HZ_AEND, group: { kind: 'aend' } };
+    for (const it of aend) {
+      const m = it.f?.mass && hzDoc(it.f.mass);
+      H2(`${hzLabel(it.id)}${m ? ' zu ' + hzLabel(m.id) : ''}${it.f?.ort ? ' – ' + it.f.ort : ''}`);
+      KV(hzKv(it.id, defA, HZ_AEND.filter((f) => f.k !== 'mass')));
+      const rows = Array.isArray(it.f?.rows) ? it.f.rows : [];
+      TB(HZ_AEND.find((f) => f.k === 'rows').cols.map(([, l]) => ({ label: l, w: 0.25 })), rows.map((r) => HZ_AEND.find((f) => f.k === 'rows').cols.map(([k]) => r[k] || '')), { size: 8.4 });
+      for (const [l, v] of hzLongs(it.id, defA, HZ_AEND)) { H3(l); Pp(v); }
+      photos([['hz:' + it.id, '']], 'Fotos');
+    }
+    H1('Weiterhin offene Maßnahmen');
+    if (open.length) mTable(open); else Pp('Keine.');
+    H1('Umsetzungsbestätigung');
+    const who = [...new Set(aend.map((x) => x.f?.verantw).filter(Boolean))].join(', ') || '[Ausführender]';
+    const when = aend.map((x) => x.f?.npDatum).filter(Boolean).sort().pop();
+    sign(`Die im Maßnahmenplan bezeichneten Maßnahmen ${done.map((m) => m.label).join(', ') || '[IDs]'} wurden durch ${who} ${when ? 'bis ' + fmtDay(when) : 'am [Datum]'} umgesetzt. Die vorgenommenen Änderungen und die Ergebnisse der Nachkontrolle ergeben sich aus dem beigefügten Änderungs- und Prüfprotokoll. Weiterhin offene Maßnahmen: ${[...part, ...open].map((m) => m.label).join(', ') || 'keine'}. Die Bestätigung bezieht sich ausschließlich auf die in diesem Nachweis beschriebenen Leistungen.`);
+    return { cover, blocks: B, photos: usedPhotos, footer: `${objName} – ${cover.title}` };
+  }
+
+  // ---------- 1 summary ----------
+  H1('Zusammenfassung', true);
+  KV([['Prüfanlass', basis.text + (basis.fristText ? ': ' + basis.fristText : '')], ['Rechtsstand', hzRechtsstand(date)],
+    ['Wärmeerzeugung', erz.map((x) => [hzLabel(x.id), x.f?.typ, x.f?.leistung ? x.f.leistung + ' kW' : '', x.f?.baujahr ? 'Bj. ' + x.f.baujahr : ''].filter(Boolean).join(' ')).join('\n')],
+    ['Heizkreise', hks.map((x) => [hzLabel(x.id), x.f?.zone, x.f?.art].filter(Boolean).join(' – ')).join('\n')],
+    ['Warmwasser', oc.v('wwTyp')]].filter(([, v]) => v));
+  const counts = {};
+  for (const ch of checks) if (ch.st) counts[ch.st] = (counts[ch.st] || 0) + 1;
+  B.push({ t: 'boxes', items: [['Prüfpunkte bewertet', `${checks.filter((x) => x.st).length}/${checks.length}`, null], ...[['O', 'Optimierung'], ['S', 'Sicherheit'], ['E', 'Empfehlung'], ['NP', 'nicht prüfbar'], ['OK', 'plausibel']].map(([k, l]) => [`${k} – ${l}`, String(counts[k] || 0), HZ_ST_HEX[k]]), ['Maßnahmen', String(measures.length), null]] });
+  const ges = hzVals('abschl').gesamt;
+  if (Array.isArray(ges) && ges.length) { H3('Gesamtbewertung'); Pp(ges.map((x) => '• ' + x).join('\n')); }
+  if (oRows.length) {
+    H3('Festgestellter Optimierungsbedarf');
+    TB([{ label: 'Prüfpunkt', w: 0.44 }, { label: 'Status', w: 0.08, align: 'center' }, { label: 'Maßnahmen', w: 0.48 }], oRows.map((r) => [r.l, stCell(eff(r)), mIdsFor(r.src.map((x) => x.key)).join(', ') || '–']), { size: 8.6 });
+    if (basis.pflicht) Pp(`Frist für die Umsetzung der Optimierung nach ${basis.para}: ${date ? fmtDay(hzAddYears(date, 1)) : 'ein Jahr nach der Prüfung'}.`);
+  }
+  Pp(hzVals('abschl').zusammenfassung);
+  H3('Ergebnisfeststellung');
+  Pp(`Am ${fmtDay(date) || '[Datum]'} erfolgte die Prüfung der Heizungsanlage ${anlagenIds} am Objekt ${[objName, oc.v('adresse')].filter(Boolean).join(', ')} nach ${basis.para} GModG in der zum Prüfzeitpunkt geltenden Fassung. Die Ergebnisse sind in der Prüfmatrix dokumentiert. `
+    + (oRows.length ? `Bei den Punkten ${oRows.map(rowCode).join('; ')} wurde Optimierungsbedarf festgestellt. Die erforderlichen Maßnahmen sind mit Verantwortlichkeiten und Terminen im Maßnahmenplan aufgeführt. ` : 'Optimierungsbedarf wurde bei den ausreichend geprüften Punkten nicht festgestellt. ')
+    + (npRows.length ? `Die Prüfpunkte ${npRows.map(rowCode).join('; ')} konnten aus den angegebenen Gründen noch nicht abschließend bewertet werden. ` : '')
+    + 'Diese Bestätigung dokumentiert die durchgeführte Prüfung und stellt keine Bestätigung der noch ausstehenden Umsetzung dar.');
+
+  // ---------- 2 system ----------
+  H1('Anlagenbeschreibung und Prüfgrenze', true);
+  KV(hzKv('objekt', hzSecDef('objekt'), hzSecDef('objekt').fields.filter((f) => ['art', 'nutzung', 'flaeche', 'einheiten', 'baujahr', 'sanierung', 'einbau', 'einbauBeleg', 'leistung', 'leistungKlima', 'ueb', 'wwTyp', 'glt', 'ausnahme', 'ausnahmeNw', 'p56'].includes(f.k))));
+  if (erz.length) {
+    H3('Wärmeerzeuger');
+    TB([{ label: 'ID', w: 0.07 }, { label: 'Art', w: 0.22 }, { label: 'Hersteller / Typ', w: 0.25 }, { label: 'Baujahr', w: 0.09 }, { label: 'Leistung', w: 0.1 }, { label: 'Energie', w: 0.14 }, { label: 'Status', w: 0.13 }],
+      erz.map((x) => [{ t: hzLabel(x.id), bold: true }, x.f?.typ || '', [x.f?.hersteller, x.f?.modell].filter(Boolean).join(' '), x.f?.baujahr || '', x.f?.leistung ? x.f.leistung + ' kW' : '', x.f?.energie || '', x.f?.status || '']), { size: 8.4 });
+  }
+  if (hks.length) {
+    H3('Heizkreise');
+    TB([{ label: 'ID', w: 0.07 }, { label: 'Zone', w: 0.22 }, { label: 'Art', w: 0.16 }, { label: 'Hydraulik', w: 0.15 }, { label: 'Regelung', w: 0.15 }, { label: 'Pumpe', w: 0.25 }],
+      hks.map((x) => [{ t: hzLabel(x.id), bold: true }, x.f?.zone || '', x.f?.art || '', x.f?.mischer || '', x.f?.regelung || '', [x.f?.pHersteller, x.f?.pRegel].filter(Boolean).join(', ')]), { size: 8.4 });
+  }
+  H3('Prüfgrenze und Einschränkungen');
+  Pp(hzVals('abschl').grenze || 'Sichtprüfung und Aufnahme der zugänglichen Anlagenteile sowie der Einstellungen auf der Bedienebene. Keine Eingriffe in Sicherheits-, Brenner- oder Hygienefunktionen.');
+  photos([['hz:objekt', 'Anlage']], 'Fotos und Skizzen');
+
+  // ---------- 3 method ----------
+  if (o.method) {
+    H1('Prüfmethode', true);
+    KV(hzKv('beg', hzSecDef('beg'), hzSecDef('beg').fields.filter((f) => ['datum', 'zeit', 'teilnehmer', 'wetter', 'aussenT', 'betrieb', 'nzMoFr', 'nzSa', 'nzSo', 'sollT', 'freigaben', 'zugang', 'messgeraete'].includes(f.k))));
+    const ud = hzSecDef('unterl');
+    const urows = ud.fields.filter((f) => hzFieldVisible(f, hzCtx('unterl', ud))).map((f) => [f.l, HZ_DOC[hzVals('unterl')[f.k]] || 'nicht erfasst', hzVals('unterl')[f.k + '_n'] || '']);
+    H3('Unterlagen');
+    TB([{ label: 'Unterlage', w: 0.55 }, { label: 'Status', w: 0.17 }, { label: 'Bemerkung', w: 0.28 }], urows, { size: 8.4 });
+    const rooms = hks.flatMap((hk) => hzItems('raum', hk.id).map((r) => ({ hk, r })));
+    if (rooms.length) {
+      H3('Raumstichproben');
+      TB([{ label: 'HK', w: 0.07 }, { label: 'Raum', w: 0.2 }, { label: 'Lage', w: 0.18 }, { label: 'Soll °C', w: 0.08, align: 'center' }, { label: 'Ist °C', w: 0.08, align: 'center' }, { label: 'Abw. K', w: 0.07, align: 'center' }, { label: 'rF', w: 0.07, align: 'center' }, { label: 'Ventil / Befund', w: 0.25 }],
+        rooms.map(({ hk, r }) => {
+          const soll = hzNum(r.f?.soll) ?? hzNum(hk.f?.raumTag), ist = hzNum(r.f?.ist);
+          const dlt = soll != null && ist != null ? ist - soll : null;
+          return [hzLabel(hk.id), r.f?.raum || '', (r.f?.lage || []).join(', '), soll != null ? hzFmt(soll) : '', ist != null ? hzFmt(ist) : '', dlt != null ? { t: (dlt > 0 ? '+' : '') + hzFmt(dlt), color: Math.abs(dlt) > 1.5 ? HZ_ST_HEX.O : undefined } : '', r.f?.rf ? r.f.rf + ' %' : '', r.f?.ventil || ''];
+        }), { size: 8.4 });
+    }
+    photos([['hz:beg', 'Technikraum']], 'Fotos');
+  }
+
+  // ---------- 4 matrix ----------
+  H1('Prüfmatrix', true);
+  Pp('Status: OK plausibel, geprüft · O Optimierungsbedarf · E weitere Empfehlung · NP nicht prüfbar · NA nicht anwendbar · S Sicherheits- / Hygienerisiko.', { muted: true, size: 8.5 });
+  const mrow = (r) => [r.l, stCell(eff(r)), [r.note || r.auto, r.open && !r.st ? `(${r.open} Prüfpunkt(e) nicht bewertet)` : ''].filter(Boolean).join(' '), mIdsFor(r.src.map((x) => x.key)).join(', ')];
+  H3('Prüfung nach § 60b');
+  TB([{ label: 'Prüfpunkt', w: 0.32 }, { label: 'Status', w: 0.07, align: 'center' }, { label: 'Befund / Beleg', w: 0.49 }, { label: 'Maßn.', w: 0.12 }], matrix.main.map(mrow), { size: 8.2 });
+  H3('Weitere gesetzliche Pflichten und Ergänzungen');
+  TB([{ label: 'Prüfpunkt', w: 0.32 }, { label: 'Status', w: 0.07, align: 'center' }, { label: 'Befund / Beleg', w: 0.49 }, { label: 'Maßn.', w: 0.12 }], matrix.more.map(mrow), { size: 8.2 });
+
+  // ---------- 5 details ----------
+  if (o.details) {
+    H1('Befunde im Einzelnen', true);
+    const chkTable = (docId) => {
+      const cs = checks.filter((x) => x.docId === docId);
+      const done = cs.filter((x) => x.st || x.note), open = cs.filter((x) => !x.st && !x.note);
+      TB([{ label: 'Prüfpunkt', w: 0.34 }, { label: 'Status', w: 0.08, align: 'center' }, { label: 'Befund', w: 0.58 }], done.map((x) => [x.f.l + (x.f.ref ? ` (${x.f.ref})` : ''), stCell(x.st), x.note]), { size: 8.4 });
+      if (open.length) Pp('Nicht bewertet: ' + open.map((x) => x.f.l).join('; ') + '.', { muted: true, size: 8.5 });
+    };
+    const chkPhotoKeys = (docId, def) => (def.item && hzDoc(docId)?.kind ? def.item : def.fields || []).filter((f) => f.t === 'chk').map((f) => ['hz:' + docId + ':' + f.k, f.l]);
+    const secOut = (id, title) => {
+      const sec = hzSecDef(id);
+      if (!sec || !hzSectionVisible(sec)) return;
+      const kvOwn = sec.fields ? hzKv(id, sec, sec.fields).filter(([l]) => l !== 'Pflicht' && l !== 'Anlagentyp') : [];
+      const has = kvOwn.length || hzLongs(id, sec, sec.fields || []).length || checks.some((x) => x.docId === id && (x.st || x.note)) || (sec.group && hzItems(sec.group.kind).length) || photosForRoom('hz:' + id).length;
+      if (!has) return;
+      H2(title || sec.t);
+      if (sec.fields && id !== 'objekt') {
+        KV(hzKv(id, sec, sec.fields).filter(([l]) => !/^Anlagentyp$|^Pflicht$/.test(l) || id === 'ga'));
+        for (const [l, v] of hzLongs(id, sec, sec.fields)) { H3(l); Pp(v); }
+        chkTable(id);
+        photos([['hz:' + id, ''], ...chkPhotoKeys(id, sec)], 'Fotos');
+      }
+      if (sec.group) {
+        for (const it of hzItems(sec.group.kind)) {
+          H3(`${hzLabel(it.id)} – ${sec.group.title(it)}`);
+          KV(hzKv(it.id, sec, sec.item));
+          for (const [l, v] of hzLongs(it.id, sec, sec.item)) Pp(l + ': ' + v);
+          chkTable(it.id);
+          const roomKeys = sec.group.rooms ? hzItems('raum', it.id).map((r) => ['hz:' + r.id, r.f?.raum || 'Raum']) : [];
+          photos([['hz:' + it.id, ''], ...chkPhotoKeys(it.id, sec), ...roomKeys], 'Fotos');
+        }
+      }
+    };
+    secOut('erz'); secOut('hk'); secOut('ww'); secOut('daemm'); secOut('ga'); secOut('rlt'); secOut('betr');
+    const bc = checks.filter((x) => x.docId === 'beg');
+    const bl = hzLongs('beg', hzSecDef('beg'), hzSecDef('beg').fields);
+    if (bc.some((x) => x.st || x.note) || bl.length) { H2('Begehung'); for (const [l, v] of bl) { H3(l); Pp(v); } chkTable('beg'); photos([['hz:beg:c_sicherheit', 'Sicherheit']], 'Fotos'); }
+  }
+
+  // ---------- 6 measures ----------
+  H1('Maßnahmenplan', true);
+  if (measures.length) mTable(measures); else Pp('Keine Maßnahmen erfasst.');
+  photos(measures.map((m) => ['hz:' + m.id, m.label]), 'Fotos');
+  if (o.nf && nf.length) {
+    H1('Nachforderungen');
+    TB([{ label: 'Nr.', w: 0.06 }, { label: 'Unterlage / Angabe', w: 0.5 }, { label: 'Grund', w: 0.44 }], nf.map((x, i) => [String(i + 1), x.what, x.why]), { size: 8.6 });
+  }
+  H1('Bestätigung');
+  sign('Die Prüfung wurde wie in diesem Bericht beschrieben durchgeführt. Prüfbericht und Nachweise über ausgeführte Maßnahmen werden getrennt geführt.' + (basis.pflicht ? ' Die Nachweise sind vom Eigentümer aufzubewahren und Mietern auf Verlangen vorzulegen.' : ''));
+  return { cover, blocks: B, photos: usedPhotos, footer: `${objName} – ${cover.title}` };
+}
+
+async function collectHeizImages(rep, o, progress) {
+  const img = { logo: await logoForReport(project() || {}), photos: new Map(), sketches: new Map(), missing: 0 };
+  const maxPh = o.quality === 'compact' ? 1000 : 1400;
+  let i = 0;
+  for (const ph of rep.photos) {
+    progress(`Foto ${++i}/${rep.photos.length} wird vorbereitet …`);
+    try {
+      if (ph.sketch) img.sketches.set(ph.id, await sketchForReport(ph, maxPh));
+      else img.photos.set(ph.id, await photoForReport(ph, maxPh));
+    } catch (e) { console.warn(e); img.missing++; }
+  }
+  return img;
+}
+
+// ---------- PDF ----------
+async function buildHeizPdf(rep, o, img, progress) {
+  const { doc, F, FB, clean, C, hex, M, W, sizeFit, footer } = await pdfKit();
+  doc.setTitle(clean(rep.footer));
+  let sec = 0;
+  // cover
+  if (o.cover) {
+    progress('Deckblatt …');
+    W.newPage();
+    if (img.logo) {
+      const [lw, lh] = sizeFit(img.logo, 170, 60);
+      W.page.drawImage(await doc.embedJpg(img.logo.bytes), { x: W.pw - M.r - lw, y: W.ph - M.t - lh + 10, width: lw, height: lh });
+    }
+    W.y -= 90;
+    W.page.drawRectangle({ x: M.l, y: W.y - 4, width: 46, height: 4, color: C.primary });
+    W.y -= 18;
+    W.text(rep.cover.title, { size: 24, bold: true, after: 8 });
+    W.text(rep.cover.name, { size: 15, after: 2 });
+    if (rep.cover.sub) W.text(rep.cover.sub, { size: 11.5, color: C.muted, after: 26 }); else W.y -= 20;
+    W.table([{ label: '', w: 0.3 }, { label: '', w: 0.7 }], rep.cover.info.map(([k, v]) => [{ t: k, color: C.muted }, v]), { size: 10, header: false, zebra: false });
+  } else W.newPage();
+  let first = true;
+  const col = (c) => (c && typeof c === 'object' && c.color ? { ...c, color: hex('#' + c.color) } : c);
+  for (const b of rep.blocks) {
+    if (b.t === 'h1') {
+      sec++;
+      if (first ? o.cover : (b.big || W.y - M.b < 300)) W.newPage();
+      else if (!first) W.y -= 16;
+      first = false;
+      W.heading(`${sec}  ${b.text}`, 1);
+      progress(`PDF: ${b.text} …`);
+    } else if (b.t === 'h2') { W.ensure(90); W.y -= 4; W.heading(b.text, 2); }
+    else if (b.t === 'h3') { W.ensure(70); W.text(b.text, { size: 10.5, bold: true, after: 3 }); }
+    else if (b.t === 'p') W.text(b.text, { size: b.size || 9.8, color: b.muted ? C.muted : C.ink, after: 7 });
+    else if (b.t === 'kv') W.table([{ label: '', w: 0.34 }, { label: '', w: 0.66 }], b.rows.map(([k, v]) => [{ t: k, color: C.muted }, v]), { size: 9, header: false, zebra: false });
+    else if (b.t === 'table') W.table(b.cols, b.rows.map((r) => r.map(col)), { size: b.size || 8.6 });
+    else if (b.t === 'boxes') {
+      const n = b.items.length, gap = 6, bw = (W.cw - gap * (n - 1)) / n, bh = 46;
+      W.ensure(bh + 10);
+      b.items.forEach(([l, v, c], i) => {
+        const x = M.l + i * (bw + gap);
+        W.page.drawRectangle({ x, y: W.y - bh, width: bw, height: bh, color: C.zebra, borderColor: C.line, borderWidth: 0.6 });
+        W.page.drawText(clean(v), { x: x + 6, y: W.y - 21, size: 14, font: FB, color: c ? hex('#' + c) : C.ink });
+        W.wrap(l, F, 6.8, bw - 10).slice(0, 2).forEach((ln, k) => W.page.drawText(ln, { x: x + 6, y: W.y - 32 - k * 8, size: 6.8, font: F, color: C.muted }));
+      });
+      W.y -= bh + 12;
+    } else if (b.t === 'photos') {
+      const per = o.perRow === 3 ? 3 : 2, gap = 10;
+      const cellW = (W.cw - gap * (per - 1)) / per, maxH = per === 3 ? 125 : 185;
+      const firstH = Math.max(...b.list.slice(0, per).map((x) => { const im = img.photos.get(x.ph.id); return im ? sizeFit(im, cellW, maxH)[1] : 40; }));
+      W.ensure(20 + firstH + 30); // the heading stays with the first row
+      W.text(b.label, { size: 9.5, bold: true, after: 5 });
+      for (let k = 0; k < b.list.length; k += per) {
+        const row = b.list.slice(k, k + per);
+        const dims = row.map((x) => { const im = img.photos.get(x.ph.id); return im ? sizeFit(im, cellW, maxH) : [cellW, 40]; });
+        const caps = row.map((x) => W.wrap(x.caption, F, 8.2, cellW));
+        const rowH = Math.max(...dims.map((d) => d[1])) + 4 + Math.max(...caps.map((c) => c.length)) * 10.3 + 8;
+        W.ensure(rowH);
+        for (let j = 0; j < row.length; j++) {
+          const x = M.l + j * (cellW + gap);
+          const im = img.photos.get(row[j].ph.id);
+          if (im) await W.image(im, dims[j][0], dims[j][1], x);
+          else W.page.drawText('Foto nicht verfügbar', { x, y: W.y - 20, size: 8.5, font: F, color: C.muted });
+          caps[j].forEach((ln, q) => W.page.drawText(ln, { x, y: W.y - dims[j][1] - 12 - q * 10.3, size: 8.2, font: F, color: C.muted }));
+        }
+        W.y -= rowH;
+      }
+    } else if (b.t === 'sketch') {
+      const parts = img.sketches.get(b.ph.id) || [];
+      if (!parts.length) { W.text(b.caption + ' – nicht verfügbar', { size: 8.5, color: C.muted }); continue; }
+      const fitPart = (im) => { const s2 = Math.min(W.cw / (im.fw || im.w), 600 / Math.max(im.fh || im.h, im.h)); return [im.w * s2, im.h * s2]; };
+      for (let q = 0; q < parts.length; q++) {
+        const [dw, dh] = fitPart(parts[q]);
+        const cap = W.wrap(b.caption + (parts.length > 1 ? ` (Teil ${q + 1}/${parts.length})` : ''), F, 8.2, W.cw);
+        const need = dh + 4 + cap.length * 10.3 + 8;
+        W.ensure(need);
+        await W.image(parts[q], dw, dh, M.l);
+        cap.forEach((ln, j) => W.page.drawText(ln, { x: M.l, y: W.y - dh - 12 - j * 10.3, size: 8.2, font: F, color: C.muted }));
+        W.y -= need;
+      }
+    } else if (b.t === 'sign') {
+      W.text(b.text, { size: 9.8, after: 14 });
+      W.ensure(90);
+      const y = W.y - 50, w = (W.cw - 30) / 2;
+      for (const [i, l] of [[0, 'Ort, Datum'], [1, 'Unterschrift fachkundige Person' + (b.name ? ' (' + b.name + ')' : '')]]) {
+        const x = M.l + i * (w + 30);
+        W.page.drawLine({ start: { x, y }, end: { x: x + w, y }, thickness: 0.6, color: C.muted });
+        W.page.drawText(clean(l), { x, y: y - 12, size: 8.5, font: F, color: C.muted });
+      }
+      W.y = y - 26;
+    }
+  }
+  footer(rep.footer, o.cover);
+  progress('PDF wird gespeichert …');
+  return doc.save();
+}
+
+// ---------- Word ----------
+async function buildHeizDocx(rep, o, img, progress) {
+  const { D, T, P, table, image, PX, noBorders, makeDoc } = await docxKit();
+  const { Paragraph, HeadingLevel, Table, TableRow, TableCell, WidthType, ImageRun, AlignmentType } = D;
+  const children = [];
+  if (o.cover) {
+    progress('Word: Deckblatt …');
+    if (img.logo) children.push(new Paragraph({ alignment: AlignmentType.RIGHT, children: [image(img.logo, 200, 70)], spacing: { after: 900 } }));
+    else children.push(P('', { after: 1200 }));
+    children.push(P(rep.cover.title, { bold: true, size: 48, after: 160 }));
+    children.push(P(rep.cover.name, { size: 30, after: 60 }));
+    if (rep.cover.sub) children.push(P(rep.cover.sub, { size: 23, color: '5B6676', after: 480 }));
+    children.push(table([{ w: 0.3 }, { w: 0.7 }], rep.cover.info.map(([k, v]) => [{ t: k, color: '5B6676' }, v]), { header: false, size: 20, plain: true }));
+  }
+  let sec = 0, first = !o.cover;
+  for (const b of rep.blocks) {
+    if (b.t === 'h1') { sec++; children.push(new Paragraph({ heading: HeadingLevel.HEADING_1, pageBreakBefore: !first && !!b.big, children: [T(`${sec}  ${b.text}`)], spacing: { after: 160 } })); first = false; progress(`Word: ${b.text} …`); }
+    else if (b.t === 'h2') children.push(new Paragraph({ heading: HeadingLevel.HEADING_2, keepNext: true, children: [T(b.text)] }));
+    else if (b.t === 'h3') children.push(new Paragraph({ heading: HeadingLevel.HEADING_3, keepNext: true, children: [T(b.text)] }));
+    else if (b.t === 'p') children.push(P(b.text, { color: b.muted ? '5B6676' : undefined, size: b.size ? Math.round(b.size * 2) : undefined, after: 120 }));
+    else if (b.t === 'kv') { children.push(table([{ w: 0.34 }, { w: 0.66 }], b.rows.map(([k, v]) => [{ t: k, color: '5B6676' }, v]), { header: false, size: 18 })); children.push(P('', { after: 60 })); }
+    else if (b.t === 'table') { children.push(table(b.cols, b.rows, { size: Math.round((b.size || 8.6) * 2) })); children.push(P('', { after: 60 })); }
+    else if (b.t === 'boxes') { children.push(table(b.items.map(([l]) => ({ label: l, w: 1 / b.items.length, align: 'center' })), [b.items.map(([, v, c]) => ({ t: v, bold: true, color: c || undefined }))], { size: 17 })); children.push(P('', { after: 80 })); }
+    else if (b.t === 'photos') {
+      children.push(P(b.label, { bold: true, after: 60, keepNext: true }));
+      const per = o.perRow === 3 ? 3 : 2;
+      const cw = Math.floor((PX - (per - 1) * 12) / per);
+      const rows = [];
+      for (let k = 0; k < b.list.length; k += per) {
+        const row = b.list.slice(k, k + per);
+        const cells = row.map((x) => {
+          const im = img.photos.get(x.ph.id);
+          return new TableCell({ width: { size: Math.floor(100 / per), type: WidthType.PERCENTAGE }, margins: { top: 60, bottom: 60, left: 40, right: 40 },
+            children: [im ? new Paragraph({ children: [image(im, cw - 10, per === 3 ? 170 : 250)] }) : P('Foto nicht verfügbar', { color: '5B6676' }), P(x.caption, { size: 16, color: '5B6676', after: 0 })] });
+        });
+        while (cells.length < per) cells.push(new TableCell({ width: { size: Math.floor(100 / per), type: WidthType.PERCENTAGE }, children: [P('')] }));
+        rows.push(new TableRow({ cantSplit: true, children: cells }));
+      }
+      children.push(new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, borders: noBorders, rows }));
+    } else if (b.t === 'sketch') {
+      const parts = img.sketches.get(b.ph.id) || [];
+      if (!parts.length) { children.push(P(b.caption + ' – nicht verfügbar', { color: '5B6676' })); continue; }
+      parts.forEach((im, q) => {
+        const s2 = Math.min(PX / (im.fw || im.w), 800 / Math.max(im.fh || im.h, im.h));
+        children.push(new Paragraph({ keepNext: true, children: [new ImageRun({ type: 'jpg', data: im.bytes, transformation: { width: Math.round(im.w * s2), height: Math.round(im.h * s2) } })] }));
+        children.push(P(b.caption + (parts.length > 1 ? ` (Teil ${q + 1}/${parts.length})` : ''), { size: 16, color: '5B6676', after: 160 }));
+      });
+    } else if (b.t === 'sign') {
+      children.push(P(b.text, { after: 600 }));
+      children.push(table([{ w: 0.47 }, { w: 0.06 }, { w: 0.47 }], [['______________________________', '', '______________________________'], [{ t: 'Ort, Datum', color: '5B6676' }, '', { t: 'Unterschrift fachkundige Person' + (b.name ? ' (' + b.name + ')' : ''), color: '5B6676' }]], { header: false, size: 17, plain: true }));
+    }
+  }
+  const doc = makeDoc({ children, title: rep.footer, description: rep.cover.title, footerText: rep.footer, cover: o.cover, creator: rep.cover.info.find(([k]) => k.startsWith('Prüfer'))?.[1] });
+  progress('Word-Datei wird gespeichert …');
+  return D.Packer.toBlob(doc);
+}
+
+// ---------- options and buttons (inside the report tab) ----------
+function renderHeizReport(inner) {
+  const o = hzReportOpts();
+  const status = h('div');
+  const statsBox = h('div');
+  const kind = h('div', { class: 'seg' }, [['pruef', 'Prüfbericht'], ['umsetzung', 'Umsetzungsnachweis']].map(([k, l]) => h('button', { type: 'button', 'data-v': k, onclick: () => { o.kind = k; title.value = ''; title.placeholder = hzDefaultTitle(k); persist(); paint(); } }, l)));
+  const title = h('input', { type: 'text', value: o.title, placeholder: hzDefaultTitle(o.kind) });
+  const chk = (key, label) => { const c = h('input', { type: 'checkbox', checked: !!o[key] }); c.addEventListener('change', () => { o[key] = c.checked; persist(); }); return h('label', { class: 'fld check' }, c, label); };
+  const perRow = h('select', null, h('option', { value: '2' }, '2 Fotos pro Zeile'), h('option', { value: '3' }, '3 Fotos pro Zeile'));
+  perRow.value = String(o.perRow);
+  const quality = h('select', null, h('option', { value: 'standard' }, 'Fotoqualität: Standard'), h('option', { value: 'compact' }, 'Fotoqualität: kompakt (kleinere Datei)'));
+  quality.value = o.quality;
+  const persist = () => { Object.assign(o, { title: title.value.trim(), perRow: +perRow.value, quality: quality.value }); hzSaveReportOpts(o); };
+  [title, perRow, quality].forEach((el) => el.addEventListener('change', persist));
+  const kindRow = h('label', { class: 'fld span2' }, 'Berichtsart', kind, h('div', { class: 'small muted' }, 'Prüfbericht und Umsetzungsnachweis werden getrennt geführt. Der Umsetzungsnachweis enthält die umgesetzten Maßnahmen und das Protokoll aus Formblatt E.'));
+  const paint = () => {
+    kindRow.classList.toggle('hidden', !hzCfg().formE);
+    if (!hzCfg().formE && o.kind !== 'pruef') { o.kind = 'pruef'; persist(); }
+    for (const b of kind.children) b.classList.toggle('active', b.dataset.v === o.kind);
+    contents.classList.toggle('hidden', o.kind !== 'pruef');
+    const ch = hzChecks(), ms = hzMeasures();
+    const c = (v, l, color) => h('div', { class: 'card stat' }, h('div', { class: 'v', style: color ? { color } : null }, v), h('div', { class: 'l' }, l));
+    const n = (st) => ch.filter((x) => x.st === st).length;
+    const nph = [...S.photos.values()].filter((x) => String(x.roomId || '').startsWith('hz:')).length + [...PQ.items.values()].filter((x) => x.pid === S.pid && String(x.roomId || '').startsWith('hz:')).length;
+    statsBox.replaceChildren(h('div', { class: 'stats' }, c(`${ch.filter((x) => x.st).length}/${ch.length}`, 'Prüfpunkte bewertet'), c(n('O'), 'Optimierungsbedarf', 'var(--st-mangel)'), c(n('S'), 'Sicherheit / Hygiene', 'var(--st-krit)'), c(n('NP'), 'nicht prüfbar', 'var(--st-nz)'), c(ms.length, 'Maßnahmen'), c(nph, 'Fotos')));
+  };
+  const contents = h('div', { class: 'card section' }, h('h2', null, 'Inhalte'),
+    h('div', { class: 'grid2' }, chk('cover', 'Deckblatt'), chk('method', 'Prüfmethode (Begehung, Unterlagen, Raumstichproben)'), chk('details', 'Befunde im Einzelnen'), chk('photos', 'Fotos und Skizzen'), chk('nf', 'Nachforderungen'),
+      h('label', { class: 'fld' }, 'Fotos', perRow), h('label', { class: 'fld' }, 'Dateigröße', quality)));
+  let running = false;
+  const run = async (fmt) => {
+    if (running) return;
+    persist();
+    running = true;
+    const msg = h('span', null, 'Bericht wird vorbereitet …');
+    status.replaceChildren(h('div', { class: 'progress' }, h('div', { class: 'spinner' }), msg));
+    const progress = (t) => { msg.textContent = t; };
+    try {
+      const rep = buildHeizReport(o);
+      const img = await collectHeizImages(rep, o, progress);
+      const data = fmt === 'pdf' ? await buildHeizPdf(rep, o, img, progress) : await buildHeizDocx(rep, o, img, progress);
+      const size = data.byteLength ?? data.size;
+      const t = o.title || hzDefaultTitle(o.kind);
+      const fname = `${safeName(project()?.name)} – ${safeName(t)} ${todayISO()}.${fmt}`;
+      progress('Datei wird übergeben …');
+      const ok = await saveFile(fname, data instanceof Uint8Array ? new Blob([data], { type: 'application/pdf' }) : data);
+      status.replaceChildren(h('div', { class: 'progress' }, ok ? `✓ ${fname} (${fmtBytes(size)})` : 'Speichern abgebrochen.', img.missing ? h('span', { class: 'badge warn' }, `${img.missing} Bild(er) fehlten`) : null));
+    } catch (e) {
+      console.error(e);
+      status.replaceChildren(h('div', { class: 'progress', style: { color: 'var(--danger)' } }, 'Fehler: ' + (e?.message || e)));
+    } finally { running = false; }
+  };
+  inner.append(
+    statsBox,
+    h('div', { class: 'card section' }, h('h2', null, 'Bericht Heizungsprüfung'),
+      h('div', { class: 'grid2' }, kindRow, h('label', { class: 'fld span2' }, 'Titel', title)),
+      h('div', { class: 'small muted', style: { marginTop: '8px' } }, 'Gliederung nach dem Praxisleitfaden: Zusammenfassung, Anlagenbeschreibung, Prüfmethode, Prüfmatrix, Befunde, Maßnahmenplan, Nachforderungen und Bestätigung. Unabhängig vom Begehungsbericht.')),
+    contents,
+    h('div', { class: 'card section' }, h('h2', null, 'Erstellen'),
+      h('div', { class: 'row' }, btn('PDF erstellen', { icon: 'file', kind: 'primary', onClick: () => run('pdf') }), btn('Word erstellen (.docx)', { icon: 'file', onClick: () => run('docx') }),
+        btn('Zur Checkliste', { icon: 'flame', onClick: () => showTab('heiz') })),
+      status));
+  paint();
+  App.cleanup.push(onData((k) => { if (k.has('heiz') || k.has('photos')) paint(); }));
 }
 
 function photoFileExt(type) { return ({ 'image/png': '.png', 'image/webp': '.webp', 'image/heic': '.heic', 'image/heif': '.heif' })[String(type || '').toLowerCase()] || '.jpg'; }
@@ -4885,7 +6954,7 @@ async function exportBackup() {
     if (p.logoAssetId) {
       try { zip.file('logo.png', await PLATFORM.fetchBlob(p.logoAssetId)); files[p.logoAssetId] = { path: 'logo.png', type: 'image/png' }; } catch { /* ignore */ }
     }
-    const data = { format: 'begehung-backup', version: 1, exportedAt: new Date().toISOString(), project: strip(p), plans: [...S.plans.values()].map(strip), rooms: [...S.rooms.values()].map(strip), photos, files };
+    const data = { format: 'begehung-backup', version: 1, exportedAt: new Date().toISOString(), project: strip(p), plans: [...S.plans.values()].map(strip), rooms: [...S.rooms.values()].map(strip), heiz: [...S.heiz.values()].map(strip), photos, files };
     zip.file('projekt.json', JSON.stringify(data, null, 1));
     bb.set('ZIP wird gepackt …');
     const blob = await zip.generateAsync({ type: 'blob', compression: 'STORE' });
@@ -4949,12 +7018,15 @@ async function importBackup(files) {
       rest.planId = planIds.get(r.planId);
       docs.push([`projects/${pid}/rooms/${nid}`, rest]);
     }
+    // heating checklist: document ids stay (photos and measures refer to them)
+    for (const d of data.heiz || []) { const { id, ...rest } = d; if (id) docs.push([`projects/${pid}/heiz/${id}`, rest]); }
     i = 0;
     for (const ph of data.photos || []) {
       bb.set(`Foto ${++i}/${data.photos.length} wird hochgeladen …`);
-      if (!roomIds.has(ph.roomId)) continue;
+      const hz = String(ph.roomId || '').startsWith('hz:');
+      if (!roomIds.has(ph.roomId) && !hz) continue;
       const { id, ...rest } = ph;
-      rest.roomId = roomIds.get(ph.roomId);
+      rest.roomId = hz ? ph.roomId : roomIds.get(ph.roomId);
       rest.assetId = await up(ph.assetId);
       if (!rest.assetId) continue;
       if (rest.origAssetId) {
@@ -5283,10 +7355,21 @@ const Cloud = {
     return out;
   },
   async ensureSub(parentId, name) {
-    const key = parentId + '/' + name;
-    if ((this.subs ||= new Set()).has(key)) return;
-    try { await this.createFolder(parentId, name, 'fail'); } catch (e) { if (e.status !== 409) throw e; }
-    this.subs.add(key);
+    // also nested paths like "Vorschaubilder/Heizungsoptimierung"
+    this.subs ||= new Set(); this.subIds ||= new Map();
+    if (this.subs.has(parentId + '/' + name)) return;
+    let pid = parentId, rel = '';
+    for (const part of name.split('/').filter(Boolean)) {
+      rel = rel ? rel + '/' + part : part;
+      const k = parentId + '/' + rel;
+      if (this.subIds.has(k)) { pid = this.subIds.get(k); continue; }
+      let item;
+      try { item = await this.createFolder(pid, part, 'fail'); }
+      catch (e) { if (e.status !== 409) throw e; item = await G.req('GET', itemPath(pid, safeFile(part))); }
+      this.subIds.set(k, item.id);
+      this.subs.add(k);
+      pid = item.id;
+    }
   },
   async createFolder(parentId, name, conflict = 'rename') {
     return G.json('POST', `/me/drive/items/${parentId}/children`, { name: safeFile(name), folder: {}, '@microsoft.graph.conflictBehavior': conflict });
@@ -5376,17 +7459,21 @@ const Cloud = {
         refs.set(v.data.assetId, { dest: 'root', name: 'Pläne/' + safeFile(v.data.name || 'Plan') + ext(v.data), order: 0 });
       } else if (k.startsWith('photos/') && v.data.assetId) {
         if (!byRoom.has(v.data.roomId)) byRoom.set(v.data.roomId, []);
-        byRoom.get(v.data.roomId).push(v.data);
+        byRoom.get(v.data.roomId).push({ ...v.data, _id: k.slice(7) });
       }
     }
+    const hzNames = hzPhotoNames(docs);
     for (const [roomId, list] of byRoom) {
-      const room = docs['rooms/' + roomId]?.data;
+      const hz = String(roomId || '').startsWith('hz:');
+      const room = hz ? null : docs['rooms/' + roomId]?.data;
       const rn = safeFile([room?.raumnr, room?.raumname].filter(Boolean).join(' ') || 'Raum');
       list.sort((a, b) => (a.ts || 0) - (b.ts || 0));
       let nPhoto = 0, nSketch = 0;
       list.forEach((ph) => {
-        if (ph.sketch) { refs.set(ph.assetId, { dest: 'photos', name: `${rn} - Skizze ${++nSketch}.jpg`, order: 2 }); return; }
-        const nm = `${rn} - Foto ${++nPhoto}`;
+        // heating checklist: own subfolder, names like Objekt_HK01_20261201_F005_Heizkurve
+        const hzName = hz ? HZ_PHOTO_FOLDER + '/' + safeFile(hzNames.get(ph._id) || 'Foto') : null;
+        if (ph.sketch) { refs.set(ph.assetId, { dest: 'photos', name: (hzName || `${rn} - Skizze ${++nSketch}`) + '.jpg', order: 2 }); return; }
+        const nm = hzName || `${rn} - Foto ${++nPhoto}`;
         const drawn = ph.origAssetId && ph.origAssetId !== ph.assetId;
         if (ph.fullAssetId) {
           // Fotos folder: the camera file in full quality (and the marked-up version in full size).
@@ -5503,7 +7590,7 @@ const Cloud = {
         const rec = await Blobs.get(id);
         if (!rec) continue;
         this.setStatus('busy', `Lade ${ref.name.split('/').pop()} hoch …`);
-        if (ref.dest === 'root' && ref.name.includes('/')) await this.ensureSub(st.folderId, ref.name.slice(0, ref.name.lastIndexOf('/')));
+        if (ref.name.includes('/')) await this.ensureSub(ref.dest === 'photos' ? st.photoId : st.folderId, ref.name.slice(0, ref.name.lastIndexOf('/')));
         let item;
         try { item = await this.uploadFile(ref.dest === 'photos' ? st.photoId : st.folderId, ref.name, rec.blob, 'rename'); }
         catch (e) {
