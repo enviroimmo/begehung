@@ -435,8 +435,26 @@ textarea.hz-long{resize:none;cursor:text;caret-color:transparent;min-height:44px
 }
 
 /* ---------- stylus: enlarged text field with keyboard button ---------- */
-input.pen-edit,textarea.pen-edit{min-height:76px!important;font-size:20px!important;line-height:1.4!important;padding:12px 14px!important;border-color:var(--primary)!important;box-shadow:0 0 0 3px var(--primary-soft)!important;background:#fff!important}
-textarea.pen-edit{min-height:160px!important}
+input.pen-edit,textarea.pen-edit{min-height:120px!important;font-size:26px!important;line-height:1.35!important;padding:14px 16px!important;border-color:var(--primary)!important;box-shadow:0 0 0 3px var(--primary-soft)!important;background:#fff!important;width:100%!important}
+textarea.pen-edit{min-height:280px!important;font-size:22px!important}
+.hz-grid>.hz-f.pen-wide,.fields>.fld.pen-wide,.grid2>.fld.pen-wide{grid-column:1/-1}
+.pen-wide .hz-in{flex-wrap:wrap}
+/* app keyboard */
+.appkb{position:fixed;z-index:500;width:min(880px,98vw);background:#e9edf2;border:1px solid #c6ced8;border-radius:14px;box-shadow:0 12px 40px rgba(15,23,35,.28);padding:0 6px 8px;user-select:none;-webkit-user-select:none;touch-action:none}
+.appkb.moving{opacity:.92}
+.kb-grip{display:flex;align-items:center;gap:10px;height:40px;padding:0 4px 0 10px;cursor:grab;color:#5b6676;touch-action:none}
+.kb-dots{width:34px;height:6px;border-radius:3px;background:#a9b3c0}
+.kb-x{border:0;background:transparent;width:40px;height:36px;display:grid;place-items:center;color:#4a5462;cursor:pointer;border-radius:8px}
+.kb-keys{display:flex;flex-direction:column;gap:6px}
+.kb-row{display:flex;gap:5px}
+.kb-k{flex:1 1 0;min-width:0;height:54px;border:0;border-radius:8px;background:#fff;box-shadow:0 1px 0 #b7c0cc;font-size:21px;color:#18212d;cursor:pointer;padding:0;touch-action:none}
+.kb-k.fn{background:#d5dbe3;font-size:15px;font-weight:600}
+.kb-k.k-space{flex:5 1 0;font-size:14px;color:#5b6676}
+.kb-k.k-done{background:var(--primary);color:#fff;flex:1.6 1 0}
+.kb-k.k-shift.on{background:#fff;color:var(--primary)}
+.kb-k.k-shift.lock{box-shadow:inset 0 -3px 0 var(--primary)}
+.kb-k.down{background:#c8d1dc}
+@media (max-width:700px){.kb-k{height:46px;font-size:18px}.kb-k.fn{font-size:13px}}
 .pen-bar{position:fixed;z-index:400;display:flex;gap:6px;padding:5px;background:#fff;border:1px solid var(--line-strong);border-radius:10px;box-shadow:var(--shadow-lg)}
 .pen-bar .btn{height:40px}
 .notes-ed .ne-kb{height:50px}
@@ -451,7 +469,7 @@ textarea.pen-edit{min-height:160px!important}
 <div id="app"></div>
 <div id="toasts" aria-live="polite"></div>
 <script type="module">
-const APP_VERSION = '01.12.2026 22:02';
+const APP_VERSION = '01.12.2026 23:07';
 // ======================================================================
 // Platform layer: installable offline app (data on the device, sync via OneDrive)
 // ======================================================================
@@ -879,20 +897,164 @@ function backGuard(onBack) {
 }
 
 // ---------- writing with the stylus into normal text fields ----------
-// A pen tap enlarges the field and shows a small bar: "Tastatur" (keyboard instead of handwriting) and "Fertig".
-function showKeyboard(el) {
-  if (!el) return;
-  const vk = navigator.virtualKeyboard;
-  if (vk && typeof vk.show === 'function') {
-    el.setAttribute('virtualkeyboardpolicy', 'manual');
-    if (document.activeElement !== el) el.focus();
-    try { vk.show(); return; } catch { /* fall back below */ }
-  }
-  // older browsers: focusing again from a tap opens the keyboard
-  PenEdit.keep = true;
-  el.blur();
-  setTimeout(() => { el.focus(); PenEdit.keep = false; }, 80);
-}
+// "Tastatur": the app's own on-screen keyboard. With the stylus Android does not open its keyboard reliably
+// (Samsung switches to handwriting), so the app brings its own one. It can be dragged to any place.
+function showKeyboard(el) { if (el) AppKeyboard.open(el); }
+const KB_LAYOUT = {
+  abc: [
+    ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', 'ß', 'BS'],
+    ['q', 'w', 'e', 'r', 't', 'z', 'u', 'i', 'o', 'p', 'ü'],
+    ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l', 'ö', 'ä', 'ENTER'],
+    ['SHIFT', 'y', 'x', 'c', 'v', 'b', 'n', 'm', ',', '.', '-', 'SHIFT'],
+    ['SYM', 'SPACE', 'LEFT', 'RIGHT', 'DONE'],
+  ],
+  sym: [
+    ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', 'BS'],
+    ['@', '#', '€', '%', '&', '/', '(', ')', '=', '?', '!'],
+    ['+', '*', '"', "'", ':', ';', '<', '>', '°', '²', 'ENTER'],
+    ['§', '_', '~', '[', ']', '|', '\\', '^', '±', '–', '…'],
+    ['ABC', 'SPACE', 'LEFT', 'RIGHT', 'DONE'],
+  ],
+};
+const AppKeyboard = {
+  box: null, el: null, layer: 'abc', shift: 0, keepMode: null,
+  text(el) { return el && (el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && /^(text|search|email|tel|url)?$/.test(el.getAttribute('type') || ''))) && !el.readOnly && !el.disabled; },
+  open(el) {
+    if (!this.text(el)) return;
+    if (!this.box) this.build();
+    this.attach(el);
+    this.box.classList.remove('hidden');
+    this.place(true);
+  },
+  attach(el) {
+    if (this.el === el) return;
+    this.detach();
+    this.el = el;
+    // no Android keyboard on top of ours while it is open
+    this.keepMode = el.getAttribute('inputmode');
+    el.setAttribute('inputmode', 'none');
+    el.classList.add('kb-target');
+    if (document.activeElement !== el) { try { el.focus({ preventScroll: true }); } catch { el.focus(); } }
+  },
+  detach() {
+    const el = this.el;
+    if (!el) return;
+    if (this.keepMode == null) el.removeAttribute('inputmode'); else el.setAttribute('inputmode', this.keepMode);
+    el.classList.remove('kb-target');
+    this.el = null;
+  },
+  close() { this.detach(); this.box?.classList.add('hidden'); },
+  build() {
+    const grip = h('div', { class: 'kb-grip' }, h('span', { class: 'kb-dots' }), h('span', { class: 'grow small' }, 'Tastatur – hier anfassen und ziehen'),
+      h('button', { type: 'button', class: 'kb-x', 'aria-label': 'Tastatur schließen' }, icon('x')));
+    this.keys = h('div', { class: 'kb-keys' });
+    this.box = h('div', { class: 'appkb hidden', role: 'dialog', 'aria-label': 'Bildschirmtastatur' }, grip, this.keys);
+    // nothing on the keyboard may take the focus away from the text field
+    this.box.addEventListener('pointerdown', (e) => e.preventDefault());
+    this.box.addEventListener('mousedown', (e) => e.preventDefault());
+    grip.querySelector('.kb-x').addEventListener('click', () => this.close());
+    this.drag(grip);
+    this.render();
+    document.body.append(this.box);
+    document.addEventListener('focusin', (e) => {
+      if (this.box.classList.contains('hidden')) return;
+      if (this.text(e.target) && !this.box.contains(e.target)) this.attach(e.target);
+    }, true);
+    document.addEventListener('focusout', (e) => {
+      if (e.target !== this.el) return;
+      // focus left the field for something that is not a text field: keyboard closes
+      setTimeout(() => { const f = document.activeElement; if (this.el && f !== this.el && !this.text(f)) this.close(); }, 250);
+    }, true);
+    window.addEventListener('resize', () => this.place(false));
+  },
+  label(k) {
+    const up = this.shift && this.layer === 'abc';
+    return { BS: '⌫', ENTER: '↵', SHIFT: '⇧', SYM: '?123', ABC: 'ABC', SPACE: 'Leerzeichen', LEFT: '◀', RIGHT: '▶', DONE: 'Fertig' }[k] || (up ? k.toUpperCase() : k);
+  },
+  render() {
+    this.keys.replaceChildren(...KB_LAYOUT[this.layer].map((row) => h('div', { class: 'kb-row' }, row.map((k) => {
+      const b = h('button', { type: 'button', class: 'kb-k k-' + k.toLowerCase().replace(/[^a-z]/g, '') + (k.length > 1 && /^[A-Z]+$/.test(k) ? ' fn' : '') + (k === 'SHIFT' && this.shift ? ' on' + (this.shift === 2 ? ' lock' : '') : ''), 'data-k': k }, this.label(k));
+      b.addEventListener('pointerdown', (e) => { e.preventDefault(); b.classList.add('down'); this.press(k); if (k === 'BS') this.repeat(k); });
+      const up = () => { b.classList.remove('down'); clearTimeout(this.rt); clearInterval(this.ri); };
+      b.addEventListener('pointerup', up); b.addEventListener('pointerleave', up); b.addEventListener('pointercancel', up);
+      return b;
+    }))));
+  },
+  repeat(k) {
+    clearTimeout(this.rt); clearInterval(this.ri);
+    this.rt = setTimeout(() => { this.ri = setInterval(() => this.press(k), 70); }, 450);
+  },
+  press(k) {
+    const el = this.el;
+    if (!el || !el.isConnected) { this.close(); return; }
+    if (document.activeElement !== el) { try { el.focus({ preventScroll: true }); } catch { el.focus(); } }
+    if (k === 'SHIFT') { const now = Date.now(); this.shift = this.shift && now - (this.lastShift || 0) < 400 ? 2 : this.shift ? 0 : 1; this.lastShift = now; this.render(); return; }
+    if (k === 'SYM' || k === 'ABC') { this.layer = k === 'SYM' ? 'sym' : 'abc'; this.render(); return; }
+    if (k === 'DONE') { this.close(); if (PenEdit.el === el) PenEdit.done(); else el.blur(); return; }
+    let s = el.selectionStart ?? el.value.length, e = el.selectionEnd ?? s;
+    if (k === 'LEFT' || k === 'RIGHT') { const p = k === 'LEFT' ? Math.max(0, (s === e ? s - 1 : s)) : Math.min(el.value.length, (s === e ? e + 1 : e)); el.setSelectionRange(p, p); return; }
+    if (k === 'BS') {
+      if (s === e) { if (!s) return; s -= 1; }
+      el.setRangeText('', s, e, 'end');
+    } else if (k === 'ENTER') {
+      if (el.tagName !== 'TEXTAREA') { this.press('DONE'); return; }
+      el.setRangeText('\n', s, e, 'end');
+    } else {
+      let t = k === 'SPACE' ? ' ' : this.shift && this.layer === 'abc' ? k.toUpperCase() : k;
+      el.setRangeText(t, s, e, 'end');
+      if (this.shift === 1) { this.shift = 0; this.render(); }
+    }
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+  },
+  // drag by the top bar; the place is remembered
+  drag(grip) {
+    let st = null;
+    grip.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('.kb-x')) return;
+      const r = this.box.getBoundingClientRect();
+      st = { id: e.pointerId, dx: e.clientX - r.left, dy: e.clientY - r.top };
+      try { grip.setPointerCapture(e.pointerId); } catch { /* ignore */ }
+      this.box.classList.add('moving');
+    });
+    grip.addEventListener('pointermove', (e) => {
+      if (!st || e.pointerId !== st.id) return;
+      this.setPos(e.clientX - st.dx, e.clientY - st.dy);
+    });
+    const end = () => {
+      if (!st) return;
+      st = null;
+      this.box.classList.remove('moving');
+      try { localStorage.setItem('begehung.kbpos', JSON.stringify({ x: parseFloat(this.box.style.left), y: parseFloat(this.box.style.top) })); } catch { /* ignore */ }
+    };
+    grip.addEventListener('pointerup', end); grip.addEventListener('pointercancel', end);
+  },
+  setPos(x, y) {
+    const w = this.box.offsetWidth, hh = this.box.offsetHeight;
+    x = Math.max(0, Math.min(window.innerWidth - w, x));
+    y = Math.max(0, Math.min(window.innerHeight - hh, y));
+    this.box.style.left = x + 'px'; this.box.style.top = y + 'px';
+  },
+  place(first) {
+    if (!this.box || this.box.classList.contains('hidden')) return;
+    let pos = null;
+    if (first) { try { pos = JSON.parse(localStorage.getItem('begehung.kbpos') || 'null'); } catch { /* ignore */ } }
+    if (pos && isFinite(pos.x) && isFinite(pos.y)) this.setPos(pos.x, pos.y);
+    else if (first || !this.box.style.left) this.setPos((window.innerWidth - this.box.offsetWidth) / 2, window.innerHeight - this.box.offsetHeight - 8);
+    else this.setPos(parseFloat(this.box.style.left), parseFloat(this.box.style.top));
+    if (first) this.uncover();
+  },
+  // keep the field visible: if the keyboard would cover it, put it below or above the field
+  uncover() {
+    const el = this.el;
+    if (!el) return;
+    const r = el.getBoundingClientRect(), k = this.box.getBoundingClientRect();
+    if (r.bottom <= k.top || r.top >= k.bottom) return;
+    const x = parseFloat(this.box.style.left) || 0;
+    if (r.bottom + 8 + k.height <= window.innerHeight) this.setPos(x, r.bottom + 8);
+    else if (r.top - 8 - k.height >= 0) this.setPos(x, r.top - 8 - k.height);
+    else { this.setPos(x, window.innerHeight - k.height - 4); try { el.scrollIntoView({ block: 'start' }); } catch { /* ignore */ } }
+  },
+};
 const PenEdit = {
   el: null, bar: null, keep: false,
   textField(t) {
@@ -919,6 +1081,7 @@ const PenEdit = {
     this.close();
     this.el = t;
     t.classList.add('pen-edit');
+    t.closest('.hz-f, .fld')?.classList.add('pen-wide');
     const stop = (e) => e.preventDefault(); // keep the focus in the field
     this.bar = h('div', { class: 'pen-bar', onpointerdown: stop, onmousedown: stop },
       btn('Tastatur', { icon: 'keyboard', sm: true, title: 'Tastatur statt Handschrift', onClick: () => showKeyboard(this.el) }),
@@ -935,9 +1098,9 @@ const PenEdit = {
     this.bar.style.left = Math.max(6, Math.min(r.right - bw, window.innerWidth - bw - 6)) + 'px';
     this.bar.style.top = (r.bottom + bh + 8 < vh ? r.bottom + 6 : Math.max(6, r.top - bh - 6)) + 'px';
   },
-  done() { const t = this.el; this.close(); t?.blur(); },
+  done() { const t = this.el; if (t && AppKeyboard.el === t) AppKeyboard.close(); this.close(); t?.blur(); },
   close() {
-    if (this.el) { this.el.classList.remove('pen-edit'); this.el.removeAttribute('virtualkeyboardpolicy'); }
+    if (this.el) { this.el.classList.remove('pen-edit'); this.el.closest('.pen-wide')?.classList.remove('pen-wide'); }
     this.bar?.remove();
     this.el = null; this.bar = null;
   },
