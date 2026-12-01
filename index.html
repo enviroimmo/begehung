@@ -448,7 +448,7 @@ textarea.pen-edit{min-height:160px!important}
 <div id="app"></div>
 <div id="toasts" aria-live="polite"></div>
 <script type="module">
-const APP_VERSION = '01.12.2026 10:39';
+const APP_VERSION = '01.12.2026 11:07';
 // ======================================================================
 // Platform layer: installable offline app (data on the device, sync via OneDrive)
 // ======================================================================
@@ -1235,6 +1235,13 @@ const PQ = {
     await IDB.del('pending', id);
     syncUI(); emit('pending');
   },
+  async patch(id, obj) {
+    const it = this.items.get(id);
+    if (!it) return;
+    Object.assign(it, obj);
+    const { url, ...persist } = it;
+    await IDB.put('pending', persist);
+  },
   async setCaption(id, caption) {
     const it = this.items.get(id);
     if (!it) return;
@@ -1267,6 +1274,7 @@ const PQ = {
           }
           saveDoc(`projects/${cur.pid}/photos/${cur.id}`, {
             ...(it.fullId ? { fullAssetId: it.fullId, fullType: it.fullType || 'image/jpeg', fullBytes: it.full?.size || 0 } : {}),
+            ...(cur.hzNo ? { hzNo: cur.hzNo } : {}), ...(cur.no ? { no: cur.no } : {}),
             roomId: cur.roomId, assetId: res.id, caption: cur.caption || '', ts: cur.ts, w: cur.w, h: cur.h, bytes: res.sizeBytes || cur.blob.size,
           });
           await this.remove(cur.id);
@@ -1374,6 +1382,14 @@ function openProjectData(pid) {
   S.unsubs.push(subscribeCollection(base + '/rooms', (m) => { S.rooms = m; S.loaded.rooms = true; }, 'rooms', slow));
   S.unsubs.push(subscribeCollection(base + '/photos', (m) => { S.photos = m; S.loaded.photos = true; }, 'photos', slow));
   S.unsubs.push(subscribeCollection(base + '/heiz', (m) => { S.heiz = m; S.loaded.heiz = true; }, 'heiz', slow));
+  // once all data is there: give older photos (from before fixed numbers) their fixed number
+  const offFix = onData(() => {
+    if (S.pid !== pid) { offFix(); return; }
+    if (!(S.loaded.rooms && S.loaded.photos && S.loaded.heiz)) return;
+    offFix();
+    setTimeout(() => { if (S.pid === pid) { fixRoomPhotoNumbers(); hzFixNumbers(); } }, 400);
+  });
+  S.unsubs.push(offFix);
 }
 function closeProjectData() {
   for (const u of S.unsubs) { try { u(); } catch { /* ignore */ } }
@@ -1417,7 +1433,7 @@ function roomsSorted(list = [...S.rooms.values()]) {
 }
 function photosForRoom(roomId) {
   const done = [...S.photos.values()].filter((p) => p.roomId === roomId).map((p) => ({ ...p, pending: false, src: blobUrl(p.assetId) }));
-  const pend = PQ.forRoom(roomId).filter((p) => p.pid === S.pid).map((p) => ({ id: p.id, roomId, caption: p.caption, ts: p.ts, w: p.w, h: p.h, pending: true, src: p.url, blob: p.blob }));
+  const pend = PQ.forRoom(roomId).filter((p) => p.pid === S.pid).map((p) => ({ id: p.id, roomId, caption: p.caption, ts: p.ts, w: p.w, h: p.h, no: p.no, hzNo: p.hzNo, pending: true, src: p.url, blob: p.blob }));
   const seen = new Set(done.map((p) => p.id));
   return [...done, ...pend.filter((p) => !seen.has(p.id))].sort((a, b) => (a.ts || 0) - (b.ts || 0));
 }
@@ -3118,7 +3134,9 @@ async function addPhotosFor(key, files) {
       if (PLATFORM.keepOriginals && f.size > 0) {
         try { full = new Blob([await f.arrayBuffer()], { type: f.type || 'image/jpeg' }); } catch (e) { console.warn('original', e); }
       }
-      await PQ.add({ id: uid('ph'), pid: S.pid, roomId: key, blob: pr.blob, full, fullType: full ? full.type : null, caption: '', ts: Date.now(), w: pr.w, h: pr.h });
+      // fixed number from the moment the photo is taken: F001 … (heating checklist) or Foto 1, 2 … per room
+      const num = hzIsKey(key) ? { hzNo: hzNextNo('foto') } : S.rooms.has(key) ? { no: roomNextNo(key, 'foto') } : {};
+      await PQ.add({ id: uid('ph'), pid: S.pid, roomId: key, blob: pr.blob, full, fullType: full ? full.type : null, caption: '', ts: Date.now(), w: pr.w, h: pr.h, ...num });
       n++;
     } catch (e) {
       console.error(e);
@@ -3127,6 +3145,37 @@ async function addPhotosFor(key, files) {
   }
   if (n && !IDB.ok) toast('Hinweis: Lokaler Zwischenspeicher nicht verfügbar – App bis zum Upload nicht schließen.', '', 6000);
   return n;
+}
+
+// Next fixed photo or sketch number in a room. The counter is kept in the room, so numbers are never reused.
+function roomNextNo(roomId, type) {
+  const r = S.rooms.get(roomId);
+  const sk = type === 'skizze';
+  const mine = [...S.photos.values(), ...[...PQ.items.values()].filter((x) => x.pid === S.pid)].filter((p) => p.roomId === roomId && !!p.sketch === sk);
+  const n = Math.max((r?.seq || {})[type] || 0, mine.length, ...mine.map((p) => p.no || 0)) + 1;
+  if (r && RT.canWrite !== false) patchDoc(`projects/${S.pid}/rooms/${roomId}`, { seq: { [type]: n } });
+  return n;
+}
+// once per project: photos and sketches from before fixed numbers get their number in the current order
+function fixRoomPhotoNumbers() {
+  if (RT.canWrite === false) return;
+  const all = [...S.photos.values(), ...[...PQ.items.values()].filter((x) => x.pid === S.pid)].filter((p) => S.rooms.has(p.roomId));
+  if (!all.some((p) => !p.no)) return;
+  const groups = new Map();
+  for (const p of all.sort((a, b) => (a.ts || 0) - (b.ts || 0))) { const k = p.roomId + '|' + (p.sketch ? 'skizze' : 'foto'); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(p); }
+  for (const [k, list] of groups) {
+    if (list.every((p) => p.no)) continue;
+    const [roomId, type] = k.split('|');
+    let max = Math.max(0, ...list.map((p) => p.no || 0));
+    for (const p of list) {
+      if (p.no) continue;
+      p.no = ++max;
+      if (PQ.items.has(p.id)) PQ.patch(p.id, { no: p.no });
+      else patchDoc(`projects/${S.pid}/photos/${p.id}`, { no: p.no });
+    }
+    const r = S.rooms.get(roomId);
+    if (((r?.seq || {})[type] || 0) < max) patchDoc(`projects/${S.pid}/rooms/${roomId}`, { seq: { [type]: max } });
+  }
 }
 
 // Photo thumbnails with caption, drawing button and lightbox
@@ -3188,7 +3237,7 @@ class PhotoGrid {
       card = h('div', { class: 'photo' + (ph.sketch ? ' sketch' : '') },
         h('div', { class: 'im', onclick: () => openLightbox(this.key, i, typeof this.title === 'function' ? this.title() : this.title) }, img,
           ph.pending ? h('span', { class: 'pend' }, 'wartet auf Upload') : null,
-          h('span', { class: 'num' }, i + 1), drawB),
+          h('span', { class: 'num' }, ph.hzNo ? 'F' + String(ph.hzNo).padStart(3, '0') : ph.no || i + 1), drawB),
         cap, capDone);
       return card;
     }));
@@ -3865,7 +3914,7 @@ async function openPhotoDraw(ph, { onSaved, roomId } = {}) {
       const { blob, w: ow, h: oh } = await render(0.9, finalW, finalH, left, top);
       const res = await withTimeout(RT.assets.upload(blob, { type: 'image/jpeg' }), 120000, 'Speichern dauert zu lange');
       const data = { assetId: res.id, strokes: encStrokes(left, top), editedAt: Date.now(), w: ow, h: oh, h0: minH, sheetW: finalW, sheetH: finalH, v: 2, bytes: res.sizeBytes || blob.size };
-      if (ph.isNew) saveDoc(`projects/${S.pid}/photos/${uid('ph')}`, { roomId, caption: 'Skizze', ts: Date.now(), sketch: true, ...data });
+      if (ph.isNew) saveDoc(`projects/${S.pid}/photos/${uid('ph')}`, { roomId, caption: 'Skizze', ts: Date.now(), sketch: true, ...(hzIsKey(roomId) ? { hzNo: hzNextNo('foto') } : S.rooms.has(roomId) ? { no: roomNextNo(roomId, 'skizze') } : {}), ...data });
       else {
         patchDoc(`projects/${S.pid}/photos/${ph.id}`, data);
         if (ph.assetId) RT.assets.delete(ph.assetId).catch(() => {});
@@ -4475,23 +4524,31 @@ const hzGroupDef = (kind) => HZ_SECTIONS.find((x) => x.group?.kind === kind);
 function hzItems(kind, parent) {
   return [...S.heiz.values()].filter((x) => x.kind === kind && (parent === undefined || x.parent === parent)).sort((a, b) => (a.order || 0) - (b.order || 0));
 }
-// labels like HK01, WE1, M01 – numbering by order
+// labels like HK01, WE1, M01. Every item gets a fixed number when it is created ("no"),
+// so labels (and photo names) do not change when another item is deleted.
+const HZ_PRE = { hk: 'HK', erz: 'WE', daemm: 'D', rlt: 'L', mass: 'M', aend: 'Ä', raum: 'R' };
+const hzGroupKey = (it) => it.kind + (it.kind === 'raum' ? '|' + (it.parent || '') : '');
 function hzItemLabels(all) {
   const out = new Map();
-  const by = new Map();
+  const groups = new Map();
   for (const it of [...all].sort((a, b) => (a.order || 0) - (b.order || 0))) {
-    if (!it.kind) continue;
-    const key = it.kind + (it.kind === 'raum' ? '|' + (it.parent || '') : '');
-    const n = (by.get(key) || 0) + 1;
-    by.set(key, n);
-    const pre = { hk: 'HK', erz: 'WE', daemm: 'D', rlt: 'L', mass: 'M', aend: 'Ä', raum: 'R' }[it.kind] || '';
-    out.set(it.id, pre + (it.kind === 'hk' || it.kind === 'mass' || it.kind === 'daemm' ? String(n).padStart(2, '0') : n));
+    if (!it.kind || !HZ_PRE[it.kind]) continue;
+    const key = hzGroupKey(it);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(it);
+  }
+  for (const list of groups.values()) {
+    let max = Math.max(0, ...list.map((x) => x.no || 0));
+    for (const it of list) {
+      const n = it.no || ++max; // older items without a fixed number: after the highest one
+      out.set(it.id, HZ_PRE[it.kind] + (['hk', 'mass', 'daemm'].includes(it.kind) ? String(n).padStart(2, '0') : n));
+    }
   }
   return out;
 }
 let _hzLabelCache = { sig: '', map: new Map() };
 function hzLabel(id) {
-  const sig = [...S.heiz.values()].map((x) => x.id + (x.order || '')).join('|');
+  const sig = [...S.heiz.values()].map((x) => x.id + (x.order || '') + ':' + (x.no || '')).join('|');
   if (sig !== _hzLabelCache.sig) _hzLabelCache = { sig, map: hzItemLabels([...S.heiz.values()]) };
   return _hzLabelCache.map.get(id) || '';
 }
@@ -4507,6 +4564,43 @@ function hzSet(id, patch, base = {}) {
 }
 const hzSetField = (id, k, v, base) => hzSet(id, { f: { [k]: v } }, base);
 const hzCfg = () => hzVals('cfg');
+const hzIsKey = (roomId) => String(roomId || '').startsWith('hz:');
+const hzPhotosAll = () => [...S.photos.values(), ...[...PQ.items.values()].filter((x) => x.pid === S.pid)].filter((x) => hzIsKey(x.roomId));
+// next fixed number for an item (per kind; room samples per heating circuit) or for a photo ("foto")
+function hzNextNo(kind, parent) {
+  const key = kind === 'raum' ? 'raum:' + parent : kind;
+  let max = (hzDoc('cfg')?.seq || {})[key] || 0;
+  if (kind === 'foto') for (const p of hzPhotosAll()) max = Math.max(max, p.hzNo || 0);
+  else { const its = hzItems(kind, kind === 'raum' ? parent : undefined); max = Math.max(max, its.length, ...its.map((x) => x.no || 0)); }
+  const n = max + 1;
+  hzSet('cfg', { seq: { [key]: n } });
+  return n;
+}
+// once: give older items and photos (from before fixed numbers) their number in the current order
+function hzFixNumbers() {
+  if (RT.canWrite === false || !S.loaded.heiz || !S.loaded.photos) return;
+  const groups = new Map();
+  for (const it of [...S.heiz.values()].sort((a, b) => (a.order || 0) - (b.order || 0))) if (it.kind && HZ_PRE[it.kind]) { const k = hzGroupKey(it); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(it); }
+  const seq = {};
+  for (const [k, list] of groups) {
+    if (list.every((x) => x.no)) continue;
+    let max = Math.max(0, ...list.map((x) => x.no || 0));
+    for (const it of list) if (!it.no) patchDoc(hzPath(it.id), { no: ++max });
+    seq[k.replace('|', ':')] = Math.max((hzDoc('cfg')?.seq || {})[k.replace('|', ':')] || 0, max);
+  }
+  const phs = hzPhotosAll().sort((a, b) => (a.ts || 0) - (b.ts || 0));
+  if (phs.some((x) => !x.hzNo)) {
+    let max = Math.max(0, ...phs.map((x) => x.hzNo || 0));
+    for (const ph of phs) {
+      if (ph.hzNo) continue;
+      ph.hzNo = ++max;
+      if (PQ.items.has(ph.id)) PQ.patch(ph.id, { hzNo: ph.hzNo });
+      else patchDoc(`projects/${S.pid}/photos/${ph.id}`, { hzNo: ph.hzNo });
+    }
+    seq.foto = Math.max((hzDoc('cfg')?.seq || {}).foto || 0, max);
+  }
+  if (Object.keys(seq).length) hzSet('cfg', { seq });
+}
 const hzStarted = () => S.heiz.size > 0;
 
 // context for rules and computed fields
@@ -4623,12 +4717,13 @@ function hzPhotoNames(docs) {
   const proj = docs.project?.data || {};
   const obj = String(hzVals2(byId, 'objekt').objekt || proj.objekt || proj.name || 'Objekt').replace(/[\\/:*?"<>|#%&{}~]+/g, '-').replace(/\s+/g, '-').slice(0, 30);
   photos.sort((a, b) => (a.ts || 0) - (b.ts || 0));
-  let n = 0;
+  let n = Math.max(0, ...photos.map((x) => x.hzNo || 0));
   for (const ph of photos) {
     const [, docId, fk] = ph.roomId.split(':');
     const d = new Date(ph.ts || Date.now());
     const ymd = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
-    out.set(ph.id, `${obj}_${hzArea(docId, byId, labels)}_${ymd}_F${String(++n).padStart(3, '0')}_${hzMotiv(docId, fk, byId, ph)}`);
+    const no = ph.hzNo || ++n; // fixed number from the moment the photo was taken
+    out.set(ph.id, `${obj}_${hzArea(docId, byId, labels)}_${ymd}_F${String(no).padStart(3, '0')}_${hzMotiv(docId, fk, byId, ph)}`);
   }
   return out;
 }
@@ -4656,7 +4751,7 @@ function hzPhotoNamesState() {
   const docs = { project: { data: project() || {} } };
   for (const [id, d] of S.heiz) docs['heiz/' + id] = { data: d };
   for (const [id, d] of S.photos) docs['photos/' + id] = { data: d };
-  for (const it of PQ.items.values()) if (it.pid === S.pid && String(it.roomId || '').startsWith('hz:') && !docs['photos/' + it.id]) docs['photos/' + it.id] = { data: { roomId: it.roomId, ts: it.ts, caption: it.caption } };
+  for (const it of PQ.items.values()) if (it.pid === S.pid && String(it.roomId || '').startsWith('hz:') && !docs['photos/' + it.id]) docs['photos/' + it.id] = { data: { roomId: it.roomId, ts: it.ts, caption: it.caption, hzNo: it.hzNo } };
   return hzPhotoNames(docs);
 }
 const hzPhotoNo = (name) => (/_F(\d{3})_/.exec(name || '') || [])[1] ? 'F' + /_F(\d{3})_/.exec(name)[1] : '';
@@ -4699,6 +4794,7 @@ class HeizUI {
   destroy() { this.ups.clear(); }
   up(fn) { this.ups.add(fn); return fn; }
   update() {
+    if (!this.numbersFixed && S.loaded.heiz && S.loaded.photos) { this.numbersFixed = true; hzFixNumbers(); }
     _hzTick = new Map();
     try { for (const fn of [...this.ups]) { try { fn(); } catch (e) { console.error(e); } } } finally { _hzTick = null; }
   }
@@ -5021,7 +5117,7 @@ class HeizUI {
     const list = h('div', { class: 'hz-items' });
     const addBtn = btn(g.add + ' hinzufügen', { icon: 'plus', disabled: this.readOnly(), onClick: () => {
       const id = uid('hz');
-      hzSet(id, { kind: g.kind, order: Date.now(), f: {} });
+      hzSet(id, { kind: g.kind, order: Date.now(), no: hzNextNo(g.kind), f: {} });
       this.open.add(id); hzSaveOpen(this.open);
     } });
     const wrap = h('div', { class: 'hz-group' }, list, h('div', { class: 'row' }, addBtn));
@@ -5088,7 +5184,7 @@ class HeizUI {
     for (const [k, v] of Object.entries(it.f || {})) { if (skip.has(k) || k.startsWith('c_') || skip.has(k.replace(/_src$/, ''))) continue; f[k] = v; }
     f.zone = (it.f?.zone ? it.f.zone + ' (Kopie)' : '');
     const nid = uid('hz');
-    hzSet(nid, { kind: it.kind, order: Date.now(), f });
+    hzSet(nid, { kind: it.kind, order: Date.now(), no: hzNextNo(it.kind), f });
     this.open.add(nid); hzSaveOpen(this.open);
     toast(`${hzLabel(id)} kopiert – Einstellungen übernommen, Messwerte und Bewertungen leer.`, 'ok', 4500);
   }
@@ -5109,7 +5205,7 @@ class HeizUI {
     const ro = this.readOnly();
     const add = btn('Raum hinzufügen', { icon: 'plus', sm: true, disabled: ro, onClick: () => {
       const soll = hzVals(hkId).raumTag || '';
-      hzSet(uid('hz'), { kind: 'raum', parent: hkId, order: Date.now(), f: soll ? { soll } : {} });
+      hzSet(uid('hz'), { kind: 'raum', parent: hkId, order: Date.now(), no: hzNextNo('raum', hkId), f: soll ? { soll } : {} });
     } });
     const el = h('div', { class: 'hz-roombox' },
       h('div', { class: 'hz-l' }, 'Raumstichproben', h('span', { class: 'muted small' }, ' – repräsentative und ungünstige Räume (Nord, Ecke, oberstes Geschoss, weit vom Verteiler)')),
@@ -5211,7 +5307,7 @@ class HeizUI {
       else f.einstufung = 'Optimierung';
     }
     else if (st === 'E') f.einstufung = 'Empfehlung';
-    hzSet(id, { kind: 'mass', order: Date.now(), ref, f });
+    hzSet(id, { kind: 'mass', order: Date.now(), no: hzNextNo('mass'), ref, f });
     this.open.add('mass'); this.open.add(id); hzSaveOpen(this.open);
     toast(`Maßnahme ${hzLabel(id) || ''} angelegt – im Maßnahmenplan ergänzen.`, 'ok', 3500);
     setTimeout(() => this.goto('mass', id), 60);
@@ -6147,7 +6243,7 @@ async function buildPdf(d, img, progress) {
         for (let k = 0; k < phs.length; k += per) {
           const row = phs.slice(k, k + per);
           const dims = row.map((ph) => { const im = img.photos.get(ph.id); return im ? sizeFit(im, cellW, maxH) : [cellW, 40]; });
-          const caps = row.map((ph, j) => W.wrap(`Foto ${k + j + 1}${ph.caption ? ': ' + ph.caption : ''}`, F, 8.3, cellW));
+          const caps = row.map((ph, j) => W.wrap(`Foto ${ph.no || k + j + 1}${ph.caption ? ': ' + ph.caption : ''}`, F, 8.3, cellW));
           const rowH = Math.max(...dims.map((x) => x[1])) + 4 + Math.max(...caps.map((c) => c.length)) * 10.5 + 8;
           W.ensure(rowH);
           for (let j = 0; j < row.length; j++) {
@@ -6168,7 +6264,7 @@ async function buildPdf(d, img, progress) {
         W.text(sks.length > 1 ? `Skizzen (${sks.length})` : 'Skizze', { size: 9.5, bold: true, after: 5 });
         for (let n = 0; n < sks.length; n++) {
           const sk = sks[n], parts = img.sketches.get(sk.id) || [];
-          const label = `Skizze ${n + 1}${sk.caption && sk.caption !== 'Skizze' ? ': ' + sk.caption : ''}`;
+          const label = `Skizze ${sk.no || n + 1}${sk.caption && sk.caption !== 'Skizze' ? ': ' + sk.caption : ''}`;
           if (!parts.length) { W.text(label + ' – nicht verfügbar', { size: 8.5, color: C.muted, after: 6 }); continue; }
           for (let q = 0; q < parts.length; q++) {
             const im = parts[q];
@@ -6356,7 +6452,7 @@ async function buildDocx(d, img, progress) {
               width: { size: Math.floor(100 / per), type: WidthType.PERCENTAGE }, margins: { top: 60, bottom: 60, left: 40, right: 40 },
               children: [
                 im ? new Paragraph({ children: [image(im, cw - 10, per === 3 ? 170 : 250)] }) : P('Foto nicht verfügbar', { color: '5B6676' }),
-                P(`Foto ${k + j + 1}${ph.caption ? ': ' + ph.caption : ''}`, { size: 16, color: '5B6676', after: 0 }),
+                P(`Foto ${ph.no || k + j + 1}${ph.caption ? ': ' + ph.caption : ''}`, { size: 16, color: '5B6676', after: 0 }),
               ],
             });
           });
@@ -6369,7 +6465,7 @@ async function buildDocx(d, img, progress) {
         children.push(P(sks.length > 1 ? `Skizzen (${sks.length})` : 'Skizze', { bold: true, after: 60, keepNext: true }));
         sks.forEach((sk, n) => {
           const parts = img.sketches.get(sk.id) || [];
-          const label = `Skizze ${n + 1}${sk.caption && sk.caption !== 'Skizze' ? ': ' + sk.caption : ''}`;
+          const label = `Skizze ${sk.no || n + 1}${sk.caption && sk.caption !== 'Skizze' ? ': ' + sk.caption : ''}`;
           if (!parts.length) { children.push(P(label + ' – nicht verfügbar', { color: '5B6676' })); return; }
           parts.forEach((im, q) => {
             const s = Math.min(PX / (im.fw || im.w), 820 / Math.max(im.fh || im.h, im.h));
@@ -7031,7 +7127,7 @@ async function exportBackup() {
       const path = `fotos/${pend.id}.jpg`;
       zip.file(path, pend.blob);
       files[key] = { path, type: 'image/jpeg' };
-      photos.push({ id: pend.id, roomId: pend.roomId, assetId: key, caption: pend.caption || '', ts: pend.ts, w: pend.w, h: pend.h });
+      photos.push({ id: pend.id, roomId: pend.roomId, assetId: key, caption: pend.caption || '', ts: pend.ts, w: pend.w, h: pend.h, ...(pend.no ? { no: pend.no } : {}), ...(pend.hzNo ? { hzNo: pend.hzNo } : {}) });
     }
     if (p.coverAssetId) {
       try { zip.file('titelbild.jpg', await PLATFORM.fetchBlob(p.coverAssetId)); files[p.coverAssetId] = { path: 'titelbild.jpg', type: 'image/jpeg' }; } catch { /* ignore */ }
@@ -7554,12 +7650,13 @@ const Cloud = {
       const room = hz ? null : docs['rooms/' + roomId]?.data;
       const rn = safeFile([room?.raumnr, room?.raumname].filter(Boolean).join(' ') || 'Raum');
       list.sort((a, b) => (a.ts || 0) - (b.ts || 0));
-      let nPhoto = 0, nSketch = 0;
+      // fixed numbers from the moment of taking; older ones without a number follow after the highest
+      let nPhoto = Math.max(0, ...list.filter((x) => !x.sketch).map((x) => x.no || 0)), nSketch = Math.max(0, ...list.filter((x) => x.sketch).map((x) => x.no || 0));
       list.forEach((ph) => {
         // heating checklist: own subfolder, names like Objekt_HK01_20261201_F005_Heizkurve
         const hzName = hz ? HZ_PHOTO_FOLDER + '/' + safeFile(hzNames.get(ph._id) || 'Foto') : null;
-        if (ph.sketch) { refs.set(ph.assetId, { dest: 'photos', name: (hzName || `${rn} - Skizze ${++nSketch}`) + '.jpg', order: 2 }); return; }
-        const nm = hzName || `${rn} - Foto ${++nPhoto}`;
+        if (ph.sketch) { refs.set(ph.assetId, { dest: 'photos', name: (hzName || `${rn} - Skizze ${ph.no || ++nSketch}`) + '.jpg', order: 2 }); return; }
+        const nm = hzName || `${rn} - Foto ${ph.no || ++nPhoto}`;
         const drawn = ph.origAssetId && ph.origAssetId !== ph.assetId;
         if (ph.fullAssetId) {
           // Fotos folder: the camera file in full quality (and the marked-up version in full size).

@@ -116,6 +116,8 @@ Begehungs-App/
         Titelbild.jpg
 ```
 
+Jedes Foto bekommt beim Aufnehmen eine feste Nummer (je Raum „Foto 1, 2 …“, in der Heizungs-Checkliste „F001, F002 …“). Die Nummer ändert sich nicht, wenn ein anderes Foto gelöscht wird, und steht genauso im Bericht.
+
 Die Fotos im Ordner `Fotos` sind die unveränderten Kameradateien. Die App selbst arbeitet mit kleineren Kopien (`Vorschaubilder`), damit sie auf dem Tablet schnell bleibt. Nach dem Hochladen gibt die App den Speicher der großen Kameradatei auf dem Tablet wieder frei.
 
 Berichte, die ohne Internet erstellt werden, legt die App beim nächsten Abgleich automatisch in `Begehungsdokumentation` ab.
