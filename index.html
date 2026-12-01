@@ -434,13 +434,21 @@ textarea.hz-long{resize:none;cursor:text;caret-color:transparent;min-height:44px
   .hz-st button{min-width:38px}
 }
 
+/* ---------- stylus: enlarged text field with keyboard button ---------- */
+input.pen-edit,textarea.pen-edit{min-height:76px!important;font-size:20px!important;line-height:1.4!important;padding:12px 14px!important;border-color:var(--primary)!important;box-shadow:0 0 0 3px var(--primary-soft)!important;background:#fff!important}
+textarea.pen-edit{min-height:160px!important}
+.pen-bar{position:fixed;z-index:400;display:flex;gap:6px;padding:5px;background:#fff;border:1px solid var(--line-strong);border-radius:10px;box-shadow:var(--shadow-lg)}
+.pen-bar .btn{height:40px}
+.notes-ed .ne-kb{height:50px}
+@media (max-width:640px){.notes-ed .ne-kb .lbl{display:none}}
+
 </style>
 </head>
 <body>
 <div id="app"></div>
 <div id="toasts" aria-live="polite"></div>
 <script type="module">
-const APP_VERSION = '01.12.2026 10:25';
+const APP_VERSION = '01.12.2026 10:39';
 // ======================================================================
 // Platform layer: installable offline app (data on the device, sync via OneDrive)
 // ======================================================================
@@ -741,6 +749,7 @@ const ICONS = {
   down: '<path d="M6 9l6 6 6-6"/>',
   pen: '<path d="M3 17c2.5-4 4.5-5 6-2.5S12 18 14 13s3.5-6 7-8"/>',
   arrow: '<path d="M5 19L19 5M19 5h-8M19 5v8"/>',
+  keyboard: '<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>',
   flame: '<path d="M12 22c3.9 0 7-2.9 7-6.8 0-3.2-2-5.6-3.6-7.3-.2 1.7-1.2 2.8-2.4 3.1.5-3.3-.9-6.5-3.8-9-.2 3.6-4.2 6.6-4.2 12.1C5 19.1 8.1 22 12 22z"/><path d="M12 22c-1.7 0-3-1.3-3-3 0-2 1.7-3 2.2-4.8 1.6 1 3.8 2.6 3.8 4.8 0 1.7-1.3 3-3 3z"/>',
   energy: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
   draw: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/><path d="M14 6l4 4"/>',
@@ -865,6 +874,71 @@ function backGuard(onBack) {
   window.addEventListener('popstate', onPop);
   return () => { if (done) return; done = true; window.removeEventListener('popstate', onPop); try { history.back(); } catch { /* ignore */ } };
 }
+
+// ---------- writing with the stylus into normal text fields ----------
+// A pen tap enlarges the field and shows a small bar: "Tastatur" (keyboard instead of handwriting) and "Fertig".
+function showKeyboard(el) {
+  if (!el) return;
+  const vk = navigator.virtualKeyboard;
+  if (vk && typeof vk.show === 'function') {
+    el.setAttribute('virtualkeyboardpolicy', 'manual');
+    if (document.activeElement !== el) el.focus();
+    try { vk.show(); return; } catch { /* fall back below */ }
+  }
+  // older browsers: focusing again from a tap opens the keyboard
+  PenEdit.keep = true;
+  el.blur();
+  setTimeout(() => { el.focus(); PenEdit.keep = false; }, 80);
+}
+const PenEdit = {
+  el: null, bar: null, keep: false,
+  textField(t) {
+    if (!t || t.disabled || t.readOnly) return false;
+    if (t.classList.contains('notes-full') || t.classList.contains('cap')) return false; // have their own large field
+    return t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && /^(text|search|email|tel|url|number)?$/.test(t.getAttribute('type') || ''));
+  },
+  init() {
+    document.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'pen') return;
+      if (this.textField(e.target)) this.open(e.target);
+    }, true);
+    document.addEventListener('focusout', (e) => {
+      if (e.target !== this.el || this.keep) return;
+      setTimeout(() => { if (!this.keep && document.activeElement !== this.el) this.close(); }, 150);
+    }, true);
+    const re = () => this.place();
+    window.addEventListener('resize', re);
+    window.visualViewport?.addEventListener('resize', re);
+    document.addEventListener('scroll', re, true);
+  },
+  open(t) {
+    if (this.el === t) return;
+    this.close();
+    this.el = t;
+    t.classList.add('pen-edit');
+    const stop = (e) => e.preventDefault(); // keep the focus in the field
+    this.bar = h('div', { class: 'pen-bar', onpointerdown: stop, onmousedown: stop },
+      btn('Tastatur', { icon: 'keyboard', sm: true, title: 'Tastatur statt Handschrift', onClick: () => showKeyboard(this.el) }),
+      btn('Fertig', { icon: 'check', sm: true, kind: 'primary', onClick: () => this.done() }));
+    document.body.append(this.bar);
+    requestAnimationFrame(() => { try { t.scrollIntoView({ block: 'nearest' }); } catch { /* ignore */ } this.place(); });
+  },
+  place() {
+    if (!this.el || !this.bar) return;
+    if (!this.el.isConnected) { this.close(); return; }
+    const r = this.el.getBoundingClientRect();
+    const vh = window.visualViewport?.height || window.innerHeight;
+    const bw = this.bar.offsetWidth || 220, bh = this.bar.offsetHeight || 46;
+    this.bar.style.left = Math.max(6, Math.min(r.right - bw, window.innerWidth - bw - 6)) + 'px';
+    this.bar.style.top = (r.bottom + bh + 8 < vh ? r.bottom + 6 : Math.max(6, r.top - bh - 6)) + 'px';
+  },
+  done() { const t = this.el; this.close(); t?.blur(); },
+  close() {
+    if (this.el) { this.el.classList.remove('pen-edit'); this.el.removeAttribute('virtualkeyboardpolicy'); }
+    this.bar?.remove();
+    this.el = null; this.bar = null;
+  },
+};
 
 function confirmBox(title, text, okLabel = 'OK', danger = false) {
   return new Promise((res) => {
@@ -2979,6 +3053,13 @@ class RoomPanel {
   }
 }
 
+// "Tastatur" button: shows the keyboard for a field instead of handwriting (keeps the focus in the field)
+function kbBtn(getEl, cls = '', sm = false) {
+  const b = btn('Tastatur', { icon: 'keyboard', sm, cls, title: 'Tastatur statt Handschrift', onClick: () => showKeyboard(getEl()) });
+  const stop = (e) => e.preventDefault();
+  b.addEventListener('pointerdown', stop); b.addEventListener('mousedown', stop);
+  return b;
+}
 // Large writing field (full screen) – for the stylus: handwriting is turned into text by the tablet.
 function openWriteField({ title, sub, value = '', placeholder = '', onInput, onClose, foot }) {
   const ta = h('textarea', { class: 'notes-full', placeholder, spellcheck: 'true', 'aria-label': title });
@@ -2987,6 +3068,7 @@ function openWriteField({ title, sub, value = '', placeholder = '', onInput, onC
   const ed = h('div', { class: 'notes-ed', role: 'dialog', 'aria-label': title + ' bearbeiten' },
     h('div', { class: 'ne-top' },
       h('div', { class: 'grow ne-title' }, h('div', { class: 't' }, icon('edit'), title), sub ? h('div', { class: 's' }, sub) : null),
+      kbBtn(() => ta, 'ne-kb'),
       btn('Fertig', { icon: 'check', kind: 'primary', cls: 'ne-done', onClick: () => finish() })),
     h('div', { class: 'ne-body' }, ta),
     h('div', { class: 'ne-foot small muted' }, foot || 'Mit dem Stift ins Feld schreiben – die Handschrift wird in Text umgewandelt. Unter dem Text ist immer Platz frei: mit dem Finger nach unten scrollen. Alles wird laufend gespeichert.'));
@@ -3077,6 +3159,7 @@ class PhotoGrid {
       const saver = this.saver(ph);
       const capDone = h('div', { class: 'cap-done' },
         h('span', { class: 'small muted grow' }, 'Mit dem Stift ins Feld schreiben'),
+        kbBtn(() => cap, '', true),
         btn('Fertig', { icon: 'check', sm: true, kind: 'primary', onClick: () => cap.blur() }));
       let card;
       cap.addEventListener('input', () => {
@@ -4790,12 +4873,14 @@ class HeizUI {
       upd = () => {
         const opts = f.t === 'mref' ? hzMeasures().map((m) => [m.id, `${m.label} – ${(m.f?.massnahme || m.f?.befund || '').slice(0, 60)}`]) : f.o.map((o) => [o, o]);
         const v = vals()[f.k] ?? '';
-        const s2 = JSON.stringify(opts) + v;
+        const extra = v && !opts.some(([k]) => k === v) ? v : '';
+        // rebuild the list only when the choices change (a rebuild would reset the shown value)
+        const s2 = JSON.stringify(opts) + '|' + extra;
         if (s2 !== sig) {
           sig = s2;
-          sel.replaceChildren(h('option', { value: '' }, '–'), ...opts.map(([k, l]) => h('option', { value: k }, l)), v && !opts.some(([k]) => k === v) ? h('option', { value: v }, v) : null);
-        }
-        if (document.activeElement !== sel) sel.value = v;
+          sel.replaceChildren(h('option', { value: '' }, '–'), ...opts.map(([k, l]) => h('option', { value: k }, l)), extra ? h('option', { value: extra }, extra) : null);
+          sel.value = v;
+        } else if (document.activeElement !== sel && sel.value !== v) sel.value = v;
       };
     } else if (f.t === 'multi') {
       const box = h('div', { class: 'hz-chips' });
@@ -7063,6 +7148,7 @@ function waitFor(cond, ms) {
 }
 
 async function start() {
+  PenEdit.init();
   bootScreen('App wird gestartet …');
   await PLATFORM.boot();
   Q.load();
