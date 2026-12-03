@@ -141,10 +141,12 @@ Im Reiter **Heizung** (bei Projekten ohne Pläne über den Button „Heizungsopt
 
 Im Reiter **Energieausweis** (bei Projekten ohne Pläne über den Button „Energieausweis“) gibt es zwei Ansichten:
 
-- **Stammdaten:** Baujahr des Gebäudes, Wärmeerzeugung (Art, Brennstoff, Leistung, Baujahr, Fotos …), Warmwasser (Art, Leistung, Speicher …), Fassade und Fenster jeweils „baujahrestypisch“ oder als Freitext. Wärmeerzeuger, Fenstertypen usw. bekommen feste Nummern (WE1, FE1 …). Wärmeerzeuger aus der Heizungsprüfung lassen sich mit einem Knopf übernehmen.
-- **Räume auf den Plänen:** dieselben Räume wie in der Begehung. Je Raum: beheizt/gekühlt mit Art, Beleuchtung, lichte Raumhöhe, abgehängte Decke mit Abhanghöhe, Fenster (Fenstertyp aus den Stammdaten, „keine“ oder abweichend beschrieben), Bemerkung, Fotos und Skizzen. „Übernehmen“ kopiert die Angaben vom zuletzt erfassten Raum. Grau = offen, orange = teilweise, grün = erfasst.
+- **Stammdaten:** Gebäude und Baubeschreibung (Baujahr mit Nachweis, Hauptnutzung, Bauweise, Geschosse, Keller, Dach, Anlagenkonzept), Fotos je Ansicht (Nord, Ost, Süd, West – „entfällt“, wenn angebaut), Aufnahmeprotokoll (Datum, Anwesende, begangene und nicht zugängliche Bereiche, Flächenquelle) und Unterlagen (vorhanden / angefordert / fehlt / entfällt).
+- **Gebäudehülle:** Außenwände, Dach/oberste Geschossdecke, Kellerdecke/Bodenplatte, Fenster und Außentüren – jeweils „baujahrestypisch“ oder Freitext, nachträgliche Dämmung, Datenquelle und Fotos (Übersicht und Detail).
+- **Anlagentechnik:** Wärmeerzeugung, Warmwasser, Lüftung/RLT, Kälteerzeugung und erneuerbare Energien mit Datenquelle und Typenschildfotos. Wärmeerzeuger aus der Heizungsprüfung lassen sich mit einem Knopf übernehmen. Alle Einträge bekommen feste Nummern (AW1, FE1, WE1, RLT1 …).
+- **Räume auf den Plänen:** dieselben Räume wie in der Begehung. Je Raum: Nutzungsprofil nach DIN V 18599-10, beheizt/gekühlt mit Art, Lüftung (Anlage aus den Stammdaten oder Fensterlüftung), Beleuchtung, lichte Raumhöhe, abgehängte Decke, Fenster, Bemerkung, Fotos und Skizzen. „Übernehmen“ kopiert die Angaben vom zuletzt erfassten Raum. Grau = offen, orange = teilweise, grün = erfasst.
 - Fotos und Skizzen des Energieausweises sind getrennt von denen der Begehung. Nutzung und Fläche kommen aus den Raumdaten und gelten für beide.
-- Im Reiter **Bericht** erzeugt **Energieausweis** den Aufnahmebericht (PDF oder Word) mit Stammdaten, Raumliste (Fläche, Höhe, Volumen, Konditionierung, Fenster) sowie Fotos und Skizzen. Kennwerte wie U-Werte ermittelt die Berechnungssoftware.
+- Im Reiter **Bericht** erzeugt **Energieausweis** den Aufnahmebericht (PDF oder Word): Aufnahmeprotokoll, Baubeschreibung mit Ansichten, Unterlagen, Gebäudehülle, Anlagentechnik, Flächen je Nutzungsprofil, Raumlisten, Fotos/Skizzen und Unterschriftsfeld – als Nachweis der Datenaufnahme, z. B. für eine Stichprobenkontrolle. Kennwerte wie U-Werte ermittelt die Berechnungssoftware.
 
 ### Gut zu wissen
 
