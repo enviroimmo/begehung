@@ -331,6 +331,9 @@ body.ne-open{overflow:hidden}
 .or-start{margin-top:22px;padding-top:16px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:10px;align-items:center}
 .rep-mode{max-width:520px;margin:12px 0 4px}
 .rep-mode button{gap:8px}
+.rep-draft{border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--bg-soft,#f6f8fa);padding:10px 12px;margin:4px 0 14px}
+.rep-draft .fld.check{margin:0 0 4px;font-size:15px}
+.rep-draft .fld.check input{width:22px;height:22px}
 .hz .page-inner{max-width:1100px}
 .hz-head{display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap;margin-bottom:10px}
 .hz-head .muted{margin-top:4px;max-width:720px}
@@ -420,7 +423,29 @@ textarea.hz-long{resize:none;cursor:text;caret-color:transparent;min-height:44px
 .hz-matrix{display:flex;flex-direction:column;gap:8px}
 .hz-mrow{border:1px solid var(--line);border-left:4px solid var(--line-strong);border-radius:var(--radius-sm);padding:10px 12px;display:flex;flex-direction:column;gap:7px;background:#fff}
 .hz-mrow[data-st=OK]{border-left-color:#2b9a55}.hz-mrow[data-st=O]{border-left-color:#e07a16}.hz-mrow[data-st=E]{border-left-color:#2563a8}.hz-mrow[data-st=NP]{border-left-color:#7656c4}.hz-mrow[data-st=NA]{border-left-color:#9aa3b0}.hz-mrow[data-st=S]{border-left-color:#d1352a}
-.hz-ref{margin-top:10px}
+.hz-ref{margin-top:10px;display:block;width:100%;text-align:left;border:0;background:transparent;padding:6px 0;min-height:36px;font-size:13.5px;color:var(--muted);cursor:pointer}
+.hz-ref b{color:var(--ink);font-weight:600}
+.hz-ref .go{color:var(--primary);font-weight:700;text-decoration:underline}
+.hz-ref:disabled{cursor:default}
+.hz-lab.jump{background:var(--primary);color:#fff;cursor:pointer;padding:6px 10px;box-shadow:0 1px 2px rgba(0,0,0,.15)}
+.hz-lab.jump::after{content:' ↑';font-weight:800}
+.hz-flash{animation:hzflash 2.2s ease-out}
+@keyframes hzflash{0%,35%{box-shadow:0 0 0 4px #f5b041;background-color:#fff4d6}100%{box-shadow:0 0 0 0 rgba(245,176,65,0)}}
+.hz-ddbtn{flex:0 0 50px;min-height:44px;border:1px solid var(--line-strong);border-radius:var(--radius-sm);background:#fff;display:grid;place-items:center;cursor:pointer;color:var(--primary)}
+.hz-ddbtn .ico{transition:transform .15s ease}
+.hz-f.dd-open .hz-ddbtn{background:var(--primary-soft);border-color:var(--primary)}
+.hz-f.dd-open .hz-ddbtn .ico{transform:rotate(180deg)}
+.hz-dd{border:1px solid var(--line-strong);border-radius:var(--radius-sm);background:#fff;box-shadow:var(--shadow-lg);max-height:min(55vh,480px);overflow:auto;padding:4px;overscroll-behavior:contain}
+.hz-ddi{display:flex;width:100%;align-items:flex-start;gap:10px;text-align:left;border:0;background:transparent;padding:12px;border-radius:8px;font-size:15px;line-height:1.4;cursor:pointer;min-height:50px;color:var(--ink)}
+.hz-ddi:hover,.hz-ddi:active{background:var(--primary-soft)}
+.hz-ddi+.hz-ddi{border-top:1px solid var(--line);border-radius:0}
+.hz-ddi .tx{flex:1;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.hz-ddi .lb{flex:0 0 auto;font-size:12.5px;color:var(--muted);font-weight:700;padding-top:2px;max-width:30%;text-align:right}
+.hz-ddi.on{background:#eef7f0}
+.hz-ddi.on .tx{font-weight:600}
+.hz-ddi.on .tx::before{content:'✓ ';color:var(--st-ok);font-weight:800}
+.hz-ddi.new{color:var(--primary);font-weight:700;align-items:center}
+.hz-ddh{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:600;padding:10px 12px 4px;border-top:1px solid var(--line)}
 .hz-tablewrap{overflow-x:auto}
 .hz-table{width:100%;border-collapse:collapse;font-size:14px}
 .hz-table th{text-align:left;font-size:12.5px;color:var(--muted);font-weight:600;padding:4px 4px}
@@ -463,13 +488,39 @@ textarea.pen-edit{min-height:280px!important;font-size:22px!important}
 .hz-ums{font-size:13px;font-weight:600;padding:5px 10px;border-radius:99px;background:var(--surface-2);color:var(--muted);align-self:center}
 .hz-ums.ok{background:#e6f4ea;color:#1d7a41}.hz-ums.warn{background:#fff3e3;color:#9a5a00}
 
+/* ---------- Energieausweis ---------- */
+.ea-wrap{display:flex;flex-direction:column;height:100%;min-height:0}
+.ea-bar{display:flex;align-items:center;gap:14px;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--surface);flex-wrap:wrap}
+.ea-switch button{gap:8px;min-height:40px;padding:0 14px;white-space:nowrap}
+.ea-binfo{margin-left:auto}
+.ea-host{flex:1;min-height:0;position:relative}
+.ea-host>.page{height:100%}
+.ea-card h2{display:flex;align-items:center;gap:8px;margin-top:0}
+.ea-card h2 .ico{color:var(--primary)}
+.ea-cardhead{align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.ea-cardhead h2{margin:0}
+.ea-empty{margin:2px 0 10px}
+.ea-grid{margin-top:10px}
+.ea-free{margin-top:6px}
+.ea-panel{width:440px}
+.ea-panel .hz-grid{gap:10px 12px;margin-top:0}
+.ea-panel .psec>.h .ico{width:15px;height:15px}
+.ea-rinfo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px}
+.ea-kv{display:flex;flex-direction:column;font-size:13px}
+.ea-kv span{color:var(--muted)}
+.ea-kv b{font-size:15px}
+.badge.ea-st-offen{background:#eef0f3;color:var(--muted)}
+.badge.ea-st-teil{background:#fdf0e1;color:#9a5b0a}
+.badge.ea-st-voll{background:#e3f4ea;color:#1f7a42}
+@media (max-width:760px){.ea-panel{width:auto}.ea-binfo{margin-left:0}}
+
 </style>
 </head>
 <body>
 <div id="app"></div>
 <div id="toasts" aria-live="polite"></div>
 <script type="module">
-const APP_VERSION = '01.12.2026 23:07';
+const APP_VERSION = '03.12.2026 19:45';
 // ======================================================================
 // Platform layer: installable offline app (data on the device, sync via OneDrive)
 // ======================================================================
@@ -773,6 +824,10 @@ const ICONS = {
   keyboard: '<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>',
   flame: '<path d="M12 22c3.9 0 7-2.9 7-6.8 0-3.2-2-5.6-3.6-7.3-.2 1.7-1.2 2.8-2.4 3.1.5-3.3-.9-6.5-3.8-9-.2 3.6-4.2 6.6-4.2 12.1C5 19.1 8.1 22 12 22z"/><path d="M12 22c-1.7 0-3-1.3-3-3 0-2 1.7-3 2.2-4.8 1.6 1 3.8 2.6 3.8 4.8 0 1.7-1.3 3-3 3z"/>',
   energy: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+  home: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
+  drop: '<path d="M12 3c3.5 4.4 6 7.9 6 11a6 6 0 0 1-12 0c0-3.1 2.5-6.6 6-11z"/>',
+  window: '<rect x="4" y="3" width="16" height="18" rx="1"/><path d="M12 3v18M4 12h16"/>',
+  copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/>',
   draw: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/><path d="M14 6l4 4"/>',
 };
 function icon(name) {
@@ -876,7 +931,9 @@ function modal({ title, body, actions = [], wide = false, onClose, closable = tr
     actions.length ? foot : null,
   );
   bg.append(form);
-  bg.addEventListener('pointerdown', (e) => { if (e.target === bg && closable) close(); });
+  // close on a tap that starts and ends beside the dialog (on the click, not on touch-down,
+  // so the tap cannot reach the page underneath)
+  bg.addEventListener('click', (e) => { if (e.target === bg && closable && tapBegan(e, bg) && _tapStart?.el === bg) close(); });
   document.body.append(bg);
   _modals.push(api);
   try { form.querySelector('[autofocus]')?.focus(); } catch { /* ignore */ }
@@ -916,6 +973,36 @@ const KB_LAYOUT = {
     ['ABC', 'SPACE', 'LEFT', 'RIGHT', 'DONE'],
   ],
 };
+// ---------- taps and layout changes ----------
+// Android sends the click of a tap to whatever lies under the finger or pen when the tap ends.
+// If the page changes during the tap (keyboard closes, a field shrinks), the click lands on the
+// element that moved there – e.g. the header of a card, which then opens or closes.
+let _tapStart = null;
+document.addEventListener('pointerdown', (e) => { _tapStart = { el: e.target, at: Date.now() }; }, true);
+// true if the click belongs to a tap that began on el (keyboard and script clicks always count)
+function tapBegan(e, el) {
+  if (!e || !e.isTrusted || e.detail === 0 || !_tapStart || Date.now() - _tapStart.at > 2500) return true;
+  return el.contains(_tapStart.el);
+}
+// run fn once the current tap is over: pointer lifted and its click delivered
+function afterTap(pointerId, fn) {
+  let done = false, t = 0;
+  const clear = () => {
+    document.removeEventListener('pointerup', onUp, true);
+    document.removeEventListener('pointercancel', onCancel, true);
+    document.removeEventListener('click', onClick, true);
+    clearTimeout(t);
+  };
+  const run = () => { if (done) return; done = true; clear(); setTimeout(fn, 0); };
+  const onUp = (e) => { if (e.pointerId !== pointerId) return; clearTimeout(t); t = setTimeout(run, 350); };
+  const onCancel = (e) => { if (e.pointerId === pointerId) run(); };
+  const onClick = () => run();
+  document.addEventListener('pointerup', onUp, true);
+  document.addEventListener('pointercancel', onCancel, true);
+  document.addEventListener('click', onClick, true);
+  t = setTimeout(run, 4000);
+}
+
 const AppKeyboard = {
   box: null, el: null, layer: 'abc', shift: 0, keepMode: null,
   text(el) { return el && (el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && /^(text|search|email|tel|url)?$/.test(el.getAttribute('type') || ''))) && !el.readOnly && !el.disabled; },
@@ -974,7 +1061,11 @@ const AppKeyboard = {
   render() {
     this.keys.replaceChildren(...KB_LAYOUT[this.layer].map((row) => h('div', { class: 'kb-row' }, row.map((k) => {
       const b = h('button', { type: 'button', class: 'kb-k k-' + k.toLowerCase().replace(/[^a-z]/g, '') + (k.length > 1 && /^[A-Z]+$/.test(k) ? ' fn' : '') + (k === 'SHIFT' && this.shift ? ' on' + (this.shift === 2 ? ' lock' : '') : ''), 'data-k': k }, this.label(k));
-      b.addEventListener('pointerdown', (e) => { e.preventDefault(); b.classList.add('down'); this.press(k); if (k === 'BS') this.repeat(k); });
+      // keys that close the keyboard act on the click: closing on touch-down would hand the
+      // tap to whatever lies under the keyboard
+      const late = () => k === 'DONE' || (k === 'ENTER' && this.el?.tagName !== 'TEXTAREA');
+      b.addEventListener('pointerdown', (e) => { e.preventDefault(); b.classList.add('down'); if (late()) return; this.press(k); if (k === 'BS') this.repeat(k); });
+      b.addEventListener('click', () => { if (late()) this.press(k); });
       const up = () => { b.classList.remove('down'); clearTimeout(this.rt); clearInterval(this.ri); };
       b.addEventListener('pointerup', up); b.addEventListener('pointerleave', up); b.addEventListener('pointercancel', up);
       return b;
@@ -1064,8 +1155,11 @@ const PenEdit = {
   },
   init() {
     document.addEventListener('pointerdown', (e) => {
-      if (e.pointerType !== 'pen') return;
-      if (this.textField(e.target)) this.open(e.target);
+      if (e.pointerType !== 'pen' || !this.textField(e.target)) return;
+      const t = e.target;
+      if (this.el === t) return;
+      // enlarge only after the tap: a jump in the layout during the tap sends its click elsewhere
+      afterTap(e.pointerId, () => { if (t.isConnected && this.textField(t)) this.open(t); });
     }, true);
     document.addEventListener('focusout', (e) => {
       if (e.target !== this.el || this.keep) return;
@@ -1470,8 +1564,8 @@ const PQ = {
 // ======================================================================
 const S = {
   projects: new Map(), projectsLoaded: false, projectsSlow: false,
-  pid: null, plans: new Map(), rooms: new Map(), photos: new Map(), heiz: new Map(),
-  loaded: { plans: false, rooms: false, photos: false, heiz: false }, slow: false,
+  pid: null, plans: new Map(), rooms: new Map(), photos: new Map(), heiz: new Map(), ea: new Map(),
+  loaded: { plans: false, rooms: false, photos: false, heiz: false, ea: false }, slow: false,
   unsubs: [],
 };
 const project = () => (S.pid ? S.projects.get(S.pid) : null);
@@ -1496,6 +1590,7 @@ function mapFor(path) {
     if (p[2] === 'rooms') return ['rooms', S.rooms, p[3]];
     if (p[2] === 'photos') return ['photos', S.photos, p[3]];
     if (p[2] === 'heiz') return ['heiz', S.heiz, p[3]];
+    if (p[2] === 'ea') return ['ea', S.ea, p[3]];
   }
   return [null, null, null];
 }
@@ -1541,13 +1636,14 @@ function subscribeProjects() {
 function openProjectData(pid) {
   closeProjectData();
   S.pid = pid;
-  S.loaded = { plans: false, rooms: false, photos: false, heiz: false };
+  S.loaded = { plans: false, rooms: false, photos: false, heiz: false, ea: false };
   const base = `projects/${pid}`;
   const slow = (v) => { S.slow = v; emit('project'); };
   S.unsubs.push(subscribeCollection(base + '/plans', (m) => { S.plans = m; S.loaded.plans = true; }, 'plans', slow));
   S.unsubs.push(subscribeCollection(base + '/rooms', (m) => { S.rooms = m; S.loaded.rooms = true; }, 'rooms', slow));
   S.unsubs.push(subscribeCollection(base + '/photos', (m) => { S.photos = m; S.loaded.photos = true; }, 'photos', slow));
   S.unsubs.push(subscribeCollection(base + '/heiz', (m) => { S.heiz = m; S.loaded.heiz = true; }, 'heiz', slow));
+  S.unsubs.push(subscribeCollection(base + '/ea', (m) => { S.ea = m; S.loaded.ea = true; }, 'ea', slow));
   // once all data is there: give older photos (from before fixed numbers) their fixed number
   const offFix = onData(() => {
     if (S.pid !== pid) { offFix(); return; }
@@ -1560,7 +1656,7 @@ function openProjectData(pid) {
 function closeProjectData() {
   for (const u of S.unsubs) { try { u(); } catch { /* ignore */ } }
   S.unsubs = [];
-  S.pid = null; S.plans = new Map(); S.rooms = new Map(); S.photos = new Map(); S.heiz = new Map();
+  S.pid = null; S.plans = new Map(); S.rooms = new Map(); S.photos = new Map(); S.heiz = new Map(); S.ea = new Map();
   PlanSrc.reset();
 }
 
@@ -1893,7 +1989,7 @@ class PlanViewer {
       if (!r.pts || r.pts.length < 3) continue;
       if (this.draft?.type === 'edit' && r.id === editId) continue;
       const pts = r.pts.map(([x, y]) => [x * this.W, y * this.H]);
-      const cls = 'room ' + roomVisualClass(r) + (r.id === sel ? ' sel' : '') + (editId && r.id === editId ? ' dim' : '');
+      const cls = 'room ' + (this.cb.visual || roomVisualClass)(r) + (r.id === sel ? ' sel' : '') + (editId && r.id === editId ? ' dim' : '');
       const poly = s('polygon', { points: pts.map((p) => p[0].toFixed(2) + ',' + p[1].toFixed(2)).join(' '), class: cls, 'data-id': r.id });
       if (r.id === sel) selEl = poly; else this.gRooms.append(poly);
       const [lx, ly] = labelPoint(pts);
@@ -2398,7 +2494,8 @@ function showTab(tab) {
   const tabsEl = h('div', { class: 'tabs' });
   const renderTabs = () => {
     const withHeiz = tab === 'heiz' || S.plans.size > 0 || S.heiz.size > 0;
-    const tabs = [['plan', 'Pläne', 'map'], ['rooms', 'Räume', 'list'], withHeiz ? ['heiz', 'Heizung', 'flame'] : null, ['report', 'Bericht', 'report'], ['settings', 'Projekt', 'settings']].filter(Boolean);
+    const withEa = tab === 'ea' || S.plans.size > 0 || S.ea.size > 0;
+    const tabs = [['plan', 'Pläne', 'map'], ['rooms', 'Räume', 'list'], withHeiz ? ['heiz', 'Heizung', 'flame'] : null, withEa ? ['ea', 'Energieausweis', 'energy'] : null, ['report', 'Bericht', 'report'], ['settings', 'Projekt', 'settings']].filter(Boolean);
     const sig = tabs.map((t) => t[0]).join();
     if (tabsEl.dataset.sig === sig) return;
     tabsEl.dataset.sig = sig;
@@ -2416,7 +2513,7 @@ function showTab(tab) {
   const banner = RT.canWrite === false ? h('div', { class: 'banner' }, 'Nur Lesezugriff – Änderungen werden nicht gespeichert.') : null;
   setScreen(top, main, banner);
   App.cleanup.push(onData((k) => {
-    if (k.has('plans') || k.has('heiz')) renderTabs();
+    if (k.has('plans') || k.has('heiz') || k.has('ea')) renderTabs();
     if (k.has('projects')) {
       if (!S.projects.has(S.pid) && S.projectsLoaded) { toast('Das Projekt wurde gelöscht.'); showHome(); return; }
       const cur = S.projects.get(S.pid);
@@ -2428,6 +2525,7 @@ function showTab(tab) {
   if (tab === 'plan') renderPlanTab(main);
   else if (tab === 'rooms') renderRoomsTab(main);
   else if (tab === 'heiz') renderHeizTab(main);
+  else if (tab === 'ea') renderEaTab(main);
   else if (tab === 'report') renderReportTab(main);
   else renderSettingsTab(main);
 }
@@ -2602,6 +2700,11 @@ function deleteRoomData(room, silent) {
     if (ph.assetId) RT.assets?.delete(ph.assetId).catch(() => {});
   }
   for (const p of PQ.forRoom(room.id)) PQ.remove(p.id);
+  // energy certificate data and photos of the room
+  const eaKey = 'ea:' + eaRoomDocId(room.id);
+  for (const ph of [...S.photos.values()].filter((p) => p.roomId === eaKey)) deletePhoto(ph);
+  for (const p of PQ.forRoom(eaKey)) PQ.remove(p.id);
+  if (S.ea.has(eaRoomDocId(room.id))) removeDoc(`projects/${S.pid}/ea/${eaRoomDocId(room.id)}`);
   removeDoc(`projects/${S.pid}/rooms/${room.id}`);
   if (!silent) toast('Raum gelöscht.');
 }
@@ -2664,12 +2767,15 @@ function roomDialog({ room, defaults = {}, title, onSave, onDelete, onCancel }) 
 // ======================================================================
 // Plan tab: toolbar + viewer + room panel
 // ======================================================================
-function renderPlanTab(main) {
+// cfg.ea: the same plans and rooms for the energy certificate (own room panel, colours and progress)
+function renderPlanTab(main, cfg = {}) {
+  const ea = !!cfg.ea;
+  const myTab = App.tab;
   const st = App.plan;
   const plans = plansSorted();
   if (!S.loaded.plans && !plans.length) {
     main.append(h('div', { class: 'page' }, h('div', { class: 'empty' }, h('div', { class: 'spinner', style: { margin: '0 auto 12px' } }), S.slow ? 'Daten sind gerade nicht erreichbar.' : 'Pläne werden geladen …')));
-    const off = onData((k) => { if (k.has('plans') || k.has('project')) { off(); if (App.tab === 'plan' && App.view === 'project') showTab('plan'); } });
+    const off = onData((k) => { if (k.has('plans') || k.has('project')) { off(); if (App.tab === myTab && App.view === 'project') showTab(myTab); } });
     App.cleanup.push(off);
     return;
   }
@@ -2679,14 +2785,15 @@ function renderPlanTab(main) {
       h('div', null, `Lade Grundrisse als PDF (auch mehrseitig) oder als Bild hoch. Bis ${PLATFORM.maxPlanMB} MB pro Datei.`),
       h('div', { style: { marginTop: '14px' } }, planUploadBtn('Pläne hochladen', { kind: 'primary' })),
       h('div', { class: 'small', style: { marginTop: '14px' } }, 'Am PC kannst du die Dateien auch einfach hierher ziehen. Auf dem Tablet erscheinen dieselben Pläne und Räume automatisch.'),
-      h('div', { class: 'or-start' },
-        h('div', { class: 'small muted' }, 'Oder ohne Plan starten:'),
-        h('div', { class: 'row', style: { justifyContent: 'center' } },
-          btn('Energieausweis', { icon: 'energy', onClick: () => toast('Der Energieausweis folgt in einem späteren Update.', '', 4000) }),
-          btn('Heizungsoptimierung', { icon: 'flame', onClick: () => showTab('heiz') }))));
+      ea ? h('div', { class: 'small muted', style: { marginTop: '10px' } }, 'Die Räume zeichnest du auf den Plänen ein – dieselben Räume gelten für Begehung und Energieausweis. Die Stammdaten kannst du schon jetzt erfassen.')
+        : h('div', { class: 'or-start' },
+          h('div', { class: 'small muted' }, 'Oder ohne Plan starten:'),
+          h('div', { class: 'row', style: { justifyContent: 'center' } },
+            btn('Energieausweis', { icon: 'energy', onClick: () => showTab('ea') }),
+            btn('Heizungsoptimierung', { icon: 'flame', onClick: () => showTab('heiz') }))));
     dropZone(card, /pdf|png|jpe?g|webp/i, (f) => uploadPlans(f));
     main.append(h('div', { class: 'page' }, h('div', { class: 'page-inner' }, card)));
-    const off = onData((k) => { if (k.has('plans')) { off(); if (App.tab === 'plan' && App.view === 'project') showTab('plan'); } });
+    const off = onData((k) => { if (k.has('plans')) { off(); if (App.tab === myTab && App.view === 'project') showTab(myTab); } });
     App.cleanup.push(off);
     return;
   }
@@ -2707,7 +2814,7 @@ function renderPlanTab(main) {
   const prevB = btn('', { icon: 'left', sm: true, alt: 'Vorherige Seite', onClick: () => stepPage(-1) });
   const nextB = btn('', { icon: 'right', sm: true, alt: 'Nächste Seite', onClick: () => stepPage(1) });
   const modeBtns = {
-    view: btn('Begehen', { icon: 'hand', sm: true, title: 'Raum antippen, um Daten zu erfassen', onClick: () => setMode('view') }),
+    view: btn(ea ? 'Erfassen' : 'Begehen', { icon: 'hand', sm: true, title: 'Raum antippen, um Daten zu erfassen', onClick: () => setMode('view') }),
     rect: btn('Rechteck', { icon: 'rect', sm: true, title: 'Raum als Rechteck zeichnen', onClick: () => setMode('rect') }),
     poly: btn('Polygon', { icon: 'poly', sm: true, title: 'Raum als Polygon zeichnen', onClick: () => setMode('poly') }),
   };
@@ -2725,7 +2832,11 @@ function renderPlanTab(main) {
   const hint = h('div', { class: 'pv-hint hidden' });
   const progress = h('div', { class: 'legend' });
   const hud = h('div', { class: 'pv-hud' },
-    h('div', { class: 'legend' },
+    ea ? h('div', { class: 'legend' },
+      h('span', null, h('i', { class: 'stdot', style: { background: 'var(--st-offen)' } }), 'offen'),
+      h('span', null, h('i', { class: 'stdot', style: { background: 'var(--st-mangel)' } }), 'teilweise'),
+      h('span', null, h('i', { class: 'stdot', style: { background: 'var(--st-ok)' } }), 'erfasst'))
+      : h('div', { class: 'legend' },
       h('span', null, h('i', { class: 'stdot', style: { background: 'var(--st-offen)' } }), 'offen'),
       h('span', null, h('i', { class: 'stdot', style: { background: 'var(--st-ok)' } }), 'begangen'),
       h('span', null, h('i', { class: 'stdot', style: { background: 'var(--st-mangel)' } }), 'Mangel'),
@@ -2752,6 +2863,7 @@ function renderPlanTab(main) {
   const viewer = new PlanViewer(pvMain, {
     rooms: pageRooms,
     selectedId: () => st.roomId,
+    visual: ea ? eaRoomVisual : null,
     onTap: (id) => {
       if (viewer.mode === 'edit') return;
       selectRoom(id);
@@ -2794,6 +2906,11 @@ function renderPlanTab(main) {
   // ---------- behaviour ----------
   function updateProgress() {
     const all = pageRooms();
+    if (ea) {
+      const done = all.filter((r) => eaRoomState(r.id) === 'voll').length;
+      progress.textContent = all.length ? `${done}/${all.length} Räume für den Energieausweis erfasst` : 'Noch keine Räume auf dieser Seite – „Rechteck“ oder „Polygon“ wählen';
+      return;
+    }
     const done = all.filter((r) => r.status === 'begangen' || r.status === 'nz').length;
     const m = all.reduce((n, r) => n + (r.maengel?.length || 0), 0);
     progress.textContent = all.length ? `${done}/${all.length} Räume erfasst · ${m} Mängel` : 'Noch keine Räume auf dieser Seite – „Rechteck“ oder „Polygon“ wählen';
@@ -2876,7 +2993,7 @@ function renderPlanTab(main) {
     if (st.roomId) {
       panelHost.classList.remove('hidden');
       if (!App.panel || App.panel.roomId !== st.roomId) {
-        App.panel = new RoomPanel(st.roomId, {
+        App.panel = new (ea ? EaRoomPanel : RoomPanel)(st.roomId, {
           close: () => selectRoom(null),
           editMeta: () => editRoomMeta(st.roomId),
           editShape: () => { const r = S.rooms.get(st.roomId); if (r) setMode('edit', { room: r }); },
@@ -2896,8 +3013,8 @@ function renderPlanTab(main) {
     const all = roomsSorted();
     const i = all.findIndex((r) => r.id === st.roomId);
     const rest = [...all.slice(i + 1), ...all.slice(0, Math.max(0, i))];
-    const n = rest.find((r) => r.status !== 'begangen' && r.status !== 'nz');
-    if (!n) { toast('Alle Räume sind erfasst. 🎉', 'ok'); return; }
+    const n = rest.find((r) => (ea ? eaRoomState(r.id) !== 'voll' : r.status !== 'begangen' && r.status !== 'nz'));
+    if (!n) { toast(ea ? 'Alle Räume sind für den Energieausweis erfasst. 🎉' : 'Alle Räume sind erfasst. 🎉', 'ok'); return; }
     goPage(n.planId, n.page || 0, n.id);
   }
   function editRoomMeta(id) {
@@ -2964,7 +3081,7 @@ function renderPlanTab(main) {
   App.cleanup.push(() => document.removeEventListener('keydown', onKey));
   App.cleanup.push(onData((k) => {
     if (k.has('plans')) {
-      if (!S.plans.has(st.planId)) { showTab('plan'); return; }
+      if (!S.plans.has(st.planId)) { showTab(myTab); return; }
       fillSelect(); updateModeButtons();
     }
     if (k.has('rooms')) {
@@ -2973,7 +3090,8 @@ function renderPlanTab(main) {
       if (viewer.mode !== 'edit' || k.has('plans')) viewer.redraw(); else viewer.redraw();
       updateProgress();
     }
-    if (App.panel && (k.has('rooms') || k.has('photos') || k.has('projects') || k.has('pending'))) App.panel.refresh();
+    if (ea && k.has('ea')) { viewer.redraw(); updateProgress(); }
+    if (App.panel && (k.has('rooms') || k.has('photos') || k.has('projects') || k.has('pending') || k.has('ea'))) App.panel.refresh();
   }));
 
   fillSelect();
@@ -3301,7 +3419,7 @@ async function addPhotosFor(key, files) {
         try { full = new Blob([await f.arrayBuffer()], { type: f.type || 'image/jpeg' }); } catch (e) { console.warn('original', e); }
       }
       // fixed number from the moment the photo is taken: F001 … (heating checklist) or Foto 1, 2 … per room
-      const num = hzIsKey(key) ? { hzNo: hzNextNo('foto') } : S.rooms.has(key) ? { no: roomNextNo(key, 'foto') } : {};
+      const num = hzIsKey(key) ? { hzNo: hzNextNo('foto') } : S.rooms.has(key) ? { no: roomNextNo(key, 'foto') } : eaIsKey(key) ? { no: eaNextNo(key, 'foto') } : {};
       await PQ.add({ id: uid('ph'), pid: S.pid, roomId: key, blob: pr.blob, full, fullType: full ? full.type : null, caption: '', ts: Date.now(), w: pr.w, h: pr.h, ...num });
       n++;
     } catch (e) {
@@ -4080,7 +4198,7 @@ async function openPhotoDraw(ph, { onSaved, roomId } = {}) {
       const { blob, w: ow, h: oh } = await render(0.9, finalW, finalH, left, top);
       const res = await withTimeout(RT.assets.upload(blob, { type: 'image/jpeg' }), 120000, 'Speichern dauert zu lange');
       const data = { assetId: res.id, strokes: encStrokes(left, top), editedAt: Date.now(), w: ow, h: oh, h0: minH, sheetW: finalW, sheetH: finalH, v: 2, bytes: res.sizeBytes || blob.size };
-      if (ph.isNew) saveDoc(`projects/${S.pid}/photos/${uid('ph')}`, { roomId, caption: 'Skizze', ts: Date.now(), sketch: true, ...(hzIsKey(roomId) ? { hzNo: hzNextNo('foto') } : S.rooms.has(roomId) ? { no: roomNextNo(roomId, 'skizze') } : {}), ...data });
+      if (ph.isNew) saveDoc(`projects/${S.pid}/photos/${uid('ph')}`, { roomId, caption: 'Skizze', ts: Date.now(), sketch: true, ...(hzIsKey(roomId) ? { hzNo: hzNextNo('foto') } : S.rooms.has(roomId) ? { no: roomNextNo(roomId, 'skizze') } : eaIsKey(roomId) ? { no: eaNextNo(roomId, 'skizze') } : {}), ...data });
       else {
         patchDoc(`projects/${S.pid}/photos/${ph.id}`, data);
         if (ph.assetId) RT.assets.delete(ph.assetId).catch(() => {});
@@ -4605,7 +4723,7 @@ const HZ_MATRIX2 = [
 ];
 const HZ_MASS = [
   { k: 'befund', t: 'long', l: 'Ist-Befund / Beleg' },
-  { k: 'massnahme', t: 'long', l: 'Maßnahme' },
+  { k: 'massnahme', t: 'long', l: 'Maßnahme', pick: 1 },
   { k: 'ziel', t: 'text', l: 'Ziel / Prüfkriterium / Rückfallwert', w: 1 },
   { k: 'einstufung', t: 'sel', l: 'Einstufung', o: ['Optimierung nach § 60b (Frist 1 Jahr)', 'Optimierung', 'gesetzliche Pflicht (andere Vorschrift)', 'Empfehlung'] },
   { k: 'prio', t: 'sel', l: 'Priorität', o: ['hoch', 'mittel', 'gering'] },
@@ -4693,6 +4811,23 @@ const HZ_BY_ID = new Map();
 for (const sec of HZ_SECTIONS) HZ_BY_ID.set(sec.id, sec);
 const hzSecDef = (id) => HZ_BY_ID.get(id);
 const hzGroupDef = (kind) => HZ_SECTIONS.find((x) => x.group?.kind === kind);
+// texts of one field already used in this project by items of the same kind (e.g. measures),
+// most recently used first; texts only this item uses are left out (they are already in its field)
+function hzPickTexts(docId, k) {
+  const it = hzDoc(docId);
+  if (!it?.kind) return [];
+  const map = new Map();
+  for (const x of hzItems(it.kind)) {
+    const t = String(x.f?.[k] || '').trim();
+    if (!t) continue;
+    const e = map.get(t) || { text: t, ids: [], last: 0 };
+    e.ids.push(x.id);
+    e.last = Math.max(e.last, x.order || 0);
+    map.set(t, e);
+  }
+  return [...map.values()].filter((e) => e.ids.some((id) => id !== docId)).sort((a, b) => b.last - a.last)
+    .map((e) => ({ ...e, labels: e.ids.map((id) => hzLabel(id)).filter(Boolean) }));
+}
 function hzItems(kind, parent) {
   return [...S.heiz.values()].filter((x) => x.kind === kind && (parent === undefined || x.parent === parent)).sort((a, b) => (a.order || 0) - (b.order || 0));
 }
@@ -4978,6 +5113,12 @@ class HeizUI {
     this.ups = new Set();
     this.open = hzOpenSet();
     this.el = h('div', { class: 'page hz' });
+    // a click whose tap began somewhere else (the page moved under the pen or finger during the
+    // tap) must not press a button here – it would open or close cards or set a status
+    this.el.addEventListener('click', (e) => {
+      const b = e.target.closest?.('button');
+      if (b && this.el.contains(b) && !tapBegan(e, b)) { e.preventDefault(); e.stopPropagation(); }
+    }, true);
     this.inner = h('div', { class: 'page-inner' });
     this.el.append(this.inner);
     this.build();
@@ -5048,10 +5189,10 @@ class HeizUI {
       if (o) { this.open.add(s.id); ensure(); requestAnimationFrame(() => $$('textarea.hz-long', card).forEach(hzAutoH)); } else this.open.delete(s.id);
       hzSaveOpen(this.open);
     };
-    const head = h('button', { type: 'button', class: 'hz-sh', onclick: () => setOpen(!card.classList.contains('open')) },
+    const head = h('button', { type: 'button', class: 'hz-sh', onclick: (e) => { if (tapBegan(e, head)) setOpen(!card.classList.contains('open')); } },
       icon('down'), h('span', { class: 'grow t' }, s.t, h('small', null, s.form || '')), marks, prog);
     card.append(head, body);
-    const chip = h('button', { type: 'button', class: 'hz-chip', onclick: () => { setOpen(true); setTimeout(() => card.scrollIntoView({ behavior: 'smooth', block: 'start' }), 30); } }, s.t.split(/ und | – |,/)[0]);
+    const chip = h('button', { type: 'button', class: 'hz-chip', onclick: (e) => { if (!tapBegan(e, chip)) return; setOpen(true); setTimeout(() => card.scrollIntoView({ behavior: 'smooth', block: 'start' }), 30); } }, s.t.split(/ und | – |,/)[0]);
     this.nav.append(chip);
     this.up(() => {
       const vis = !s.show || s.show();
@@ -5195,17 +5336,54 @@ class HeizUI {
         if (document.activeElement !== note && note.value !== v) note.value = v;
       };
     } else if (f.t === 'long') {
-      const ta = h('textarea', { class: 'hz-long', readonly: true, rows: 2, placeholder: 'Antippen zum Schreiben …' });
-      const open = () => {
+      const ta = h('textarea', { class: 'hz-long', readonly: true, rows: 2, placeholder: f.pick ? 'Antippen: aus dem Projekt wählen oder neu schreiben …' : 'Antippen zum Schreiben …' });
+      const write = () => {
         if (ro) return;
         const start = vals()[f.k] || '';
         const sv = debounce((v) => save(v), 700);
         openWriteField({ title: f.l, sub: this.where(docId, def), value: start, onInput: (v) => sv(v), onClose: (v) => { if (v !== start) sv.flush(v); ta.value = v; } });
       };
-      ta.addEventListener('click', open);
-      ta.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
-      wrap.append(label, ta);
-      upd = () => { const v = vals()[f.k] || ''; if (ta.value !== v) ta.value = v; hzAutoH(ta); };
+      let open = write;
+      if (f.pick) {
+        // dropdown: texts already used in this project (one tap) or write a new one
+        const dd = h('div', { class: 'hz-dd hidden' });
+        let offDown = null;
+        const closeDD = () => { dd.classList.add('hidden'); dd.replaceChildren(); wrap.classList.remove('dd-open'); offDown?.(); offDown = null; };
+        const openDD = () => {
+          const list = hzPickTexts(docId, f.k);
+          if (!list.length) { write(); return; }
+          const cur = (vals()[f.k] || '').trim();
+          dd.replaceChildren(
+            h('button', { type: 'button', class: 'hz-ddi new', onclick: () => { closeDD(); write(); } }, icon('edit'), h('span', { class: 'tx' }, cur ? 'Text bearbeiten oder neu schreiben' : 'Neuen Text schreiben')),
+            h('div', { class: 'hz-ddh' }, 'In diesem Projekt verwendet'),
+            ...list.map((x) => h('button', { type: 'button', class: 'hz-ddi' + (x.text === cur ? ' on' : ''), onclick: () => {
+              closeDD();
+              if (x.text !== cur) { save(x.text); ta.value = x.text; hzAutoH(ta); }
+            } }, h('span', { class: 'tx' }, x.text), h('span', { class: 'lb' }, x.labels.join(', ')))));
+          dd.classList.remove('hidden');
+          wrap.classList.add('dd-open');
+          const onDown = (e) => { if (!wrap.contains(e.target)) closeDD(); };
+          // closes on the click (not on touch-down), so the tap still reaches what was under the finger
+          setTimeout(() => { if (wrap.classList.contains('dd-open')) document.addEventListener('click', onDown, true); }, 0);
+          offDown = () => document.removeEventListener('click', onDown, true);
+          requestAnimationFrame(() => dd.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
+        };
+        open = () => { if (ro) return; if (wrap.classList.contains('dd-open')) closeDD(); else openDD(); };
+        const caret = h('button', { type: 'button', class: 'hz-ddbtn', title: 'Aus dem Projekt wählen', 'aria-label': 'Aus dem Projekt wählen', disabled: ro, onclick: () => open() }, icon('down'));
+        ta.addEventListener('click', open);
+        wrap.append(label, h('div', { class: 'hz-in' }, ta, caret), dd);
+        upd = () => {
+          const v = vals()[f.k] || '';
+          if (ta.value !== v) ta.value = v;
+          hzAutoH(ta);
+          caret.classList.toggle('hidden', !hzPickTexts(docId, f.k).length);
+        };
+      } else {
+        ta.addEventListener('click', open);
+        wrap.append(label, ta);
+        upd = () => { const v = vals()[f.k] || ''; if (ta.value !== v) ta.value = v; hzAutoH(ta); };
+      }
+      ta.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } if (e.key === 'Escape' && wrap.classList.contains('dd-open')) open(); });
     } else if (f.t === 'chk') {
       return this.check(docId, def, f, c, base);
     } else if (f.t === 'rows') {
@@ -5242,7 +5420,7 @@ class HeizUI {
     const cur = () => (isPlain(vals()[f.k]) ? vals()[f.k] : {});
     const ro = this.readOnly();
     const setSt = (st) => hzSetField(docId, f.k, { ...cur(), st: cur().st === st ? '' : st, ts: Date.now() }, base);
-    const seg = h('div', { class: 'hz-st' }, Object.entries(HZ_ST).map(([k, v]) => h('button', { type: 'button', class: 'st-' + k, 'data-v': k, title: v.t, disabled: ro, onclick: () => setSt(k) }, k)));
+    const seg = h('div', { class: 'hz-st' }, Object.entries(HZ_ST).map(([k, v]) => h('button', { type: 'button', class: 'st-' + k, 'data-v': k, title: v.t, disabled: ro, onclick: (e) => { if (tapBegan(e, e.currentTarget)) setSt(k); } }, k)));
     const sugEl = h('div', { class: 'hz-sug hidden' });
     const note = h('textarea', { class: 'hz-long', readonly: true, rows: 1, placeholder: 'Befund / Beleg – antippen zum Schreiben …' });
     const key = 'hz:' + docId + ':' + f.k;
@@ -5260,7 +5438,7 @@ class HeizUI {
       fileBtn('', { icon: 'image', sm: true, alt: 'Aus Galerie', accept: 'image/*', multiple: true, check: () => !ro && canAddPhoto(), onFiles: async (fl) => { await addPhotosFor(key, fl); grid.render(true); } }),
       btn('Maßnahme', { icon: 'plus', sm: true, disabled: ro, onClick: () => this.addMeasure({ ref: key, befund: [this.where(docId, def), f.l].filter(Boolean).join(' – ') + (cur().note ? ': ' + cur().note : ''), st: cur().st }) }),
       mlinks);
-    const wrap = h('div', { class: 'hz-f t-chk wide' },
+    const wrap = h('div', { class: 'hz-f t-chk wide', 'data-ref': key },
       h('div', { class: 'hz-chk' },
         h('div', { class: 'hz-chk-top' }, h('div', { class: 'grow hz-l' }, f.l, f.ref ? h('span', { class: 'ref' }, f.ref) : null), seg),
         f.hint ? h('div', { class: 'hz-hint small muted' }, f.hint) : null,
@@ -5349,7 +5527,7 @@ class HeizUI {
     const toggle = (o) => { card.classList.toggle('open', o); if (o) { this.open.add(id); ensure(); requestAnimationFrame(() => $$('textarea.hz-long', card).forEach(hzAutoH)); } else this.open.delete(id); hzSaveOpen(this.open); };
     const ro = this.readOnly();
     const head = h('div', { class: 'hz-ih' },
-      h('button', { type: 'button', class: 'hz-it', onclick: () => toggle(!card.classList.contains('open')) }, icon('down'), lab, title),
+      h('button', { type: 'button', class: 'hz-it', onclick: (e) => { if (tapBegan(e, e.currentTarget)) toggle(!card.classList.contains('open')); } }, icon('down'), lab, title),
       g.copy ? btn('', { icon: 'layers', sm: true, kind: 'ghost', alt: 'Kopieren', title: 'Als neuen ' + g.add + ' kopieren', disabled: ro, onClick: () => this.copyItem(id) }) : null,
       btn('', { icon: 'trash', sm: true, kind: 'ghost', alt: 'Löschen', disabled: ro, onClick: () => this.deleteItem(id, g.add) }));
     const marks = h('span', { class: 'hz-marks' });
@@ -5455,7 +5633,7 @@ class HeizUI {
     const ro = this.readOnly();
     const cur = () => (isPlain(hzVals('matrix')[k]) ? hzVals('matrix')[k] : {});
     const set = (p) => hzSetField('matrix', k, { ...cur(), ...p, ts: Date.now() });
-    const seg = h('div', { class: 'hz-st' }, Object.entries(HZ_ST).map(([s2, v]) => h('button', { type: 'button', class: 'st-' + s2, 'data-v': s2, title: v.t, disabled: ro, onclick: () => set({ st: cur().st === s2 ? '' : s2 }) }, s2)));
+    const seg = h('div', { class: 'hz-st' }, Object.entries(HZ_ST).map(([s2, v]) => h('button', { type: 'button', class: 'st-' + s2, 'data-v': s2, title: v.t, disabled: ro, onclick: (e) => { if (tapBegan(e, e.currentTarget)) set({ st: cur().st === s2 ? '' : s2 }); } }, s2)));
     const lab = h('div', { class: 'grow hz-l' });
     const sug = h('div', { class: 'hz-sug hidden' });
     const auto = h('div', { class: 'hz-auto small' });
@@ -5525,9 +5703,22 @@ class HeizUI {
       list.replaceChildren(...items.map((it) => {
         if (!cards.has(it.id)) {
           const cd = this.itemCard(def, it.id);
-          const refEl = h('div', { class: 'small muted hz-ref' });
+          // the number jumps to the check point the measure was created at
+          const jump = (e) => { const m = hzDoc(it.id); if (!m?.ref || !tapBegan(e, e.currentTarget)) return; e.stopPropagation(); e.preventDefault(); this.gotoRef(m.ref); };
+          const lab = cd.querySelector('.hz-it .hz-lab');
+          lab.addEventListener('click', jump);
+          const refEl = h('button', { type: 'button', class: 'hz-ref', onclick: jump });
           cd.querySelector('.hz-ibody').prepend(refEl);
-          this.up(() => { const m = hzDoc(it.id); if (!m) return; const t = m.ref ? 'Aus Prüfpunkt: ' + (this.refLabel(m.ref) || '(gelöscht)') : ''; refEl.textContent = t; refEl.classList.toggle('hidden', !t); });
+          this.up(() => {
+            const m = hzDoc(it.id);
+            if (!m) return;
+            const l = m.ref ? this.refLabel(m.ref) : '';
+            refEl.replaceChildren('Aus Prüfpunkt: ', h('b', null, l || '(gelöscht)'), l ? ' ' : null, l ? h('span', { class: 'go' }, '↑ dorthin springen') : null);
+            refEl.disabled = !l;
+            refEl.classList.toggle('hidden', !m.ref);
+            lab.classList.toggle('jump', !!l);
+            lab.title = l ? 'Zum Prüfpunkt springen: ' + l : '';
+          });
           cards.set(it.id, cd);
         }
         return cards.get(it.id);
@@ -5603,6 +5794,34 @@ class HeizUI {
       (it || card).scrollIntoView({ behavior: 'smooth', block: 'start' });
     }, 60);
   }
+  // open the section (and item) of a check point, scroll to it and highlight it briefly
+  gotoRef(ref) {
+    const [, docId, k] = String(ref || '').split(':');
+    const it = hzDoc(docId);
+    const sec = it?.kind ? hzGroupDef(it.kind === 'raum' ? 'hk' : it.kind) : hzSecDef(docId);
+    if (!sec || !this.refLabel(ref)) { toast('Der Prüfpunkt dieser Maßnahme ist nicht mehr vorhanden.'); return; }
+    const card = $('#hz-' + sec.id, this.el);
+    if (!card || card.classList.contains('hidden')) { toast(`Der Abschnitt „${sec.t}“ ist derzeit ausgeblendet.`); return; }
+    if (!card.classList.contains('open')) card.querySelector('.hz-sh')?.click();
+    let target = card;
+    const itemId = it?.kind === 'raum' ? it.parent : it?.kind ? docId : null;
+    if (itemId) {
+      const ic = card.querySelector(`.hz-item[data-id="${itemId}"]`);
+      if (ic) { if (!ic.classList.contains('open')) ic.querySelector('.hz-it')?.click(); target = ic; }
+    }
+    const chk = k ? [...target.querySelectorAll('[data-ref]')].find((x) => x.dataset.ref === ref) : null;
+    const shown = !!chk && !chk.classList.contains('hidden');
+    if (shown) target = chk;
+    else if (k) toast('Der Prüfpunkt ist gerade ausgeblendet – die Angaben im Abschnitt bestimmen, ob er erscheint.', '', 5000);
+    setTimeout(() => {
+      target.scrollIntoView({ behavior: 'smooth', block: shown ? 'center' : 'start' });
+      const fl = shown ? chk.firstElementChild : target;
+      fl.classList.remove('hz-flash');
+      void fl.offsetWidth;
+      fl.classList.add('hz-flash');
+      setTimeout(() => fl.classList.remove('hz-flash'), 2400);
+    }, 80);
+  }
 }
 
 function hzNachforderungDialog() {
@@ -5619,6 +5838,478 @@ function hzNachforderungDialog() {
       { label: 'Schließen', primary: true },
     ],
   });
+}
+
+// ======================================================================
+// Energieausweis: master data (building, heat generation, hot water, facade, windows)
+// and room data on the same plans and rooms as the inspection.
+// Data: projects/{pid}/ea/{id} – 'stamm', 'cfg', items (kind erz/ww/aw/fen, fixed number no)
+// and one document per room ('room-' + roomId). Photos use the key 'ea:' + document id.
+// ======================================================================
+const EA_PHOTO_FOLDER = 'Energieausweis';
+const EA_X = '__x'; // "Andere …" in a selection: own text
+const EA_AUSF = ['baujahrestypisch', 'Freitext'];
+const EA_O = {
+  erzArt: ['Gas-Brennwertkessel', 'Gas-Niedertemperaturkessel', 'Gas-Konstanttemperaturkessel', 'Öl-Brennwertkessel', 'Öl-Niedertemperaturkessel', 'Öl-Konstanttemperaturkessel',
+    'Fernwärme-Übergabestation', 'Nahwärme-Übergabestation', 'Wärmepumpe Luft/Wasser', 'Wärmepumpe Sole/Wasser', 'Wärmepumpe Wasser/Wasser', 'Pellet-/Hackschnitzelkessel',
+    'Scheitholzkessel', 'BHKW', 'Gas-Etagenheizung / Therme', 'Gas-Dunkel-/Hellstrahler', 'Elektro-Direktheizung', 'Elektro-Nachtspeicherheizung'],
+  brenn: ['Erdgas', 'Flüssiggas', 'Heizöl', 'Biomethan / Biogas', 'Holzpellets', 'Holzhackschnitzel', 'Scheitholz', 'Strom', 'Fernwärme', 'Nahwärme'],
+  versorgt: ['Heizung', 'Heizung und Warmwasser', 'nur Warmwasser'],
+  wwArt: ['Zentral über Wärmeerzeuger mit Speicher', 'Zentral über Frischwasserstation', 'Zentral elektrisch mit Speicher', 'Dezentral elektrischer Durchlauferhitzer',
+    'Dezentral elektrischer Kleinspeicher', 'Dezentral Gas-Durchlauferhitzer', 'Warmwasser-Wärmepumpe', 'Solarthermie mit Nachheizung'],
+  heiz: ['Heizkörper', 'Fußbodenheizung', 'Konvektor / Unterflurkonvektor', 'Deckenstrahlplatten', 'Bauteilaktivierung', 'Lüftungsheizung (RLT)', 'Elektro-Direktheizung', 'Gas-Infrarotstrahler'],
+  kuehl: ['RLT-Anlage (Luftkühlung)', 'Split-/Multisplitgerät', 'VRF-/VRV-System', 'Kühldecke', 'Bauteilaktivierung', 'Umluftkühlgerät / Fan-Coil', 'Mobiles Klimagerät'],
+  licht: ['LED', 'Leuchtstofflampe stabförmig, EVG', 'Leuchtstofflampe stabförmig, KVG/VVG', 'Kompaktleuchtstofflampe', 'Halogen-Metalldampflampe', 'Halogen-/Glühlampe', 'Mischbestückung', 'keine Kunstbeleuchtung'],
+  sonne: ['kein Sonnenschutz', 'außenliegend (Raffstore, Rollladen, Markise)', 'innenliegend (Rollo, Jalousie)', 'im Scheibenzwischenraum', 'Sonnenschutzverglasung'],
+};
+const eaIsJa = (k) => (f) => f[k] === 'Ja';
+const EA_F = {
+  stamm: [
+    { k: 'baujahr', t: 'year', l: 'Baujahr Gebäude' },
+    { k: 'notiz', t: 'long', l: 'Anmerkungen zum Gebäude', ph: 'z. B. Anbauten, Umbauten, Sanierungen mit Jahr …' },
+  ],
+  erz: [
+    { k: 'art', t: 'selx', l: 'Art', o: EA_O.erzArt },
+    { k: 'brenn', t: 'selx', l: 'Brennstoff / Energieträger', o: EA_O.brenn },
+    { k: 'leistung', t: 'num', l: 'Nennleistung', u: 'kW' },
+    { k: 'baujahr', t: 'year', l: 'Baujahr' },
+    { k: 'versorgt', t: 'sel', l: 'Versorgt', o: EA_O.versorgt },
+    { k: 'temp', t: 'text', l: 'Systemtemperaturen', ph: 'z. B. 70/55 °C' },
+    { k: 'hersteller', t: 'text', l: 'Hersteller' },
+    { k: 'typ', t: 'text', l: 'Typ / Modell' },
+    { k: 'ort', t: 'text', l: 'Aufstellort', ph: 'z. B. Heizraum UG' },
+    { k: 'notiz', t: 'long', l: 'Bemerkung' },
+  ],
+  ww: [
+    { k: 'art', t: 'selx', l: 'Art', o: EA_O.wwArt },
+    { k: 'erz', t: 'ref', kind: 'erz', l: 'Wärmeerzeuger (bei zentraler Bereitung)' },
+    { k: 'leistung', t: 'num', l: 'Leistung', u: 'kW' },
+    { k: 'baujahr', t: 'year', l: 'Baujahr' },
+    { k: 'speicher', t: 'yn', l: 'Speicher' },
+    { k: 'volumen', t: 'num', l: 'Speichervolumen', u: 'l', show: eaIsJa('speicher') },
+    { k: 'zirk', t: 'yn', l: 'Zirkulation' },
+    { k: 'hersteller', t: 'text', l: 'Hersteller / Typ' },
+    { k: 'bereich', t: 'text', l: 'Versorgungsbereich', ph: 'z. B. ganzes Gebäude, Teeküchen 1. OG', wide: true },
+    { k: 'notiz', t: 'long', l: 'Bemerkung' },
+  ],
+  aw: [
+    { k: 'name', t: 'text', l: 'Bezeichnung', ph: 'z. B. Außenwand Bestand, Anbau 1995' },
+    { k: 'ausf', t: 'seg', l: 'Ausführung', o: EA_AUSF },
+    { k: 'text', t: 'long', l: 'Beschreibung', ph: 'Aufbau, Material, Dämmung …', show: (f) => f.ausf === 'Freitext' },
+    { k: 'baujahr', t: 'year', l: 'Baujahr, falls abweichend vom Gebäude' },
+    { k: 'notiz', t: 'long', l: 'Bemerkung' },
+  ],
+  fen: [
+    { k: 'name', t: 'text', l: 'Bezeichnung', ph: 'z. B. Kunststofffenster Bestand' },
+    { k: 'ausf', t: 'seg', l: 'Ausführung', o: EA_AUSF },
+    { k: 'text', t: 'long', l: 'Beschreibung', ph: 'Rahmen, Verglasung …', show: (f) => f.ausf === 'Freitext' },
+    { k: 'baujahr', t: 'year', l: 'Baujahr, falls abweichend vom Gebäude' },
+    { k: 'sonne', t: 'selx', l: 'Sonnenschutz', o: EA_O.sonne },
+    { k: 'notiz', t: 'long', l: 'Bemerkung' },
+  ],
+  room: [
+    { k: 'beheizt', t: 'yn', l: 'Beheizt' },
+    { k: 'heizArt', t: 'selx', l: 'Art der Beheizung', o: EA_O.heiz, show: eaIsJa('beheizt') },
+    { k: 'gekuehlt', t: 'yn', l: 'Gekühlt' },
+    { k: 'kuehlArt', t: 'selx', l: 'Art der Kühlung', o: EA_O.kuehl, show: eaIsJa('gekuehlt') },
+    { k: 'hoehe', t: 'num', l: 'Raumhöhe (lichte Höhe)', u: 'm' },
+    { k: 'licht', t: 'selx', l: 'Beleuchtung', o: EA_O.licht },
+    { k: 'decke', t: 'yn', l: 'Abgehängte Decke' },
+    { k: 'abhang', t: 'num', l: 'Abhanghöhe', u: 'm', show: eaIsJa('decke'), hint: 'Rohdecke bis Unterkante abgehängte Decke' },
+    { k: 'fenster', t: 'fen', l: 'Fenster', wide: true },
+    { k: 'notiz', t: 'long', l: 'Bemerkung' },
+  ],
+};
+const eaAusfText = (f) => (f.ausf === 'Freitext' ? String(f.text || 'Freitext').split('\n')[0].slice(0, 60) : f.ausf === 'baujahrestypisch' ? 'baujahrestypisch' + (f.baujahr ? ' (Bj. ' + f.baujahr + ')' : '') : '');
+const EA_KINDS = {
+  erz: { t: 'Wärmeerzeugung', one: 'Wärmeerzeuger', pre: 'WE', add: 'Wärmeerzeuger hinzufügen',
+    sum: (f) => [f.art, f.brenn, f.leistung ? f.leistung + ' kW' : '', f.baujahr ? 'Bj. ' + f.baujahr : ''] },
+  ww: { t: 'Warmwasser', one: 'Warmwasserbereitung', pre: 'WW', add: 'Warmwasserbereitung hinzufügen',
+    sum: (f) => [f.art, f.leistung ? f.leistung + ' kW' : '', f.speicher === 'Ja' ? 'Speicher' + (f.volumen ? ' ' + f.volumen + ' l' : '') : f.speicher === 'Nein' ? 'ohne Speicher' : ''] },
+  aw: { t: 'Fassade', one: 'Fassade', pre: 'AW', add: 'Fassadentyp hinzufügen', sum: (f) => [f.name, eaAusfText(f)] },
+  fen: { t: 'Fenster', one: 'Fenstertyp', pre: 'FE', add: 'Fenstertyp hinzufügen', sum: (f) => [f.name, eaAusfText(f)] },
+};
+const EA_ROOM_KEYS = ['beheizt', 'heizArt', 'gekuehlt', 'kuehlArt', 'hoehe', 'licht', 'decke', 'abhang', 'fenster', 'fensterText'];
+
+// ---------- data ----------
+const eaPath = (id) => `projects/${S.pid}/ea/${id}`;
+const eaDoc = (id) => S.ea.get(id);
+const eaVals = (id) => eaDoc(id)?.f || {};
+const eaRoomDocId = (roomId) => 'room-' + roomId;
+const eaIsKey = (k) => String(k || '').startsWith('ea:');
+const eaStarted = () => S.ea.size > 0;
+function eaSet(id, patch) {
+  if (RT.canWrite === false) return;
+  if (S.ea.has(id)) patchDoc(eaPath(id), { ...patch, updatedAt: Date.now() });
+  else saveDoc(eaPath(id), deepMerge({ ...(id.startsWith('room-') ? { room: id.slice(5) } : {}), f: {}, createdAt: Date.now(), updatedAt: Date.now() }, patch));
+}
+const eaSetField = (id, k, v) => eaSet(id, { f: { [k]: v } });
+const eaItems = (kind) => [...S.ea.values()].filter((x) => x.kind === kind).sort((a, b) => (a.order || 0) - (b.order || 0));
+const eaLabel = (it) => (it && EA_KINDS[it.kind] ? EA_KINDS[it.kind].pre + (it.no || '?') : '');
+const eaSum = (it) => (it ? EA_KINDS[it.kind].sum(it.f || {}).filter(Boolean).join(' · ') : '');
+// fixed item numbers (WE1, FE2 …): the counter is kept, numbers are never reused
+function eaNextItemNo(kind) {
+  const n = Math.max((eaDoc('cfg')?.seq || {})[kind] || 0, ...eaItems(kind).map((x) => x.no || 0)) + 1;
+  eaSet('cfg', { seq: { [kind]: n } });
+  return n;
+}
+function eaAddItem(kind, f = {}) {
+  if (RT.canWrite === false) { toast('Nur Lesezugriff.'); return null; }
+  const id = uid('ea');
+  saveDoc(eaPath(id), { kind, no: eaNextItemNo(kind), order: Date.now(), f, createdAt: Date.now(), updatedAt: Date.now() });
+  return id;
+}
+// fixed photo / sketch number per room or item ("Foto 1, 2 …")
+function eaNextNo(key, type) {
+  const id = String(key).slice(3);
+  const sk = type === 'skizze';
+  const mine = [...S.photos.values(), ...[...PQ.items.values()].filter((x) => x.pid === S.pid)].filter((p) => p.roomId === key && !!p.sketch === sk);
+  const n = Math.max((eaDoc(id)?.seq || {})[type] || 0, mine.length, ...mine.map((p) => p.no || 0)) + 1;
+  eaSet(id, { seq: { [type]: n } });
+  return n;
+}
+// name stem of a photo in OneDrive (docs: all documents of the project, as the sync keeps them)
+function eaPhotoBase(docs, key) {
+  const id = String(key).slice(3);
+  if (id.startsWith('room-')) { const r = docs['rooms/' + id.slice(5)]?.data; return [r?.raumnr, r?.raumname].filter(Boolean).join(' ') || 'Raum'; }
+  if (id === 'stamm') return 'Gebäude';
+  const it = docs['ea/' + id]?.data;
+  return it && EA_KINDS[it.kind] ? `${EA_KINDS[it.kind].pre}${it.no || ''} ${EA_KINDS[it.kind].one}` : 'Energieausweis';
+}
+// room: how far the energy certificate data is filled in
+function eaRoomState(roomId) {
+  const f = eaVals(eaRoomDocId(roomId));
+  const has = (k) => f[k] != null && f[k] !== '';
+  const main = ['beheizt', 'gekuehlt', 'hoehe', 'licht', 'decke', 'fenster'];
+  const n = main.filter(has).length;
+  if (!n) return 'offen';
+  const subOk = (f.beheizt !== 'Ja' || has('heizArt')) && (f.gekuehlt !== 'Ja' || has('kuehlArt')) && (f.decke !== 'Ja' || has('abhang')) && (f.fenster !== 'abw' || has('fensterText'));
+  return n === main.length && subOk ? 'voll' : 'teil';
+}
+const eaRoomVisual = (r) => ({ offen: 'st-offen', teil: 'st-mangel', voll: 'st-ok' })[eaRoomState(r.id)];
+const eaNum = (v) => { const n = parseFloat(String(v ?? '').replace(',', '.')); return Number.isFinite(n) ? n : null; };
+const eaFmt = (n, d = 2) => (n == null ? '' : n.toLocaleString('de-DE', { maximumFractionDigits: d }));
+// text of one field (report, summaries)
+function eaFieldText(f, vals) {
+  const v = vals[f.k];
+  if (f.show && !f.show(vals)) return '';
+  if (f.t === 'fen') {
+    if (v === 'keine') return 'keine Fenster';
+    if (v === 'abw') return vals.fensterText ? 'abweichend: ' + vals.fensterText : 'abweichend';
+    const it = v ? eaDoc(v) : null;
+    return it ? [eaLabel(it), eaSum(it)].filter(Boolean).join(' – ') : '';
+  }
+  if (v == null || v === '') return '';
+  if (f.t === 'ref') { const it = eaDoc(v); return it ? [eaLabel(it), eaSum(it)].filter(Boolean).join(' – ') : ''; }
+  return String(v) + (f.u ? ' ' + f.u : '');
+}
+// copy the heat generators of the heating check (once per generator)
+function eaImportFromHeiz() {
+  const done = new Set(eaItems('erz').map((x) => x.f?.hzRef).filter(Boolean));
+  const map = (t) => (/^Gas-\/Öl-Niedertemperaturkessel$/.test(t || '') ? '' : t || '');
+  let n = 0;
+  for (const g of hzItems('erz')) {
+    if (done.has(g.id)) continue;
+    const v = g.f || {};
+    eaAddItem('erz', { hzRef: g.id, art: map(v.typ) === 'Sonstiges' ? '' : map(v.typ), brenn: v.energie || '', leistung: v.leistung || '', baujahr: v.baujahr || '', hersteller: v.hersteller || '', typ: v.modell || '' });
+    n++;
+  }
+  toast(n ? `${n} Wärmeerzeuger aus der Heizungsprüfung übernommen.` : 'Alle Wärmeerzeuger der Heizungsprüfung sind schon übernommen.', n ? 'ok' : '');
+}
+
+// ---------- input form ----------
+// one input per field definition; update() refreshes values and visibility from the data
+function eaForm(id, defs, { title = () => '' } = {}) {
+  const ro = RT.canWrite === false;
+  const vals = () => eaVals(id);
+  const save = (k, v) => eaSetField(id, k, v);
+  const grid = h('div', { class: 'hz-grid ea-grid' });
+  const ups = [];
+  for (const f of defs) {
+    const wrap = h('div', { class: 'hz-f t-' + f.t + (f.wide || f.t === 'long' ? ' wide' : '') });
+    const label = h('div', { class: 'hz-l' }, f.l, f.u ? h('span', { class: 'u' }, ' [' + f.u + ']') : null);
+    let upd = () => {};
+    if (f.t === 'text' || f.t === 'num' || f.t === 'year') {
+      const inp = h('input', { type: 'text', inputmode: f.t === 'year' ? 'numeric' : f.t === 'num' ? 'decimal' : null, maxlength: f.t === 'year' ? 4 : null, placeholder: f.ph || '', disabled: ro });
+      const sv = debounce((v) => save(f.k, v), 600);
+      inp.addEventListener('input', () => sv(inp.value.trim()));
+      inp.addEventListener('blur', () => sv.flush(inp.value.trim()));
+      wrap.append(label, inp);
+      upd = () => { const v = String(vals()[f.k] ?? ''); if (document.activeElement !== inp && inp.value !== v) inp.value = v; };
+    } else if (f.t === 'yn' || f.t === 'seg') {
+      const opts = f.t === 'yn' ? ['Ja', 'Nein'] : f.o;
+      const seg = h('div', { class: 'seg hz-seg' }, opts.map((o) => h('button', { type: 'button', 'data-v': o, disabled: ro, onclick: () => save(f.k, vals()[f.k] === o ? '' : o) }, o)));
+      wrap.append(label, seg);
+      upd = () => { for (const b of seg.children) b.classList.toggle('active', b.dataset.v === vals()[f.k]); };
+    } else if (f.t === 'long') {
+      const ta = h('textarea', { class: 'hz-long', readonly: true, rows: 2, placeholder: f.ph ? f.ph + ' (antippen)' : 'Antippen zum Schreiben …' });
+      const open = () => {
+        if (ro) return;
+        const start = vals()[f.k] || '';
+        const sv = debounce((v) => save(f.k, v), 700);
+        openWriteField({ title: f.l, sub: title(), value: start, placeholder: f.ph || '', onInput: (v) => sv(v), onClose: (v) => { if (v !== start) sv.flush(v); ta.value = v; hzAutoH(ta); } });
+      };
+      ta.addEventListener('click', open);
+      ta.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+      wrap.append(label, ta);
+      upd = () => { const v = vals()[f.k] || ''; if (ta.value !== v) ta.value = v; hzAutoH(ta); };
+    } else {
+      // selections: sel (fixed list), selx (list or own text), ref (item of the master data), fen (window type of the master data, none or own text)
+      const sel = h('select', { disabled: ro });
+      const freeKey = f.t === 'fen' ? f.k + 'Text' : f.k;
+      const free = f.t === 'selx' || f.t === 'fen' ? h('input', { type: 'text', class: 'ea-free hidden', disabled: ro, placeholder: f.t === 'fen' ? 'Fenster beschreiben (Rahmen, Verglasung …)' : 'Eigene Angabe …' }) : null;
+      let xMode = false, sig = '';
+      const opts = () => {
+        if (f.t === 'ref') return eaItems(f.kind).map((it) => [it.id, [eaLabel(it), eaSum(it)].filter(Boolean).join(' – ')]);
+        if (f.t === 'fen') return [...eaItems('fen').map((it) => [it.id, [eaLabel(it), eaSum(it)].filter(Boolean).join(' – ')]), ['keine', 'keine Fenster'], ['abw', 'abweichend – selbst beschreiben']];
+        return f.o.map((o) => [o, o]);
+      };
+      sel.addEventListener('change', () => {
+        const v = sel.value;
+        if (v === EA_X) { xMode = true; save(f.k, ''); upd(); return; }
+        xMode = false;
+        save(f.k, v);
+      });
+      if (free) {
+        const sv = debounce((v) => save(freeKey, v), 600);
+        free.addEventListener('input', () => sv(free.value.trim()));
+        free.addEventListener('blur', () => sv.flush(free.value.trim()));
+      }
+      wrap.append(label, sel);
+      if (free) wrap.append(free);
+      if (f.t === 'fen') wrap.append(h('div', { class: 'hz-hint small muted ea-fenhint hidden' }, 'Fenstertypen legst du in den Stammdaten unter „Fenster“ an.'));
+      upd = () => {
+        const v = vals()[f.k] ?? '';
+        const custom = f.t === 'selx' && !!v && !f.o.includes(v);
+        if (f.t === 'selx' && v && !custom) xMode = false;
+        const list = [['', '–'], ...opts()];
+        if (f.t === 'selx') list.push([EA_X, 'Andere …']);
+        else if (v && !list.some(([k]) => k === v)) list.push([v, f.t === 'sel' ? v : '(nicht mehr vorhanden)']);
+        const show = custom || (xMode && !v) ? EA_X : v;
+        const s2 = JSON.stringify(list);
+        if (s2 !== sig) { sig = s2; sel.replaceChildren(...list.map(([k, l]) => h('option', { value: k }, l))); sel.value = show; }
+        else if (document.activeElement !== sel && sel.value !== show) sel.value = show;
+        if (free) {
+          const on = f.t === 'fen' ? v === 'abw' : show === EA_X;
+          free.classList.toggle('hidden', !on);
+          const fv = f.t === 'fen' ? String(vals()[freeKey] ?? '') : custom ? v : '';
+          if (document.activeElement !== free && free.value !== fv) free.value = fv;
+        }
+        if (f.t === 'fen') wrap.querySelector('.ea-fenhint')?.classList.toggle('hidden', eaItems('fen').length > 0);
+      };
+    }
+    if (f.hint) wrap.append(h('div', { class: 'hz-hint small muted' }, f.hint));
+    grid.append(wrap);
+    ups.push(() => { const vis = !f.show || f.show(vals()); wrap.classList.toggle('hidden', !vis); upd(); });
+  }
+  const update = () => { for (const u of ups) u(); };
+  update();
+  return { el: grid, update };
+}
+// photos with camera, gallery and sketch buttons
+function eaPhotoBlock(key, title, hint) {
+  const ro = RT.canWrite === false;
+  const grid = new PhotoGrid(key, { title });
+  const cnt = h('span', { class: 'badge' });
+  const add = async (f) => { await addPhotosFor(key, f); upd(true); };
+  const el = h('div', { class: 'hz-pb' },
+    h('div', { class: 'row' }, h('div', { class: 'hz-l grow' }, 'Fotos und Skizzen', hint ? h('span', { class: 'muted' }, ' – ' + hint) : null, ' ', cnt),
+      fileBtn('Foto', { icon: 'camera', sm: true, kind: 'primary', accept: 'image/*', capture: 'environment', check: () => !ro && canAddPhoto(), onFiles: add }),
+      fileBtn('Galerie', { icon: 'image', sm: true, accept: 'image/*', multiple: true, check: () => !ro && canAddPhoto(), onFiles: add }),
+      btn('Skizze', { icon: 'draw', sm: true, disabled: ro, title: 'Auf einem weißen Blatt zeichnen', onClick: () => newSketchFor(key, () => upd(true)) })),
+    grid.el);
+  const upd = (force) => { const n = grid.render(force); cnt.textContent = n; cnt.classList.toggle('hidden', !n); };
+  upd(true);
+  return { el, update: upd };
+}
+// a click whose tap began elsewhere (the page moved during the tap) must not press a button
+function eaTapGuard(el) {
+  el.addEventListener('click', (e) => {
+    const b = e.target.closest?.('button');
+    if (b && el.contains(b) && !tapBegan(e, b)) { e.preventDefault(); e.stopPropagation(); }
+  }, true);
+}
+
+// ---------- tab ----------
+function renderEaTab(main) {
+  let view = App.eaView || lsGetSafe('begehung.eaView.' + S.pid) || 'stamm';
+  if (view !== 'rooms') view = 'stamm';
+  const seg = h('div', { class: 'seg ea-switch' }, [['stamm', 'Stammdaten', 'list'], ['rooms', 'Räume auf den Plänen', 'map']].map(([k, l, ic]) =>
+    h('button', { type: 'button', class: k === view ? 'active' : '', onclick: () => { if (k === view) return; App.eaView = k; lsSetSafe('begehung.eaView.' + S.pid, k); showTab('ea'); } }, icon(ic), l)));
+  const info = h('div', { class: 'small muted ea-binfo' });
+  const host = h('div', { class: 'ea-host' });
+  main.append(h('div', { class: 'ea-wrap' }, h('div', { class: 'ea-bar' }, seg, info), host));
+  const paint = () => {
+    const rooms = [...S.rooms.values()];
+    const done = rooms.filter((r) => eaRoomState(r.id) === 'voll').length;
+    info.textContent = rooms.length ? `${done}/${rooms.length} Räume erfasst` : '';
+  };
+  paint();
+  App.cleanup.push(onData((k) => { if (k.has('ea') || k.has('rooms')) paint(); }));
+  if (view === 'rooms') renderPlanTab(host, { ea: true });
+  else renderEaStamm(host);
+}
+
+// ---------- master data ----------
+function renderEaStamm(host) {
+  const inner = h('div', { class: 'page-inner ea-stamm' });
+  const page = h('div', { class: 'page' }, inner);
+  host.append(page);
+  eaTapGuard(page);
+  const ups = [];
+  if (!App.eaOpen) App.eaOpen = new Set();
+  const open = App.eaOpen;
+  const ro = RT.canWrite === false;
+  const proj = project() || {};
+  inner.append(h('h1', null, 'Energieausweis – Stammdaten'),
+    h('div', { class: 'muted', style: { margin: '6px 0 4px' } }, [proj.name, proj.objekt].filter(Boolean).join(' · ')),
+    h('div', { class: 'small muted' }, 'Gebäude und Anlagentechnik einmal erfassen. Die Fenstertypen wählst du später je Raum aus. Kennwerte wie U-Werte ermittelt deine Berechnungssoftware.'));
+
+  // building
+  const fb = eaForm('stamm', EA_F.stamm, { title: () => 'Gebäude' });
+  const pb = eaPhotoBlock('ea:stamm', () => 'Gebäude', 'z. B. Ansichten für den Energieausweis');
+  ups.push(fb.update, () => pb.update());
+  inner.append(h('div', { class: 'card section ea-card' }, h('h2', null, icon('home'), 'Gebäude'), fb.el, pb.el));
+
+  // lists: heat generation, hot water, facade, windows
+  for (const kind of ['erz', 'ww', 'aw', 'fen']) {
+    const K = EA_KINDS[kind];
+    const list = h('div', { class: 'hz-items' });
+    const empty = h('div', { class: 'small muted ea-empty' }, kind === 'fen' ? 'Noch kein Fenstertyp angelegt. Lege z. B. „FE1 – baujahrestypisch“ an, dann kannst du ihn je Raum auswählen.' : 'Noch nichts erfasst.');
+    const addB = btn(K.add, { icon: 'plus', sm: true, disabled: ro, onClick: () => { const id = eaAddItem(kind, kind === 'aw' || kind === 'fen' ? { ausf: 'baujahrestypisch' } : {}); if (id) { open.add(id); render(); } } });
+    const imp = kind === 'erz' ? btn('Aus Heizungsprüfung übernehmen', { icon: 'flame', sm: true, disabled: ro, onClick: () => { eaImportFromHeiz(); render(); } }) : null;
+    const cards = new Map();
+    let sig = '';
+    const render = () => {
+      const items = eaItems(kind);
+      const s2 = items.map((x) => x.id).join('|');
+      imp?.classList.toggle('hidden', !hzItems('erz').length);
+      empty.classList.toggle('hidden', items.length > 0);
+      if (s2 !== sig) {
+        sig = s2;
+        for (const id of [...cards.keys()]) if (!items.some((x) => x.id === id)) cards.delete(id);
+        list.replaceChildren(...items.map((it) => { if (!cards.has(it.id)) cards.set(it.id, eaItemCard(it.id, open)); return cards.get(it.id).el; }));
+      }
+      for (const c of cards.values()) c.update();
+    };
+    render();
+    ups.push(render);
+    inner.append(h('div', { class: 'card section ea-card' },
+      h('div', { class: 'row ea-cardhead' }, h('h2', { class: 'grow' }, icon(kind === 'erz' ? 'flame' : kind === 'ww' ? 'drop' : kind === 'aw' ? 'layers' : 'window'), K.t), imp, addB),
+      empty, list));
+  }
+  const update = () => { for (const u of ups) u(); };
+  App.cleanup.push(onData((k) => { if (k.has('ea') || k.has('photos') || k.has('pending') || k.has('heiz')) update(); }));
+}
+// one item of the master data: header (number, summary) and form, photos, delete
+function eaItemCard(id, open) {
+  const ro = RT.canWrite === false;
+  const it0 = eaDoc(id);
+  const K = EA_KINDS[it0.kind];
+  const lab = h('b', { class: 'hz-lab' });
+  const title = h('span', { class: 't' });
+  const card = h('div', { class: 'hz-item' + (open.has(id) ? ' open' : '') });
+  const toggle = (on) => { card.classList.toggle('open', on); if (on) open.add(id); else open.delete(id); };
+  const form = eaForm(id, EA_F[it0.kind], { title: () => `${eaLabel(eaDoc(id))} ${K.one}` });
+  const pb = eaPhotoBlock('ea:' + id, () => `${eaLabel(eaDoc(id))} ${K.one}`, it0.kind === 'erz' ? 'z. B. Typenschild, Anlage' : '');
+  const del = btn('', { icon: 'trash', sm: true, kind: 'ghost', alt: 'Löschen', disabled: ro, onClick: async () => {
+    const it = eaDoc(id);
+    const used = it.kind === 'fen' ? [...S.ea.values()].filter((x) => x.f?.fenster === id).length : it.kind === 'erz' ? eaItems('ww').filter((x) => x.f?.erz === id).length : 0;
+    const ok = await confirmBox(`${eaLabel(it)} löschen?`, `„${eaLabel(it)} ${K.one}“ wird mit seinen Fotos gelöscht.${used ? ` Er ist in ${used} ${it.kind === 'fen' ? 'Raum/Räumen' : 'Warmwasserbereitung(en)'} ausgewählt – dort steht dann „nicht mehr vorhanden“.` : ''} Die Nummer wird nicht neu vergeben.`, 'Löschen', true);
+    if (!ok) return;
+    for (const ph of photosForRoom('ea:' + id)) deletePhoto(ph);
+    removeDoc(eaPath(id));
+  } });
+  card.append(
+    h('div', { class: 'hz-ih' }, h('button', { type: 'button', class: 'hz-it', onclick: (e) => { if (tapBegan(e, e.currentTarget)) toggle(!card.classList.contains('open')); } }, icon('down'), lab, title), del),
+    h('div', { class: 'hz-ibody' }, form.el, pb.el));
+  const update = () => {
+    const it = eaDoc(id);
+    if (!it) return;
+    lab.textContent = eaLabel(it);
+    title.textContent = eaSum(it) || K.one;
+    form.update();
+    pb.update();
+  };
+  update();
+  return { el: card, update };
+}
+
+// ---------- room panel (energy certificate) ----------
+class EaRoomPanel {
+  constructor(roomId, actions) {
+    this.roomId = roomId;
+    this.a = actions;
+    this.el = h('div', { class: 'panel ea-panel' });
+    eaTapGuard(this.el);
+    this.build();
+  }
+  room() { return S.rooms.get(this.roomId); }
+  get docId() { return eaRoomDocId(this.roomId); }
+  build() {
+    const r = this.room();
+    this.title = h('div', { class: 't' });
+    this.sub = h('div', { class: 's' });
+    const head = h('div', { class: 'panel-head' }, h('div', { class: 'grow' }, this.title, this.sub),
+      btn('', { icon: 'x', kind: 'ghost', sm: true, alt: 'Schließen', onClick: () => this.a.close() }));
+    const actions = h('div', { class: 'panel-actions' },
+      btn('Raumdaten', { icon: 'edit', sm: true, onClick: () => this.a.editMeta() }),
+      btn('Form', { icon: 'shape', sm: true, onClick: () => RoomPanel.prototype.shapeMenu.call(this) }),
+      h('div', { class: 'grow' }),
+      btn('Übernehmen', { icon: 'copy', sm: true, title: 'Werte vom zuletzt erfassten Raum übernehmen', onClick: () => this.copyLast() }),
+      btn('Nächster', { icon: 'next', sm: true, title: 'Nächster nicht vollständig erfasster Raum', onClick: () => this.a.next() }));
+    this.info = h('div', { class: 'ea-rinfo' });
+    this.form = eaForm(this.docId, EA_F.room, { title: () => { const x = this.room(); return x ? roomTitle(x) : ''; } });
+    this.photos = eaPhotoBlock('ea:' + this.docId, () => { const x = this.room(); return x ? roomTitle(x) + ' (Energieausweis)' : ''; });
+    this.state = h('span', { class: 'badge' });
+    this.meta = h('div', { class: 'inspected' });
+    const body = h('div', { class: 'panel-body' },
+      h('div', { class: 'psec' }, this.info),
+      h('div', { class: 'psec' }, h('div', { class: 'h' }, icon('energy'), 'Energieausweis', h('span', { class: 'grow' }), this.state), this.form.el),
+      h('div', { class: 'psec' }, this.photos.el),
+      this.meta);
+    this.el.append(head, actions, body);
+    this.refresh(true);
+    if (!r) this.a.close();
+  }
+  // values of the room edited last (other than this one)
+  copyLast() {
+    if (RT.canWrite === false) { toast('Nur Lesezugriff.'); return; }
+    const src = [...S.ea.values()].filter((x) => x.room && x.room !== this.roomId && S.rooms.has(x.room) && EA_ROOM_KEYS.some((k) => x.f?.[k]))
+      .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0))[0];
+    if (!src) { toast('Es gibt noch keinen anderen erfassten Raum.'); return; }
+    const go = () => {
+      const f = {};
+      for (const k of EA_ROOM_KEYS) f[k] = src.f?.[k] ?? '';
+      eaSet(this.docId, { f });
+      toast(`Werte von ${roomTitle(S.rooms.get(src.room))} übernommen.`, 'ok');
+    };
+    const mine = eaVals(this.docId);
+    if (EA_ROOM_KEYS.some((k) => mine[k])) {
+      confirmBox('Werte übernehmen?', `Die Angaben dieses Raums werden durch die von ${roomTitle(S.rooms.get(src.room))} ersetzt (Bemerkung und Fotos bleiben).`, 'Übernehmen').then((ok) => ok && go());
+    } else go();
+  }
+  refresh() {
+    const r = this.room();
+    if (!r) return;
+    this.title.textContent = roomTitle(r);
+    this.sub.textContent = roomSub(r) || 'Gebäudeteil / Stockwerk über „Raumdaten“ ergänzen';
+    const fl = r.flaeche != null && r.flaeche !== '' ? eaFmt(+r.flaeche) + ' m²' : '–';
+    const hgt = eaNum(eaVals(this.docId).hoehe);
+    const vol = hgt && r.flaeche ? eaFmt(+r.flaeche * hgt, 1) + ' m³' : '';
+    this.info.replaceChildren(
+      h('div', { class: 'ea-kv' }, h('span', null, 'Nutzung'), h('b', null, r.nutzung || '–')),
+      h('div', { class: 'ea-kv' }, h('span', null, 'Fläche'), h('b', null, fl)),
+      vol ? h('div', { class: 'ea-kv' }, h('span', null, 'Volumen (lichte Höhe)'), h('b', null, vol)) : null,
+      h('div', { class: 'small muted', style: { gridColumn: '1/-1' } }, 'Nutzung und Fläche gelten auch für die Begehung – ändern über „Raumdaten“.'));
+    const stt = eaRoomState(this.roomId);
+    this.state.textContent = { offen: 'offen', teil: 'teilweise', voll: 'erfasst' }[stt];
+    this.state.className = 'badge ea-st-' + stt;
+    this.form.update();
+    this.photos.update();
+    const d = eaDoc(this.docId);
+    this.meta.textContent = d?.updatedAt ? 'Energieausweis-Daten zuletzt geändert ' + fmtDateTime(d.updatedAt) : '';
+  }
 }
 
 // ======================================================================
@@ -5913,6 +6604,7 @@ async function deleteProject(p) {
   for (const x of S.rooms.values()) removeDoc(`projects/${p.id}/rooms/${x.id}`);
   for (const x of S.plans.values()) removeDoc(`projects/${p.id}/plans/${x.id}`);
   for (const x of S.heiz.values()) removeDoc(`projects/${p.id}/heiz/${x.id}`);
+  for (const x of S.ea.values()) removeDoc(`projects/${p.id}/ea/${x.id}`);
   for (const pend of [...PQ.items.values()].filter((x) => x.pid === p.id)) await PQ.remove(pend.id);
   removeDoc('projects/' + p.id);
   for (const a of assets) { RT.assets?.delete(a).catch(() => {}); IDB.del('files', a); }
@@ -5933,6 +6625,33 @@ function reportOpts() {
   try { return { ...REPORT_DEFAULTS, ...(JSON.parse(localStorage.getItem('begehung.report.' + S.pid) || '{}')) }; } catch { return { ...REPORT_DEFAULTS }; }
 }
 function saveReportOpts(o) { try { localStorage.setItem('begehung.report.' + S.pid, JSON.stringify(o)); } catch { /* ignore */ } }
+// version of a report: date and time of its creation (cover, page footer, file name)
+function reportVersion(draft = false, at = new Date()) {
+  const d = at.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  const t = at.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+  const iso = `${at.getFullYear()}-${String(at.getMonth() + 1).padStart(2, '0')}-${String(at.getDate()).padStart(2, '0')}`;
+  return {
+    at, draft,
+    text: `${d}, ${t} Uhr${draft ? ' – Entwurf' : ''}`,
+    foot: `${draft ? 'Entwurf · ' : ''}Version ${d} ${t}`,
+    file: `${iso} ${t.replace(':', '.')}${draft ? ' Entwurf' : ''}`,
+  };
+}
+// "ENTWURF" across the page as a transparent PNG (Word: picture behind the text in the header)
+async function draftWatermarkPng(text = 'ENTWURF') {
+  const W = 1240, H = 1754;
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  g.translate(W / 2, H / 2); g.rotate(-Math.atan2(H, W));
+  g.font = 'bold 100px Arial, Helvetica, sans-serif';
+  const size = Math.floor(100 * (Math.hypot(W, H) * 0.6) / g.measureText(text).width);
+  g.font = `bold ${size}px Arial, Helvetica, sans-serif`;
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = 'rgba(200, 34, 26, 0.15)';
+  g.fillText(text, 0, 0);
+  const blob = await new Promise((res) => c.toBlob(res, 'image/png'));
+  return { bytes: new Uint8Array(await blob.arrayBuffer()), w: 794, h: 1123 };
+}
 
 function reportRooms(o) {
   return roomsSorted().filter((r) => {
@@ -6254,7 +6973,7 @@ async function pdfKit() {
   };
   const sizeFit = (im, maxW, maxH) => { const sc = Math.min(maxW / im.w, maxH / im.h); return [im.w * sc, im.h * sc]; };
   // page footer on every page (optionally not on the cover)
-  const footer = (text, skipFirst) => {
+  const footer = (text, skipFirst, version) => {
     const pages = doc.getPages();
     const n = pages.length;
     const foot = clean(text);
@@ -6262,19 +6981,35 @@ async function pdfKit() {
       if (skipFirst && i === 0) return;
       const { width } = pg.getSize();
       pg.drawLine({ start: { x: M.l, y: 38 }, end: { x: width - M.r, y: 38 }, thickness: 0.5, color: C.line });
-      const left = foot.length > 90 ? foot.slice(0, 88) + '…' : foot;
+      const t = clean(`${version ? version + '   ·   ' : ''}Seite ${i + 1} von ${n}`);
+      const tw = F.widthOfTextAtSize(t, 8);
+      let left = foot;
+      const room = width - M.l - M.r - tw - 18;
+      if (F.widthOfTextAtSize(left, 8) > room) { while (left && F.widthOfTextAtSize(left + '…', 8) > room) left = left.slice(0, -1); left += '…'; }
       pg.drawText(left, { x: M.l, y: 26, size: 8, font: F, color: C.muted });
-      const t = `Seite ${i + 1} von ${n}`;
-      pg.drawText(t, { x: width - M.r - F.widthOfTextAtSize(t, 8), y: 26, size: 8, font: F, color: C.muted });
+      pg.drawText(t, { x: width - M.r - tw, y: 26, size: 8, font: F, color: C.muted });
     });
   };
-  return { L, rgb, doc, F, FB, clean, C, hex, A4, M, W, sizeFit, footer };
+  // "ENTWURF" diagonally across every page, transparent over the content
+  const watermark = (text = 'ENTWURF') => {
+    for (const pg of doc.getPages()) {
+      const { width, height } = pg.getSize();
+      const ang = Math.atan2(height, width);
+      const size = Math.min(170, (Math.hypot(width, height) * 0.6) / FB.widthOfTextAtSize(text, 1));
+      const w = FB.widthOfTextAtSize(text, size), capH = size * 0.72;
+      const x = width / 2 - (w / 2) * Math.cos(ang) + (capH / 2) * Math.sin(ang);
+      const y = height / 2 - (w / 2) * Math.sin(ang) - (capH / 2) * Math.cos(ang);
+      pg.drawText(text, { x, y, size, font: FB, color: rgb(0.78, 0.13, 0.1), opacity: 0.14, rotate: L.degrees((ang * 180) / Math.PI) });
+    }
+  };
+  return { L, rgb, doc, F, FB, clean, C, hex, A4, M, W, sizeFit, footer, watermark };
 }
 
 async function buildPdf(d, img, progress) {
-  const { doc, F, FB, clean, C, hex, A4, M, W, sizeFit, footer } = await pdfKit();
+  const { doc, F, FB, clean, C, hex, A4, M, W, sizeFit, footer, watermark } = await pdfKit();
   const p = d.p, o = d.o;
-  doc.setTitle(clean(`${o.title} – ${p.name}`)); doc.setAuthor(clean(p.ersteller || ''));
+  doc.setTitle(clean(`${o.title} – ${p.name}${d.ver?.draft ? ' (Entwurf)' : ''}`)); doc.setAuthor(clean(p.ersteller || ''));
+  doc.setCreationDate(d.date); doc.setModificationDate(d.date);
   const PRIO_C = { hoch: hex('#c2352b'), mittel: hex('#c46a0c'), gering: hex('#9a7a12') };
   const ST_C = { offen: hex('#5b6676'), begangen: hex('#1d7a41'), nz: hex('#5b3fa6') };
 
@@ -6300,7 +7035,7 @@ async function buildPdf(d, img, progress) {
       W.y -= ih + 20;
     }
     const info = [['Auftraggeber', p.auftraggeber], ['Datum der Begehung', fmtDay(p.datum)], ['Teilnehmende', p.teilnehmer], ['Erstellt von', p.ersteller],
-      ['Berichtsdatum', d.date.toLocaleDateString('de-DE')], ['Umfang', scopeText(o)]].filter(([, v]) => v);
+      ['Version', d.ver ? d.ver.text : d.date.toLocaleDateString('de-DE')], ['Umfang', scopeText(o)]].filter(([, v]) => v);
     W.table([{ label: '', w: 0.28 }, { label: '', w: 0.72 }], info.map(([k, v]) => [{ t: k, color: C.muted }, v]), { size: 10, header: false, zebra: false });
     if (img.cover) { W.newPage(); W.heading('Zusammenfassung', 1); }
     if (p.anlass) { W.heading('Anlass und Ziel', 2); W.text(p.anlass, { size: 10 }); W.y -= 6; }
@@ -6474,7 +7209,8 @@ async function buildPdf(d, img, progress) {
     }
   }
   // ---------- footer ----------
-  footer(`${p.name || ''} – ${o.title || 'Begehungsbericht'}`, o.cover);
+  footer(`${p.name || ''} – ${o.title || 'Begehungsbericht'}`, o.cover, d.ver?.foot);
+  if (d.ver?.draft) watermark();
   progress('PDF wird gespeichert …');
   return doc.save();
 }
@@ -6514,7 +7250,13 @@ async function docxKit() {
   });
   const image = (im, maxW, maxH) => { const sc = Math.min(maxW / im.w, maxH / im.h, 1e9); return new ImageRun({ type: 'jpg', data: im.bytes, transformation: { width: Math.round(im.w * sc), height: Math.round(im.h * sc) } }); };
   // document with styles and footer
-  const makeDoc = ({ children, title, description, footerText, cover, creator }) => new D.Document({
+  // watermark: picture centred on the page, behind the text, in the header of every page
+  const wmPara = (wm) => new D.Paragraph({ children: [new D.ImageRun({ type: 'png', data: wm.bytes, transformation: { width: wm.w, height: wm.h },
+    floating: { horizontalPosition: { relative: D.HorizontalPositionRelativeFrom.PAGE, align: D.HorizontalPositionAlign.CENTER },
+      verticalPosition: { relative: D.VerticalPositionRelativeFrom.PAGE, align: D.VerticalPositionAlign.CENTER },
+      behindDocument: true, allowOverlap: true, wrap: { type: D.TextWrappingType.NONE } },
+    altText: { name: 'Wasserzeichen', title: 'Entwurf', description: 'Wasserzeichen ENTWURF' } })] });
+  const makeDoc = ({ children, title, description, footerText, cover, creator, version, watermark }) => new D.Document({
     creator: creator || 'Begehungs-App', title, description,
     styles: {
       default: { document: { run: { font: 'Arial', size: 20, color: '18212D' } } },
@@ -6526,10 +7268,11 @@ async function docxKit() {
     },
     sections: [{
       properties: { titlePage: !!cover, page: { size: { width: 11906, height: 16838 }, margin: { top: 1134, right: 1134, bottom: 1134, left: 1134 } } },
+      headers: watermark ? { first: new D.Header({ children: [wmPara(watermark)] }), default: new D.Header({ children: [wmPara(watermark)] }) } : undefined,
       footers: {
         first: new D.Footer({ children: [new D.Paragraph({ children: [] })] }),
         default: new D.Footer({ children: [new D.Paragraph({ alignment: D.AlignmentType.RIGHT, children: [
-          new D.TextRun({ text: `${footerText}    `, size: 15, color: '7A8494' }),
+          new D.TextRun({ text: `${footerText}    ${version ? version + '    ' : ''}`, size: 15, color: '7A8494' }),
           new D.TextRun({ children: ['Seite ', D.PageNumber.CURRENT, ' von ', D.PageNumber.TOTAL_PAGES], size: 15, color: '7A8494' }),
         ] })] }),
       },
@@ -6557,7 +7300,7 @@ async function buildDocx(d, img, progress) {
     children.push(P(p.name || '', { size: 30, after: 60 }));
     if (p.objekt || p.adresse) children.push(P([p.objekt, p.adresse].filter(Boolean).join(' · '), { size: 23, color: '5B6676', after: 360 }));
     if (img.cover) children.push(new Paragraph({ alignment: AlignmentType.CENTER, children: [image(img.cover, PX, 440)], spacing: { after: 300 } }));
-    const info = [['Auftraggeber', p.auftraggeber], ['Datum der Begehung', fmtDay(p.datum)], ['Teilnehmende', p.teilnehmer], ['Erstellt von', p.ersteller], ['Berichtsdatum', d.date.toLocaleDateString('de-DE')], ['Umfang', scopeText(o)]].filter(([, v]) => v);
+    const info = [['Auftraggeber', p.auftraggeber], ['Datum der Begehung', fmtDay(p.datum)], ['Teilnehmende', p.teilnehmer], ['Erstellt von', p.ersteller], ['Version', d.ver ? d.ver.text : d.date.toLocaleDateString('de-DE')], ['Umfang', scopeText(o)]].filter(([, v]) => v);
     children.push(table([{ w: 0.3 }, { w: 0.7 }], info.map(([k, v]) => [{ t: k, color: '5B6676' }, v]), { header: false, size: 20, plain: true }));
     if (img.cover) children.push(new Paragraph({ heading: HeadingLevel.HEADING_1, pageBreakBefore: true, children: [T('Zusammenfassung')], spacing: { after: 160 } }));
     if (p.anlass) { children.push(P('Anlass und Ziel', { heading: HeadingLevel.HEADING_2 })); children.push(P(p.anlass)); }
@@ -6668,7 +7411,8 @@ async function buildDocx(d, img, progress) {
       children.push(P('', { after: 200 }));
     }
   }
-  const doc = makeDoc({ children, title: `${o.title} – ${p.name}`, description: 'Begehungsbericht', footerText: `${p.name || ''} – ${o.title || 'Begehungsbericht'}`, cover: o.cover, creator: p.ersteller });
+  const watermark = d.ver?.draft ? await draftWatermarkPng() : null;
+  const doc = makeDoc({ children, title: `${o.title} – ${p.name}${d.ver?.draft ? ' (Entwurf)' : ''}`, description: 'Begehungsbericht', footerText: `${p.name || ''} – ${o.title || 'Begehungsbericht'}`, cover: o.cover, creator: p.ersteller, version: d.ver?.foot, watermark });
   progress('Word-Datei wird gespeichert …');
   return D.Packer.toBlob(doc);
 }
@@ -6686,16 +7430,27 @@ function renderReportTab(main) {
   const inner = h('div', { class: 'page-inner' });
   main.append(h('div', { class: 'page' }, inner));
   // two independent reports: inspection report (rooms) and heating check report
-  const heizOk = hzStarted();
+  const heizOk = hzStarted(), eaOk = eaStarted();
   const noRooms = !S.plans.size && !S.rooms.size;
+  // the energy certificate record and the heating check report exist once their tab was used
+  const modes = [['begehung', 'Begehungsbericht', 'report'], heizOk ? ['heiz', 'Heizungsprüfung', 'flame'] : null, eaOk ? ['ea', 'Energieausweis', 'energy'] : null].filter(Boolean);
   let mode = App.reportMode || lsGetSafe('begehung.reportMode.' + S.pid) || (noRooms && heizOk ? 'heiz' : 'begehung');
   App.reportMode = null;
-  if (!heizOk) mode = 'begehung';
-  const seg = heizOk ? h('div', { class: 'seg rep-mode' }, [['begehung', 'Begehungsbericht'], ['heiz', 'Heizungsprüfung']].map(([k, l]) =>
-    h('button', { type: 'button', class: k === mode ? 'active' : '', onclick: () => { if (k === mode) return; lsSetSafe('begehung.reportMode.' + S.pid, k); showTab('report'); } }, icon(k === 'heiz' ? 'flame' : 'report'), l))) : null;
+  if (!modes.some(([k]) => k === mode)) mode = 'begehung';
+  const seg = modes.length > 1 ? h('div', { class: 'seg rep-mode' }, modes.map(([k, l, ic]) =>
+    h('button', { type: 'button', class: k === mode ? 'active' : '', onclick: () => { if (k === mode) return; lsSetSafe('begehung.reportMode.' + S.pid, k); showTab('report'); } }, icon(ic), l))) : null;
   inner.append(h('h1', null, 'Bericht'), seg);
   if (mode === 'heiz') renderHeizReport(inner);
+  else if (mode === 'ea') renderEaReport(inner);
   else renderBegehungReport(inner);
+}
+// checkbox "draft" with the note on versioning (both reports)
+function draftBox(o, persist) {
+  const c = h('input', { type: 'checkbox', checked: !!o.draft });
+  c.addEventListener('change', () => { o.draft = c.checked; persist(); });
+  return h('div', { class: 'rep-draft' },
+    h('label', { class: 'fld check' }, c, h('span', null, h('b', null, 'Als Entwurf erstellen'), ' – Wasserzeichen „ENTWURF“ auf jeder Seite')),
+    h('div', { class: 'small muted' }, 'Jeder Bericht erhält Datum und Uhrzeit der Erstellung als Version: auf dem Deckblatt, in der Fußzeile jeder Seite und im Dateinamen.'));
 }
 function renderBegehungReport(inner) {
   const o = reportOpts();
@@ -6731,6 +7486,7 @@ function renderBegehungReport(inner) {
     if (running) return;
     persist();
     const d = buildReportData(o);
+    d.ver = reportVersion(!!o.draft, d.date);
     if (!d.rooms.length && kind !== 'csv') { toast('Für diese Auswahl gibt es keine Räume.'); return; }
     if (kind === 'csv') {
       if (!d.defects.length) { toast('Keine Mängel in dieser Auswahl.'); return; }
@@ -6744,12 +7500,11 @@ function renderBegehungReport(inner) {
     try {
       if (PQ.items.size) toast(`${PQ.items.size} Foto(s) sind noch nicht hochgeladen – sie werden aus dem lokalen Speicher übernommen.`, '', 5000);
       const img = await collectImages(d, progress);
-      const stamp = todayISO();
       let data, ext;
       if (kind === 'pdf') { data = await buildPdf(d, img, progress); ext = 'pdf'; }
       else { data = await buildDocx(d, img, progress); ext = 'docx'; }
       const size = data.byteLength ?? data.size;
-      const fname = `${safeName(d.p.name)} – ${safeName(o.title)} ${stamp}.${ext}`;
+      const fname = `${safeName(d.p.name)} – ${safeName(o.title)} ${d.ver.file}.${ext}`;
       progress('Datei wird übergeben …');
       const ok = await saveFile(fname, data instanceof Uint8Array ? new Blob([data], { type: 'application/pdf' }) : data);
       status.replaceChildren(h('div', { class: 'progress' }, ok ? `✓ ${fname} (${fmtBytes(size)})` : 'Speichern abgebrochen.',
@@ -6779,6 +7534,7 @@ function renderBegehungReport(inner) {
     coverBox,
     h('div', { class: 'card section' },
       h('h2', null, 'Erstellen'),
+      draftBox(o, persist),
       h('div', { class: 'row' },
         btn('PDF erstellen', { icon: 'file', kind: 'primary', onClick: () => run('pdf') }),
         btn('Word erstellen (.docx)', { icon: 'file', onClick: () => run('docx') }),
@@ -6831,7 +7587,7 @@ function hzLongs(docId, def, fields) {
 }
 
 // ---------- content model: one list of blocks for PDF and Word ----------
-function buildHeizReport(o) {
+function buildHeizReport(o, ver = reportVersion(!!o.draft)) {
   const p = project() || {};
   const oc = hzCtx('objekt', hzSecDef('objekt'));
   const names = hzPhotoNamesState();
@@ -6875,7 +7631,7 @@ function buildHeizReport(o) {
     title: o.title || hzDefaultTitle(o.kind), name: objName, sub: [oc.v('adresse')].filter(Boolean).join(' · '),
     info: [['Auftraggeber', oc.v('auftraggeber')], ['Prüfer / fachkundige Person', [oc.v('pruefer'), oc.v('quali')].filter(Boolean).join(', ')], ['Prüfdatum', fmtDay(date)],
       ['Rechtsgrundlage', basis.text],
-      ['Gegenstand', anlagenIds !== '–' ? 'Heizungsanlage ' + anlagenIds : ''], ['Berichtsdatum', fmtDay(todayISO())]].filter(([, v]) => v),
+      ['Gegenstand', anlagenIds !== '–' ? 'Heizungsanlage ' + anlagenIds : ''], ['Version', ver.text]].filter(([, v]) => v),
   };
   const mText = (m) => [m.f?.massnahme, m.f?.ziel ? 'Ziel: ' + m.f.ziel : '', m.f?.freigabe ? 'Freigabe: ' + m.f.freigabe : ''].filter(Boolean).join('\n');
   const mTable = (list) => TB([{ label: 'ID', w: 0.065 }, { label: 'Befund', w: 0.25 }, { label: 'Maßnahme / Ziel', w: 0.25 }, { label: 'Einstufung', w: 0.13 }, { label: 'Zuständig', w: 0.11 }, { label: 'Termin', w: 0.105 }, { label: 'Status', w: 0.09 }],
@@ -6910,7 +7666,7 @@ function buildHeizReport(o) {
     const who = [...new Set(aend.map((x) => x.f?.verantw).filter(Boolean))].join(', ') || '[Ausführender]';
     const when = aend.map((x) => x.f?.npDatum).filter(Boolean).sort().pop();
     sign(`Die im Maßnahmenplan bezeichneten Maßnahmen ${done.map((m) => m.label).join(', ') || '[IDs]'} wurden durch ${who} ${when ? 'bis ' + fmtDay(when) : 'am [Datum]'} umgesetzt. Die vorgenommenen Änderungen und die Ergebnisse der Nachkontrolle ergeben sich aus dem beigefügten Änderungs- und Prüfprotokoll. Weiterhin offene Maßnahmen: ${[...part, ...open].map((m) => m.label).join(', ') || 'keine'}. Die Bestätigung bezieht sich ausschließlich auf die in diesem Nachweis beschriebenen Leistungen.`);
-    return { cover, blocks: B, photos: usedPhotos, footer: `${objName} – ${cover.title}` };
+    return { cover, blocks: B, photos: usedPhotos, footer: `${objName} – ${cover.title}`, ver };
   }
 
   // ---------- 1 summary ----------
@@ -7033,7 +7789,7 @@ function buildHeizReport(o) {
   }
   H1('Bestätigung');
   sign('Die Prüfung wurde wie in diesem Bericht beschrieben durchgeführt. Prüfbericht und Nachweise über ausgeführte Maßnahmen werden getrennt geführt.' + (basis.pflicht ? ' Die Nachweise sind vom Eigentümer aufzubewahren und Mietern auf Verlangen vorzulegen.' : ''));
-  return { cover, blocks: B, photos: usedPhotos, footer: `${objName} – ${cover.title}` };
+  return { cover, blocks: B, photos: usedPhotos, footer: `${objName} – ${cover.title}`, ver };
 }
 
 async function collectHeizImages(rep, o, progress) {
@@ -7052,8 +7808,9 @@ async function collectHeizImages(rep, o, progress) {
 
 // ---------- PDF ----------
 async function buildHeizPdf(rep, o, img, progress) {
-  const { doc, F, FB, clean, C, hex, M, W, sizeFit, footer } = await pdfKit();
-  doc.setTitle(clean(rep.footer));
+  const { doc, F, FB, clean, C, hex, M, W, sizeFit, footer, watermark } = await pdfKit();
+  doc.setTitle(clean(rep.footer + (rep.ver.draft ? ' (Entwurf)' : '')));
+  doc.setCreationDate(rep.ver.at); doc.setModificationDate(rep.ver.at);
   let sec = 0;
   // cover
   if (o.cover) {
@@ -7142,7 +7899,8 @@ async function buildHeizPdf(rep, o, img, progress) {
       W.y = y - 26;
     }
   }
-  footer(rep.footer, o.cover);
+  footer(rep.footer, o.cover, rep.ver.foot);
+  if (rep.ver.draft) watermark();
   progress('PDF wird gespeichert …');
   return doc.save();
 }
@@ -7199,7 +7957,8 @@ async function buildHeizDocx(rep, o, img, progress) {
       children.push(table([{ w: 0.47 }, { w: 0.06 }, { w: 0.47 }], [['______________________________', '', '______________________________'], [{ t: 'Ort, Datum', color: '5B6676' }, '', { t: 'Unterschrift fachkundige Person' + (b.name ? ' (' + b.name + ')' : ''), color: '5B6676' }]], { header: false, size: 17, plain: true }));
     }
   }
-  const doc = makeDoc({ children, title: rep.footer, description: rep.cover.title, footerText: rep.footer, cover: o.cover, creator: rep.cover.info.find(([k]) => k.startsWith('Prüfer'))?.[1] });
+  const watermark = rep.ver.draft ? await draftWatermarkPng() : null;
+  const doc = makeDoc({ children, title: rep.footer + (rep.ver.draft ? ' (Entwurf)' : ''), description: rep.cover.title, footerText: rep.footer, cover: o.cover, creator: rep.cover.info.find(([k]) => k.startsWith('Prüfer'))?.[1], version: rep.ver.foot, watermark });
   progress('Word-Datei wird gespeichert …');
   return D.Packer.toBlob(doc);
 }
@@ -7242,12 +8001,12 @@ function renderHeizReport(inner) {
     status.replaceChildren(h('div', { class: 'progress' }, h('div', { class: 'spinner' }), msg));
     const progress = (t) => { msg.textContent = t; };
     try {
-      const rep = buildHeizReport(o);
+      const rep = buildHeizReport(o, reportVersion(!!o.draft));
       const img = await collectHeizImages(rep, o, progress);
       const data = fmt === 'pdf' ? await buildHeizPdf(rep, o, img, progress) : await buildHeizDocx(rep, o, img, progress);
       const size = data.byteLength ?? data.size;
       const t = o.title || hzDefaultTitle(o.kind);
-      const fname = `${safeName(project()?.name)} – ${safeName(t)} ${todayISO()}.${fmt}`;
+      const fname = `${safeName(project()?.name)} – ${safeName(t)} ${rep.ver.file}.${fmt}`;
       progress('Datei wird übergeben …');
       const ok = await saveFile(fname, data instanceof Uint8Array ? new Blob([data], { type: 'application/pdf' }) : data);
       status.replaceChildren(h('div', { class: 'progress' }, ok ? `✓ ${fname} (${fmtBytes(size)})` : 'Speichern abgebrochen.', img.missing ? h('span', { class: 'badge warn' }, `${img.missing} Bild(er) fehlten`) : null));
@@ -7263,11 +8022,172 @@ function renderHeizReport(inner) {
       h('div', { class: 'small muted', style: { marginTop: '8px' } }, 'Gliederung nach dem Praxisleitfaden: Zusammenfassung, Anlagenbeschreibung, Prüfmethode, Prüfmatrix, Befunde, Maßnahmenplan, Nachforderungen und Bestätigung. Unabhängig vom Begehungsbericht.')),
     contents,
     h('div', { class: 'card section' }, h('h2', null, 'Erstellen'),
+      draftBox(o, persist),
       h('div', { class: 'row' }, btn('PDF erstellen', { icon: 'file', kind: 'primary', onClick: () => run('pdf') }), btn('Word erstellen (.docx)', { icon: 'file', onClick: () => run('docx') }),
         btn('Zur Checkliste', { icon: 'flame', onClick: () => showTab('heiz') })),
       status));
   paint();
   App.cleanup.push(onData((k) => { if (k.has('heiz') || k.has('photos')) paint(); }));
+}
+
+// ======================================================================
+// Energieausweis: Aufnahmebericht (PDF and Word) – master data, room list, photos and sketches.
+// Uses the same content model and output as the heating report (buildHeizPdf / buildHeizDocx).
+// ======================================================================
+const EA_REPORT_DEFAULTS = { title: '', cover: true, rooms: true, details: true, photos: true, perRow: 2, quality: 'standard', draft: false };
+const EA_DEFAULT_TITLE = 'Datenaufnahme Energieausweis';
+function eaReportOpts() { try { return { ...EA_REPORT_DEFAULTS, ...(JSON.parse(localStorage.getItem('begehung.eareport.' + S.pid) || '{}')) }; } catch { return { ...EA_REPORT_DEFAULTS }; } }
+function eaSaveReportOpts(o) { try { localStorage.setItem('begehung.eareport.' + S.pid, JSON.stringify(o)); } catch { /* ignore */ } }
+
+function buildEaReport(o, ver = reportVersion(!!o.draft)) {
+  const p = project() || {};
+  const B = [], usedPhotos = [];
+  const H1 = (t, big) => B.push({ t: 'h1', text: t, big });
+  const H3 = (t) => B.push({ t: 'h3', text: t });
+  const Pp = (text, opt = {}) => { if (text) B.push({ t: 'p', text, ...opt }); };
+  const KV = (rows) => { if (rows.length) B.push({ t: 'kv', rows }); };
+  const TB = (cols, rows, opt = {}) => { if (rows.length) B.push({ t: 'table', cols, rows, ...opt }); };
+  const kvOf = (defs, vals) => defs.map((f) => [f.l, f.t === 'long' ? ((!f.show || f.show(vals)) ? String(vals[f.k] || '') : '') : eaFieldText(f, vals)]).filter(([, v]) => v);
+  const photos = (key, label) => {
+    if (!o.photos) return;
+    const list = photosForRoom(key).map((ph) => ({ ph, caption: [(ph.sketch ? 'Skizze ' : 'Foto ') + (ph.no || ''), label, ph.caption && ph.caption !== 'Skizze' ? ph.caption : ''].filter(Boolean).join(' · ') }));
+    const phs = list.filter((x) => !x.ph.sketch), sks = list.filter((x) => x.ph.sketch);
+    if (phs.length) { B.push({ t: 'photos', list: phs, label: 'Fotos' }); usedPhotos.push(...phs.map((x) => x.ph)); }
+    for (const sk of sks) { B.push({ t: 'sketch', ph: sk.ph, caption: sk.caption }); usedPhotos.push(sk.ph); }
+  };
+  const stamm = eaVals('stamm');
+  const rooms = roomsSorted();
+  const rv = (r) => eaVals(eaRoomDocId(r.id));
+  const area = (list) => list.reduce((s, r) => s + (eaNum(r.flaeche) || 0), 0);
+  const m2 = (n) => (n ? eaFmt(n) + ' m²' : '–');
+  const yn = (v, art) => (v === 'Ja' ? 'ja' + (art ? ', ' + art : '') : v === 'Nein' ? 'nein' : '–');
+  const objName = p.name || 'Objekt';
+  const cover = {
+    title: o.title || EA_DEFAULT_TITLE, name: objName, sub: [p.objekt, p.adresse].filter(Boolean).join(' · '),
+    info: [['Auftraggeber', p.auftraggeber], ['Datum der Aufnahme', fmtDay(p.datum)], ['Aufgenommen von', p.ersteller], ['Baujahr Gebäude', stamm.baujahr], ['Version', ver.text]].filter(([, v]) => v),
+  };
+
+  // 1 summary
+  const done = rooms.filter((r) => eaRoomState(r.id) === 'voll');
+  const heated = rooms.filter((r) => rv(r).beheizt === 'Ja'), cooled = rooms.filter((r) => rv(r).gekuehlt === 'Ja');
+  H1('Zusammenfassung');
+  B.push({ t: 'boxes', items: [['Räume erfasst', `${done.length}/${rooms.length}`, null], ['Fläche gesamt', m2(area(rooms)), null], ['davon beheizt', m2(area(heated)), null], ['davon gekühlt', m2(area(cooled)), null],
+    ['Wärmeerzeuger', String(eaItems('erz').length), null], ['Fenstertypen', String(eaItems('fen').length), null]] });
+  Pp('Die Aufnahme dokumentiert die vor Ort erfassten Daten als Grundlage für die Berechnung des Energieausweises. Flächen stammen aus den Raumdaten; Kennwerte der Bauteile und Anlagen werden in der Berechnungssoftware ermittelt.', { muted: true });
+  if (rooms.length > done.length) Pp(`${rooms.length - done.length} Raum/Räume sind noch nicht vollständig erfasst (in der Raumliste markiert).`, { muted: true });
+
+  // 2 building
+  H1('Gebäude');
+  KV(kvOf(EA_F.stamm, stamm));
+  if (!Object.values(stamm).some(Boolean)) Pp('Keine Angaben erfasst.', { muted: true });
+  photos('ea:stamm', 'Gebäude');
+
+  // 3–6 master data lists
+  for (const kind of ['erz', 'ww', 'aw', 'fen']) {
+    const K = EA_KINDS[kind];
+    H1(K.t);
+    const items = eaItems(kind);
+    if (!items.length) { Pp('Keine Angaben erfasst.', { muted: true }); continue; }
+    for (const it of items) {
+      H3(`${eaLabel(it)} – ${eaSum(it) || K.one}`);
+      KV(kvOf(EA_F[kind], it.f || {}));
+      photos('ea:' + it.id, `${eaLabel(it)} ${K.one}`);
+    }
+  }
+
+  // 7 rooms
+  if (o.rooms) {
+    H1('Räume', true);
+    if (!rooms.length) Pp('Es sind noch keine Räume angelegt.', { muted: true });
+    else {
+      Pp('Geometrie', { size: 10.5 });
+      TB([{ label: 'Raum', w: 0.25 }, { label: 'Geschoss', w: 0.13 }, { label: 'Nutzung', w: 0.17 }, { label: 'Fläche m²', w: 0.1, align: 'right' }, { label: 'lichte Höhe m', w: 0.1, align: 'right' },
+        { label: 'abg. Decke / Abhang m', w: 0.13 }, { label: 'Volumen m³', w: 0.12, align: 'right' }],
+      rooms.map((r) => {
+        const f = rv(r), a = eaNum(r.flaeche), hh = eaNum(f.hoehe);
+        return [roomTitle(r), [r.gebaeudeteil, r.stockwerk].filter(Boolean).join(' · ') || '–', r.nutzung || '–', a ? eaFmt(a) : '–', hh ? eaFmt(hh) : '–',
+          f.decke === 'Ja' ? 'ja' + (f.abhang ? ', ' + f.abhang : '') : f.decke === 'Nein' ? 'nein' : '–', a && hh ? eaFmt(a * hh, 1) : '–'];
+      }), { size: 8 });
+      Pp('Konditionierung, Beleuchtung und Fenster', { size: 10.5 });
+      TB([{ label: 'Raum', w: 0.22 }, { label: 'Beheizt', w: 0.18 }, { label: 'Gekühlt', w: 0.18 }, { label: 'Beleuchtung', w: 0.18 }, { label: 'Fenster', w: 0.24 }],
+        rooms.map((r) => {
+          const f = rv(r);
+          const st = eaRoomState(r.id);
+          return [st === 'voll' ? roomTitle(r) : { t: roomTitle(r) + (st === 'offen' ? ' (nicht erfasst)' : ' (unvollständig)'), color: '9A5B0A' }, yn(f.beheizt, f.heizArt), yn(f.gekuehlt, f.kuehlArt), f.licht || '–',
+            eaFieldText(EA_F.room.find((x) => x.k === 'fenster'), f) || '–'];
+        }), { size: 8 });
+    }
+  }
+  // 8 rooms in detail: remarks, photos and sketches
+  if (o.details) {
+    const withMore = rooms.filter((r) => rv(r).notiz || photosForRoom('ea:' + eaRoomDocId(r.id)).length);
+    if (withMore.length) {
+      H1('Räume im Einzelnen');
+      for (const r of withMore) {
+        H3([roomTitle(r), roomSub(r)].filter(Boolean).join(' · '));
+        const f = rv(r);
+        if (f.notiz) Pp(f.notiz);
+        photos('ea:' + eaRoomDocId(r.id), roomTitle(r));
+      }
+    }
+  }
+  return { cover, blocks: B, photos: usedPhotos, footer: `${objName} – ${cover.title}`, ver };
+}
+
+function renderEaReport(inner) {
+  const o = eaReportOpts();
+  const status = h('div');
+  const statsBox = h('div');
+  const title = h('input', { type: 'text', value: o.title, placeholder: EA_DEFAULT_TITLE });
+  const chk = (key, label) => { const c = h('input', { type: 'checkbox', checked: !!o[key] }); c.addEventListener('change', () => { o[key] = c.checked; persist(); }); return h('label', { class: 'fld check' }, c, label); };
+  const perRow = h('select', null, h('option', { value: '2' }, '2 Fotos pro Zeile'), h('option', { value: '3' }, '3 Fotos pro Zeile'));
+  perRow.value = String(o.perRow);
+  const quality = h('select', null, h('option', { value: 'standard' }, 'Fotoqualität: Standard'), h('option', { value: 'compact' }, 'Fotoqualität: kompakt (kleinere Datei)'));
+  quality.value = o.quality;
+  const persist = () => { Object.assign(o, { title: title.value.trim(), perRow: +perRow.value, quality: quality.value }); eaSaveReportOpts(o); };
+  [title, perRow, quality].forEach((el) => el.addEventListener('change', persist));
+  const paint = () => {
+    const rooms = [...S.rooms.values()];
+    const done = rooms.filter((r) => eaRoomState(r.id) === 'voll').length;
+    const nph = [...S.photos.values(), ...[...PQ.items.values()].filter((x) => x.pid === S.pid)].filter((x) => eaIsKey(x.roomId)).length;
+    const c = (v, l) => h('div', { class: 'card stat' }, h('div', { class: 'v' }, v), h('div', { class: 'l' }, l));
+    statsBox.replaceChildren(h('div', { class: 'stats' }, c(`${done}/${rooms.length}`, 'Räume erfasst'), c(eaItems('erz').length, 'Wärmeerzeuger'), c(eaItems('ww').length, 'Warmwasser'), c(eaItems('fen').length, 'Fenstertypen'), c(nph, 'Fotos und Skizzen')));
+  };
+  let running = false;
+  const run = async (fmt) => {
+    if (running) return;
+    persist();
+    running = true;
+    const msg = h('span', null, 'Bericht wird vorbereitet …');
+    status.replaceChildren(h('div', { class: 'progress' }, h('div', { class: 'spinner' }), msg));
+    const progress = (t) => { msg.textContent = t; };
+    try {
+      const rep = buildEaReport(o, reportVersion(!!o.draft));
+      const img = await collectHeizImages(rep, o, progress);
+      const data = fmt === 'pdf' ? await buildHeizPdf(rep, o, img, progress) : await buildHeizDocx(rep, o, img, progress);
+      const size = data.byteLength ?? data.size;
+      const fname = `${safeName(project()?.name)} – ${safeName(o.title || EA_DEFAULT_TITLE)} ${rep.ver.file}.${fmt}`;
+      progress('Datei wird übergeben …');
+      const ok = await saveFile(fname, data instanceof Uint8Array ? new Blob([data], { type: 'application/pdf' }) : data);
+      status.replaceChildren(h('div', { class: 'progress' }, ok ? `✓ ${fname} (${fmtBytes(size)})` : 'Speichern abgebrochen.', img.missing ? h('span', { class: 'badge warn' }, `${img.missing} Bild(er) fehlten`) : null));
+    } catch (e) {
+      console.error(e);
+      status.replaceChildren(h('div', { class: 'progress' }, h('span', { class: 'badge warn' }, 'Fehler'), ' ' + (e?.message || e)));
+    } finally { running = false; }
+  };
+  inner.append(
+    h('div', { class: 'card section' }, h('h2', null, 'Aufnahme Energieausweis'), statsBox,
+      h('div', { class: 'small muted' }, 'Eigener Bericht mit den Stammdaten, der Raumliste und den Fotos und Skizzen aus dem Reiter „Energieausweis“.')),
+    h('div', { class: 'card section' }, h('h2', null, 'Inhalte'),
+      h('label', { class: 'fld' }, 'Titel', title),
+      h('div', { class: 'grid2' }, chk('cover', 'Deckblatt'), chk('rooms', 'Raumliste (Geometrie, Konditionierung, Fenster)'), chk('details', 'Räume im Einzelnen (Bemerkungen, Fotos, Skizzen)'), chk('photos', 'Fotos und Skizzen'),
+        h('label', { class: 'fld' }, 'Fotos', perRow), h('label', { class: 'fld' }, 'Dateigröße', quality))),
+    h('div', { class: 'card section' }, h('h2', null, 'Erstellen'),
+      draftBox(o, persist),
+      h('div', { class: 'row' }, btn('PDF erstellen', { icon: 'file', kind: 'primary', onClick: () => run('pdf') }), btn('Word erstellen', { icon: 'file', onClick: () => run('docx') })),
+      status));
+  paint();
+  App.cleanup.push(onData((k) => { if (k.has('ea') || k.has('rooms') || k.has('photos') || k.has('pending')) paint(); }));
 }
 
 function photoFileExt(type) { return ({ 'image/png': '.png', 'image/webp': '.webp', 'image/heic': '.heic', 'image/heif': '.heif' })[String(type || '').toLowerCase()] || '.jpg'; }
@@ -7329,7 +8249,7 @@ async function exportBackup() {
     if (p.logoAssetId) {
       try { zip.file('logo.png', await PLATFORM.fetchBlob(p.logoAssetId)); files[p.logoAssetId] = { path: 'logo.png', type: 'image/png' }; } catch { /* ignore */ }
     }
-    const data = { format: 'begehung-backup', version: 1, exportedAt: new Date().toISOString(), project: strip(p), plans: [...S.plans.values()].map(strip), rooms: [...S.rooms.values()].map(strip), heiz: [...S.heiz.values()].map(strip), photos, files };
+    const data = { format: 'begehung-backup', version: 1, exportedAt: new Date().toISOString(), project: strip(p), plans: [...S.plans.values()].map(strip), rooms: [...S.rooms.values()].map(strip), heiz: [...S.heiz.values()].map(strip), ea: [...S.ea.values()].map(strip), photos, files };
     zip.file('projekt.json', JSON.stringify(data, null, 1));
     bb.set('ZIP wird gepackt …');
     const blob = await zip.generateAsync({ type: 'blob', compression: 'STORE' });
@@ -7395,13 +8315,28 @@ async function importBackup(files) {
     }
     // heating checklist: document ids stay (photos and measures refer to them)
     for (const d of data.heiz || []) { const { id, ...rest } = d; if (id) docs.push([`projects/${pid}/heiz/${id}`, rest]); }
+    // energy certificate: room documents follow the new room ids, the others keep their ids
+    const eaKeyMap = (key) => {
+      const id = String(key || '').slice(3);
+      if (!id.startsWith('room-')) return key;
+      const nr = roomIds.get(id.slice(5));
+      return nr ? 'ea:room-' + nr : null;
+    };
+    for (const d of data.ea || []) {
+      const { id, ...rest } = d;
+      if (!id) continue;
+      let nid = id;
+      if (id.startsWith('room-')) { const nr = roomIds.get(id.slice(5)); if (!nr) continue; nid = 'room-' + nr; rest.room = nr; }
+      docs.push([`projects/${pid}/ea/${nid}`, rest]);
+    }
     i = 0;
     for (const ph of data.photos || []) {
       bb.set(`Foto ${++i}/${data.photos.length} wird hochgeladen …`);
       const hz = String(ph.roomId || '').startsWith('hz:');
-      if (!roomIds.has(ph.roomId) && !hz) continue;
+      const eaK = String(ph.roomId || '').startsWith('ea:') ? eaKeyMap(ph.roomId) : null;
+      if (!roomIds.has(ph.roomId) && !hz && !eaK) continue;
       const { id, ...rest } = ph;
-      rest.roomId = hz ? ph.roomId : roomIds.get(ph.roomId);
+      rest.roomId = hz ? ph.roomId : eaK || roomIds.get(ph.roomId);
       rest.assetId = await up(ph.assetId);
       if (!rest.assetId) continue;
       if (rest.origAssetId) {
@@ -7482,7 +8417,9 @@ function CFG() {
 }
 const SCOPES = 'openid profile offline_access User.Read Files.ReadWrite';
 const b64url = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-const safeFile = (s) => String(s || '').replace(/[\\/:*?"<>|#%&{}~]+/g, '-').replace(/\s+/g, ' ').trim().slice(0, 90) || 'Datei';
+const safeFile = (s, max = 90) => String(s || '').replace(/[\\/:*?"<>|#%&{}~]+/g, '-').replace(/\s+/g, ' ').trim().slice(0, max) || 'Datei';
+// report names are long (title, date, time, "Entwurf"): shorten the name, never the extension
+const safeReportFile = (s) => { const m = /^(.*)(\.[a-z0-9]{1,5})$/i.exec(String(s || '')); return m ? safeFile(m[1], 160) + m[2].toLowerCase() : safeFile(s, 160); };
 const enc = (rel) => rel.split('/').map(encodeURIComponent).join('/');
 const itemPath = (id, rel) => `/me/drive/items/${id}:/${enc(rel)}:`;
 
@@ -7841,8 +8778,10 @@ const Cloud = {
     const hzNames = hzPhotoNames(docs);
     for (const [roomId, list] of byRoom) {
       const hz = String(roomId || '').startsWith('hz:');
-      const room = hz ? null : docs['rooms/' + roomId]?.data;
-      const rn = safeFile([room?.raumnr, room?.raumname].filter(Boolean).join(' ') || 'Raum');
+      const eaK = String(roomId || '').startsWith('ea:');
+      const room = hz || eaK ? null : docs['rooms/' + roomId]?.data;
+      // energy certificate: own subfolder, e.g. Energieausweis/1.07 Büro - Foto 1, Energieausweis/WE1 Wärmeerzeuger - Foto 2
+      const rn = eaK ? EA_PHOTO_FOLDER + '/' + safeFile(eaPhotoBase(docs, roomId)) : safeFile([room?.raumnr, room?.raumname].filter(Boolean).join(' ') || 'Raum');
       list.sort((a, b) => (a.ts || 0) - (b.ts || 0));
       // fixed numbers from the moment of taking; older ones without a number follow after the highest
       let nPhoto = Math.max(0, ...list.filter((x) => !x.sketch).map((x) => x.no || 0)), nSketch = Math.max(0, ...list.filter((x) => x.sketch).map((x) => x.no || 0));
@@ -8124,7 +9063,7 @@ const Cloud = {
   async putReport(st, pid, filename, blob) {
     const proj = LocalDB.raw('projects/' + pid)?.data;
     await this.ensureDocFolders(st, proj, proj?.name || '');
-    await this.uploadFile(st.docId, safeFile(filename), blob, 'replace');
+    await this.uploadFile(st.docId, safeReportFile(filename), blob, 'replace');
   },
   async queueReport(pid, filename, blob) {
     const rec = { kind: 'report', id: uid('rep'), pid, filename, blob, type: blob.type, ts: Date.now() };

@@ -109,6 +109,7 @@ Begehungs-App/
       … Prüfbericht Heizungsprüfung und -optimierung 2026-12-01.pdf
       Fotos/                     ← alle Einzelfotos in Originalqualität, benannt nach Raum
         Heizungsoptimierung/     ← Fotos der Heizungs-Checkliste, z. B. Objekt_HK01_20261201_F005_Vorlauftemperatur.jpg
+        Energieausweis/          ← Fotos und Skizzen des Energieausweises, z. B. 0.01 Büro - Foto 1.jpg, WE1 Wärmeerzeuger - Foto 1.jpg
         0.01 Büro - Foto 1.jpg
         0.01 Büro - Foto 1 (bearbeitet).jpg   ← mit Zeichnung, volle Größe
         0.01 Büro - Foto 2.jpg
@@ -122,6 +123,8 @@ Die Fotos im Ordner `Fotos` sind die unveränderten Kameradateien. Die App selbs
 
 Berichte, die ohne Internet erstellt werden, legt die App beim nächsten Abgleich automatisch in `Begehungsdokumentation` ab.
 
+**Version und Entwurf:** Jeder Bericht trägt Datum und Uhrzeit seiner Erstellung als Version – auf dem Deckblatt, in der Fußzeile jeder Seite und im Dateinamen (z. B. `… Begehungsbericht 2026-12-03 17.05.pdf`). Frühere Fassungen bleiben dadurch in OneDrive erhalten. Mit dem Haken **„Als Entwurf erstellen“** bekommt jede Seite das Wasserzeichen „ENTWURF“, der Dateiname endet auf „Entwurf“. In Word liegt das Wasserzeichen in der Kopfzeile und lässt sich dort entfernen.
+
 **Dokumentation im eigenen Projektordner ablegen:** Im Reiter *Projekt → OneDrive → Ordner wählen …* kannst du einen beliebigen Ordner in deinem OneDrive wählen, z. B. euren Projektordner `Projekte/2026-012 Musterstraße`. Die App legt dort den Unterordner `Begehungsdokumentation` mit dem Ordner `Fotos` an. Bereits abgelegte Berichte und Fotos werden automatisch mit verschoben. Pläne und App-Daten bleiben im Ordner `Begehungs-App`.
 
 ### Heizungsoptimierung
@@ -133,6 +136,15 @@ Im Reiter **Heizung** (bei Projekten ohne Pläne über den Button „Heizungsopt
 - Fristen, Spreizung, Laufzeit je Brennerstart und die Prüfpflicht nach § 60b rechnet die App aus. Heizkreise lassen sich mit einem Knopf kopieren.
 - „Nachforderungen“ listet fehlende Unterlagen und nicht prüfbare Punkte zum Weitergeben an den Betreiber.
 - Im Reiter **Bericht** wählst du oben zwischen **Begehungsbericht** und **Heizungsprüfung**. Der Heizungsbericht ist ein eigener Bericht (PDF oder Word); mit eingeschaltetem Formblatt E gibt es zusätzlich den getrennten **Umsetzungsnachweis**.
+
+### Energieausweis
+
+Im Reiter **Energieausweis** (bei Projekten ohne Pläne über den Button „Energieausweis“) gibt es zwei Ansichten:
+
+- **Stammdaten:** Baujahr des Gebäudes, Wärmeerzeugung (Art, Brennstoff, Leistung, Baujahr, Fotos …), Warmwasser (Art, Leistung, Speicher …), Fassade und Fenster jeweils „baujahrestypisch“ oder als Freitext. Wärmeerzeuger, Fenstertypen usw. bekommen feste Nummern (WE1, FE1 …). Wärmeerzeuger aus der Heizungsprüfung lassen sich mit einem Knopf übernehmen.
+- **Räume auf den Plänen:** dieselben Räume wie in der Begehung. Je Raum: beheizt/gekühlt mit Art, Beleuchtung, lichte Raumhöhe, abgehängte Decke mit Abhanghöhe, Fenster (Fenstertyp aus den Stammdaten, „keine“ oder abweichend beschrieben), Bemerkung, Fotos und Skizzen. „Übernehmen“ kopiert die Angaben vom zuletzt erfassten Raum. Grau = offen, orange = teilweise, grün = erfasst.
+- Fotos und Skizzen des Energieausweises sind getrennt von denen der Begehung. Nutzung und Fläche kommen aus den Raumdaten und gelten für beide.
+- Im Reiter **Bericht** erzeugt **Energieausweis** den Aufnahmebericht (PDF oder Word) mit Stammdaten, Raumliste (Fläche, Höhe, Volumen, Konditionierung, Fenster) sowie Fotos und Skizzen. Kennwerte wie U-Werte ermittelt die Berechnungssoftware.
 
 ### Gut zu wissen
 
