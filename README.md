@@ -100,6 +100,7 @@ Auf beiden Geräten in der App auf der Startseite **„Mit Microsoft anmelden“
 
 ```
 Begehungs-App/
+  begehung-textbausteine.json    ← Textbausteine aus den Einstellungen (für alle Projekte, bitte nicht von Hand ändern)
   Bürogebäude Musterstraße 12/
     begehung-daten.json          ← Daten der App (bitte nicht von Hand ändern)
     Pläne/grundriss-eg.pdf
@@ -137,16 +138,24 @@ Im Reiter **Heizung** (bei Projekten ohne Pläne über den Button „Heizungsopt
 - „Nachforderungen“ listet fehlende Unterlagen und nicht prüfbare Punkte zum Weitergeben an den Betreiber.
 - Im Reiter **Bericht** wählst du oben zwischen **Begehungsbericht** und **Heizungsprüfung**. Der Heizungsbericht ist ein eigener Bericht (PDF oder Word); mit eingeschaltetem Formblatt E gibt es zusätzlich den getrennten **Umsetzungsnachweis**.
 
+### Einstellungen: Textbausteine
+
+Über **Einstellungen** (Startseite oben rechts, oder im Reiter *Projekt*) formulierst du Texte einmal vor. Sie gelten für alle Projekte und werden über OneDrive zwischen PC und Tablet abgeglichen.
+
+- Thema **Heizungsoptimierung**, getrennt nach **Befund / Beleg** und **Maßnahme**. Beides ist nach den Prüfpunkten gegliedert (z. B. Heizkreise → Vorlauftemperatur / Heizkurve). Für Maßnahmen ohne Prüfpunkt gibt es zusätzlich „Allgemein“.
+- **Bei der Begehung:** Unter jedem Prüfpunkt hängt „Textbaustein“ einen vorbereiteten Text an den Befund an. Im großen Schreibfeld fügt „Bausteine“ ihn an der Cursorstelle ein. Dort lässt sich ein gerade geschriebener (oder markierter) Text auch direkt als neuer Baustein speichern.
+- **Bei Maßnahmen:** Das Feld „Maßnahme“ zeigt die Bausteine des Prüfpunkts, aus dem die Maßnahme entstanden ist, dazu die allgemeinen. Ein Tipp übernimmt den Text, „Selbst schreiben“ öffnet das Schreibfeld. „Ist-Befund / Beleg“ bietet die Befund-Bausteine an.
+- Reihenfolge mit den Pfeilen ändern; Antippen eines Bausteins öffnet ihn zum Bearbeiten. Änderungen wirken nur auf künftige Übernahmen, bereits übernommene Texte bleiben unverändert.
+- **Exportieren / Importieren** (JSON) sichert die Bausteine oder überträgt sie in die andere Fassung der App.
+
 ### Energieausweis
 
 Im Reiter **Energieausweis** (bei Projekten ohne Pläne über den Button „Energieausweis“) gibt es zwei Ansichten:
 
-- **Stammdaten:** Gebäude und Baubeschreibung (Baujahr mit Nachweis, Hauptnutzung, Bauweise, Geschosse, Keller, Dach, Anlagenkonzept), Fotos je Ansicht (Nord, Ost, Süd, West – „entfällt“, wenn angebaut), Aufnahmeprotokoll (Datum, Anwesende, begangene und nicht zugängliche Bereiche, Flächenquelle) und Unterlagen (vorhanden / angefordert / fehlt / entfällt).
-- **Gebäudehülle:** Außenwände, Dach/oberste Geschossdecke, Kellerdecke/Bodenplatte, Fenster und Außentüren – jeweils „baujahrestypisch“ oder Freitext, nachträgliche Dämmung, Datenquelle und Fotos (Übersicht und Detail).
-- **Anlagentechnik:** Wärmeerzeugung, Warmwasser, Lüftung/RLT, Kälteerzeugung und erneuerbare Energien mit Datenquelle und Typenschildfotos. Wärmeerzeuger aus der Heizungsprüfung lassen sich mit einem Knopf übernehmen. Alle Einträge bekommen feste Nummern (AW1, FE1, WE1, RLT1 …).
-- **Räume auf den Plänen:** dieselben Räume wie in der Begehung. Je Raum: Nutzungsprofil nach DIN V 18599-10, beheizt/gekühlt mit Art, Lüftung (Anlage aus den Stammdaten oder Fensterlüftung), Beleuchtung, lichte Raumhöhe, abgehängte Decke, Fenster, Bemerkung, Fotos und Skizzen. „Übernehmen“ kopiert die Angaben vom zuletzt erfassten Raum. Grau = offen, orange = teilweise, grün = erfasst.
+- **Stammdaten:** Gebäude und Baubeschreibung (Baujahr mit Nachweis, Nutzung, Bauweise, Geschosse, Keller, Dach), Gebäudeansichten je Himmelsrichtung, Aufnahmeprotokoll (Datum, Anwesende, begangene und nicht zugängliche Bereiche), Unterlagen (vorhanden / angefordert / fehlt / entfällt), Gebäudehülle (Außenwände, Dach, Kellerdecke/Bodenplatte, Fenstertypen, Außentüren – jeweils „baujahrestypisch“ oder Freitext) und Anlagentechnik (Wärmeerzeugung, Warmwasser, Lüftung, Kälte, erneuerbare Energien). Alle Bauteile und Anlagen bekommen feste Nummern (AW1, FE1, WE1 …). Wärmeerzeuger aus der Heizungsprüfung lassen sich mit einem Knopf übernehmen.
+- **Räume auf den Plänen:** dieselben Räume wie in der Begehung. Je Raum: Nutzungsprofil nach DIN V 18599-10, Lüftung, beheizt/gekühlt mit Art, Beleuchtung, lichte Raumhöhe, abgehängte Decke mit Abhanghöhe, Fenster (Fenstertyp aus den Stammdaten, „keine“ oder abweichend beschrieben), Bemerkung, Fotos und Skizzen. „Übernehmen“ kopiert die Angaben vom zuletzt erfassten Raum. Grau = offen, orange = teilweise, grün = erfasst.
 - Fotos und Skizzen des Energieausweises sind getrennt von denen der Begehung. Nutzung und Fläche kommen aus den Raumdaten und gelten für beide.
-- Im Reiter **Bericht** erzeugt **Energieausweis** den Aufnahmebericht (PDF oder Word): Aufnahmeprotokoll, Baubeschreibung mit Ansichten, Unterlagen, Gebäudehülle, Anlagentechnik, Flächen je Nutzungsprofil, Raumlisten, Fotos/Skizzen und Unterschriftsfeld – als Nachweis der Datenaufnahme, z. B. für eine Stichprobenkontrolle. Kennwerte wie U-Werte ermittelt die Berechnungssoftware.
+- Im Reiter **Bericht** erzeugt **Energieausweis** den Aufnahmebericht (PDF oder Word) mit Aufnahmeprotokoll, Baubeschreibung und Ansichten, Unterlagen, Gebäudehülle, Anlagentechnik, Raumliste (Flächen je Nutzungsprofil, Höhe, Volumen, Konditionierung, Fenster), Fotos, Skizzen und Bestätigung der Aufnahme – so, wie es die Stichprobenkontrolle der Ingenieurkammer abfragt. Kennwerte wie U-Werte ermittelt die Berechnungssoftware.
 
 ### Gut zu wissen
 

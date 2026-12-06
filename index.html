@@ -526,13 +526,58 @@ textarea.pen-edit{min-height:280px!important;font-size:22px!important}
 .ea-multi{flex-wrap:wrap}
 @media (max-width:760px){.ea-views{grid-template-columns:1fr}}
 
+
+/* ---------- chip bars: with a mouse (PC) they scroll with the wheel, by dragging or with the scroll bar ---------- */
+@media (hover:hover) and (pointer:fine){
+  .hscroll{scrollbar-width:thin;scrollbar-color:var(--line-strong) transparent}
+  .hscroll::-webkit-scrollbar{display:block;height:8px}
+  .hscroll::-webkit-scrollbar-thumb{background:var(--line-strong);border-radius:4px}
+  .hscroll::-webkit-scrollbar-track{background:transparent}
+}
+.hscroll.dragging{cursor:grabbing;user-select:none}
+
+/* ---------- settings: text blocks ---------- */
+@media (max-width:760px){.top-set .lbl{display:none}}
+body.tb-open{overflow:hidden}
+.tb-ed{position:fixed;left:0;right:0;top:0;height:100vh;height:100dvh;z-index:124;background:var(--bg);display:flex;flex-direction:column}
+.tb-top{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--surface);min-height:58px}
+.tb-top .t{display:flex;align-items:center;gap:8px;font-weight:700;font-size:17px}
+.tb-top .s{font-size:13px;color:var(--muted)}
+.tb-top .btn.primary{height:46px;padding:0 22px}
+.tb-body{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}
+.tb-inner{max-width:980px;margin:0 auto;padding:16px 16px 90px}
+.tb-intro{margin:2px 2px 14px;line-height:1.5}
+.tb-bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-bottom:6px}
+.tb-bar .seg{min-width:280px}
+.tb-bar .seg button{padding:0 16px}
+.tb-sec{margin-top:20px}
+.tb-sec>h3{margin:0 4px 6px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:650}
+.tb-cat{margin-top:8px;overflow:hidden}
+.tb-cat.hl{box-shadow:0 0 0 2px var(--primary)}
+.tb-ch{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;padding:12px 14px;cursor:pointer;text-align:left;min-height:54px;font-size:15.5px;font-weight:600;color:inherit}
+.tb-ch>.ico{transition:transform .15s ease;transform:rotate(-90deg);color:var(--muted);flex:0 0 auto}
+.tb-cat.open .tb-ch>.ico{transform:none}
+.tb-ch .ref{display:inline-block;margin-left:8px;font-size:11.5px;font-weight:600;color:var(--primary);background:var(--primary-soft);border-radius:5px;padding:1px 6px}
+.tb-ch .badge.on{background:var(--primary-soft);border-color:#b9ddd6;color:var(--primary)}
+.tb-cb{padding:2px 14px 14px;border-top:1px solid var(--line)}
+.tb-it{display:flex;gap:8px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.tb-it .tx{flex:1;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.45;cursor:pointer;padding:9px 11px;border:1px solid var(--line);border-radius:var(--radius-sm);background:#fff;min-height:44px}
+.tb-it .tx:hover{border-color:var(--primary)}
+.tb-it .acts{display:flex;gap:4px;flex:0 0 auto}
+.tb-empty{padding:12px 0 4px;color:var(--muted)}
+.tb-add{margin-top:10px}
+.tb-io{margin-top:28px}
+.hz-ddn{padding:8px 12px 10px}
+.tb-pick{box-shadow:none;border:0;max-height:none;padding:0;margin:-4px -6px}
+.notes-ed .ne-tbbtn{height:50px}
+@media (max-width:600px){.notes-ed .ne-tbbtn .lbl{display:none}}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <div id="toasts" aria-live="polite"></div>
 <script type="module">
-const APP_VERSION = '03.12.2026 22:34';
+const APP_VERSION = '06.12.2026 15:00';
 // ======================================================================
 // Platform layer: installable offline app (data on the device, sync via OneDrive)
 // ======================================================================
@@ -956,14 +1001,83 @@ document.addEventListener('keydown', (e) => {
 });
 
 // Hardware back button (Android, installed app): closes a full-screen editor instead of leaving the app.
+// Editors can lie on top of each other (e.g. a text in the settings): "back" closes only the top one.
+const _backStack = [];
+let _backIgnore = 0;
+window.addEventListener('popstate', () => {
+  if (_backIgnore > 0) { _backIgnore--; return; } // our own history.back() after closing an editor
+  _backStack.pop()?.();
+});
 function backGuard(onBack) {
   if (PLATFORM.name !== 'pwa') return () => {};
-  let done = false;
-  const onPop = () => { if (done) return; done = true; window.removeEventListener('popstate', onPop); onBack(); };
   try { history.pushState({ begehungEditor: Date.now() }, ''); } catch { return () => {}; }
-  window.addEventListener('popstate', onPop);
-  return () => { if (done) return; done = true; window.removeEventListener('popstate', onPop); try { history.back(); } catch { /* ignore */ } };
+  let done = false;
+  const g = () => { if (done) return; done = true; onBack(); };
+  _backStack.push(g);
+  return () => {
+    if (done) return;
+    done = true;
+    const i = _backStack.indexOf(g);
+    if (i >= 0) _backStack.splice(i, 1);
+    _backIgnore++;
+    try { history.back(); } catch { _backIgnore--; }
+  };
 }
+
+// Chip bars (e.g. the chapters of the heating checklist): on the tablet they scroll with the finger.
+// With a mouse they also scroll with the wheel, by dragging and with a thin scroll bar.
+function hScroll(el) {
+  el.classList.add('hscroll');
+  el.addEventListener('wheel', (e) => {
+    if (e.ctrlKey || Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return; // touchpad / tilt wheel: native
+    const max = el.scrollWidth - el.clientWidth;
+    if (max <= 0) return;
+    const to = Math.max(0, Math.min(max, el.scrollLeft + e.deltaY * (e.deltaMode === 1 ? 32 : 1)));
+    if (to === el.scrollLeft) return; // at the end: the page scrolls on
+    e.preventDefault();
+    el.scrollLeft = to;
+  }, { passive: false });
+  let drag = null, moved = false;
+  el.addEventListener('pointerdown', (e) => {
+    moved = false;
+    if (e.pointerType !== 'mouse' || e.button !== 0 || e.target.closest?.('input,select,textarea')) return;
+    drag = { x: e.clientX, l: el.scrollLeft, id: e.pointerId };
+  });
+  el.addEventListener('pointermove', (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.x;
+    if (!moved && Math.abs(dx) < 6) return;
+    if (!moved) { moved = true; el.classList.add('dragging'); try { el.setPointerCapture(e.pointerId); } catch { /* ignore */ } }
+    el.scrollLeft = drag.l - dx;
+  });
+  const end = () => { drag = null; el.classList.remove('dragging'); };
+  el.addEventListener('pointerup', end);
+  el.addEventListener('pointercancel', end);
+  // after dragging, the click must not open a chapter
+  el.addEventListener('click', (e) => { if (moved) { moved = false; e.preventDefault(); e.stopPropagation(); } }, true);
+  return el;
+}
+
+// A list opened below a field. It closes on a tap outside of it and outside of the elements in keep
+// (keep[0] gets the class "dd-open" while the list is open).
+function ddMenu(dd, keep = []) {
+  let offDown = null;
+  const owner = keep[0];
+  const close = () => { dd.classList.add('hidden'); dd.replaceChildren(); owner?.classList.remove('dd-open'); offDown?.(); offDown = null; };
+  const open = (children) => {
+    offDown?.();
+    dd.replaceChildren(...children);
+    dd.classList.remove('hidden');
+    owner?.classList.add('dd-open');
+    const onDown = (e) => { if (!dd.contains(e.target) && !keep.some((k) => k.contains(e.target))) close(); };
+    // closes on the click (not on touch-down), so the tap still reaches what was under the finger
+    const t = setTimeout(() => document.addEventListener('click', onDown, true), 0);
+    offDown = () => { clearTimeout(t); document.removeEventListener('click', onDown, true); };
+    requestAnimationFrame(() => dd.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
+  };
+  return { open, close, isOpen: () => !dd.classList.contains('hidden') };
+}
+
 
 // ---------- writing with the stylus into normal text fields ----------
 // "Tastatur": the app's own on-screen keyboard. With the stylus Android does not open its keyboard reliably
@@ -1579,6 +1693,7 @@ const S = {
   pid: null, plans: new Map(), rooms: new Map(), photos: new Map(), heiz: new Map(), ea: new Map(),
   loaded: { plans: false, rooms: false, photos: false, heiz: false, ea: false }, slow: false,
   unsubs: [],
+  tb: new Map(), // text blocks (Einstellungen), for all projects
 };
 const project = () => (S.pid ? S.projects.get(S.pid) : null);
 
@@ -1597,6 +1712,7 @@ function emit(kind) {
 function mapFor(path) {
   const p = path.split('/');
   if (p.length === 2 && p[0] === 'projects') return ['projects', S.projects, p[1]];
+  if (p.length === 2 && p[0] === 'textbausteine') return ['tb', S.tb, p[1]];
   if (p.length === 4 && p[0] === 'projects' && p[1] === S.pid) {
     if (p[2] === 'plans') return ['plans', S.plans, p[3]];
     if (p[2] === 'rooms') return ['rooms', S.rooms, p[3]];
@@ -1643,6 +1759,7 @@ function subscribeCollection(colPath, onMap, kind, onSlow) {
 
 function subscribeProjects() {
   subscribeCollection('projects', (m) => { S.projects = m; S.projectsLoaded = true; }, 'projects', (slow) => { S.projectsSlow = slow; emit('projects'); });
+  subscribeCollection('textbausteine', (m) => { S.tb = m; }, 'tb');
 }
 
 function openProjectData(pid) {
@@ -2341,7 +2458,7 @@ function showHome() {
   const top = h('div', { class: 'topbar' },
     lastSectionBtn(),
     h('div', { class: 'title' }, 'Begehungen', h('small', null, 'Pläne vorbereiten · Räume begehen · Bericht erstellen · Version ' + APP_VERSION)),
-    h('div', { class: 'spacer' }), syncBadge(), fullscreenBtn());
+    h('div', { class: 'spacer' }), btn('Einstellungen', { icon: 'settings', cls: 'top-set', title: 'Einstellungen: Textbausteine für alle Projekte', onClick: () => openTextBlocks() }), syncBadge(), fullscreenBtn());
   const main = h('div', { class: 'page' }, h('div', { class: 'page-inner' },
     h('div', { class: 'row' },
       h('h1', { class: 'grow' }, 'Projekte'),
@@ -2838,6 +2955,7 @@ function renderPlanTab(main, cfg = {}) {
     h('div', { class: 'sep' }),
     btn('Pläne', { icon: 'layers', sm: true, title: 'Pläne verwalten', onClick: () => plansDialog() }),
     planUploadBtn('', { sm: true, alt: 'Plan hochladen' }));
+  hScroll(toolbar);
 
   // ---------- main area ----------
   const pvMain = h('div', { class: 'pv-main' });
@@ -3373,13 +3491,39 @@ function kbBtn(getEl, cls = '', sm = false) {
   return b;
 }
 // Large writing field (full screen) – for the stylus: handwriting is turned into text by the tablet.
-function openWriteField({ title, sub, value = '', placeholder = '', onInput, onClose, foot }) {
+// blocks: { kind, cat } – button "Bausteine": insert a prepared text at the cursor, or keep the text as a new block
+function openWriteField({ title, sub, value = '', placeholder = '', onInput, onClose, foot, blocks }) {
   const ta = h('textarea', { class: 'notes-full', placeholder, spellcheck: 'true', 'aria-label': title });
   ta.value = value;
   ta.addEventListener('input', () => onInput?.(ta.value));
+  const insertBlock = (t) => {
+    const s = ta.selectionStart ?? ta.value.length, e = ta.selectionEnd ?? s;
+    const before = ta.value.slice(0, s), after = ta.value.slice(e);
+    const pre = before && !/\n\s*$/.test(before) ? '\n' : '';
+    const post = after && !/^\s*\n/.test(after) ? '\n' : '';
+    ta.setRangeText(pre + t + post, s, e, 'end');
+    onInput?.(ta.value);
+  };
+  const pickBlock = () => {
+    const topic = blocks.topic || 'hz';
+    const sel = ta.value.slice(ta.selectionStart ?? 0, ta.selectionEnd ?? 0).trim();
+    let m = null;
+    const list = h('div', { class: 'hz-dd tb-pick' }, ...tbItems({ topic, kind: blocks.kind, cat: blocks.cat, edit: false, isOn: (t) => ta.value.includes(t), close: () => m?.close(), onPick: (t) => insertBlock(t) }));
+    m = modal({ title: 'Textbaustein einfügen', body: list, wide: true, actions: [
+      { label: sel ? 'Markierten Text als Baustein speichern' : 'Text als Baustein speichern', icon: 'plus', left: true, onClick: (close) => {
+        const t = sel || ta.value.trim();
+        if (!t) { toast('Es ist noch kein Text vorhanden.'); return false; }
+        if (tbAll(topic, blocks.kind, blocks.cat).some((x) => String(x.text || '').trim() === t)) { toast('Diesen Textbaustein gibt es schon.'); return false; }
+        if (tbAdd(topic, blocks.kind, blocks.cat, t)) toast('Als Textbaustein gespeichert – gilt für alle Projekte.', 'ok', 3500);
+        close();
+        return undefined;
+      } },
+      { label: 'Schließen' }] });
+  };
   const ed = h('div', { class: 'notes-ed', role: 'dialog', 'aria-label': title + ' bearbeiten' },
     h('div', { class: 'ne-top' },
       h('div', { class: 'grow ne-title' }, h('div', { class: 't' }, icon('edit'), title), sub ? h('div', { class: 's' }, sub) : null),
+      blocks ? btn('Bausteine', { icon: 'list', cls: 'ne-tbbtn', title: 'Textbaustein einfügen', onClick: () => pickBlock() }) : null,
       kbBtn(() => ta, 'ne-kb'),
       btn('Fertig', { icon: 'check', kind: 'primary', cls: 'ne-done', onClick: () => finish() })),
     h('div', { class: 'ne-body' }, ta),
@@ -4734,8 +4878,8 @@ const HZ_MATRIX2 = [
   { k: 'r_sich', l: 'Sicherheit – Auffälligkeiten bei der Begehung', src: [['beg', 'c_sicherheit']] },
 ];
 const HZ_MASS = [
-  { k: 'befund', t: 'long', l: 'Ist-Befund / Beleg' },
-  { k: 'massnahme', t: 'long', l: 'Maßnahme', pick: 1 },
+  { k: 'befund', t: 'long', l: 'Ist-Befund / Beleg', tb: 'befund', tbAppend: true },
+  { k: 'massnahme', t: 'long', l: 'Maßnahme', tb: 'mass' },
   { k: 'ziel', t: 'text', l: 'Ziel / Prüfkriterium / Rückfallwert', w: 1 },
   { k: 'einstufung', t: 'sel', l: 'Einstufung', o: ['Optimierung nach § 60b (Frist 1 Jahr)', 'Optimierung', 'gesetzliche Pflicht (andere Vorschrift)', 'Empfehlung'] },
   { k: 'prio', t: 'sel', l: 'Priorität', o: ['hoch', 'mittel', 'gering'] },
@@ -4823,22 +4967,212 @@ const HZ_BY_ID = new Map();
 for (const sec of HZ_SECTIONS) HZ_BY_ID.set(sec.id, sec);
 const hzSecDef = (id) => HZ_BY_ID.get(id);
 const hzGroupDef = (kind) => HZ_SECTIONS.find((x) => x.group?.kind === kind);
-// texts of one field already used in this project by items of the same kind (e.g. measures),
-// most recently used first; texts only this item uses are left out (they are already in its field)
-function hzPickTexts(docId, k) {
-  const it = hzDoc(docId);
-  if (!it?.kind) return [];
-  const map = new Map();
-  for (const x of hzItems(it.kind)) {
-    const t = String(x.f?.[k] || '').trim();
-    if (!t) continue;
-    const e = map.get(t) || { text: t, ids: [], last: 0 };
-    e.ids.push(x.id);
-    e.last = Math.max(e.last, x.order || 0);
-    map.set(t, e);
+// ---------- text blocks (Einstellungen → Textbausteine): prepared once, used in all projects ----------
+// One document per block in the collection "textbausteine": { topic, kind, cat, text, order }.
+// Heating checklist: kind "befund" (finding of a check point) and "mass" (measure); cat = "<section>:<check point>".
+const TB_TOPICS = [{ id: 'hz', t: 'Heizungsoptimierung' }];
+const TB_KINDS = [{ id: 'befund', t: 'Befund / Beleg' }, { id: 'mass', t: 'Maßnahme' }];
+const TB_ALLG = '_allg';
+const tbPath = (id) => 'textbausteine/' + id;
+// categories of a topic, grouped by subject (for the heating checklist: the check points per section)
+function tbGroups(topic, kind) {
+  if (topic !== 'hz') return [];
+  const out = [];
+  if (kind === 'mass') out.push({ id: TB_ALLG, t: 'Allgemein', cats: [{ key: TB_ALLG, l: 'Maßnahmen ohne Prüfpunkt' }] });
+  for (const s of HZ_SECTIONS) {
+    if (s.hidden) continue;
+    const cats = [...(s.fields || []), ...(s.item || [])].filter((f) => f.t === 'chk').map((f) => ({ key: s.id + ':' + f.k, l: f.l, ref: f.ref || '' }));
+    if (cats.length) out.push({ id: s.id, t: s.t, cats });
   }
-  return [...map.values()].filter((e) => e.ids.some((id) => id !== docId)).sort((a, b) => b.last - a.last)
-    .map((e) => ({ ...e, labels: e.ids.map((id) => hzLabel(id)).filter(Boolean) }));
+  return out;
+}
+function tbCatLabel(topic, kind, cat) {
+  if (cat === TB_ALLG) return 'Allgemein';
+  for (const g of tbGroups(topic, kind)) for (const c of g.cats) if (c.key === cat) return c.l;
+  return '';
+}
+function tbAll(topic, kind, cat) {
+  return [...S.tb.values()].filter((x) => x.topic === topic && x.kind === kind && x.cat === cat)
+    .sort((a, b) => (a.order || 0) - (b.order || 0) || (a.createdAt || 0) - (b.createdAt || 0));
+}
+const tbList = (topic, kind, cat) => tbAll(topic, kind, cat).filter((x) => String(x.text || '').trim());
+function tbAdd(topic, kind, cat, text) {
+  const t = String(text || '').trim();
+  if (!t || RT.canWrite === false) return null;
+  const id = uid('tb');
+  const last = tbAll(topic, kind, cat).pop();
+  saveDoc(tbPath(id), { topic, kind, cat, text: t, order: Math.max(Date.now(), (last?.order || 0) + 1), createdAt: Date.now(), updatedAt: Date.now() });
+  return id;
+}
+function tbSetText(id, text) {
+  if (RT.canWrite === false || !S.tb.has(id)) return;
+  const t = String(text || '').trim();
+  if (!t) { removeDoc(tbPath(id)); toast('Leeren Textbaustein entfernt.'); return; }
+  patchDoc(tbPath(id), { text: t, updatedAt: Date.now() });
+}
+function tbMove(id, dir) {
+  const x = S.tb.get(id);
+  if (!x || RT.canWrite === false) return;
+  const list = tbAll(x.topic, x.kind, x.cat);
+  const i = list.findIndex((y) => y.id === id), j = i + dir;
+  if (i < 0 || j < 0 || j >= list.length) return;
+  const orders = list.map((y) => y.order || 0);
+  for (let k = 1; k < orders.length; k++) if (orders[k] <= orders[k - 1]) orders[k] = orders[k - 1] + 1;
+  [list[i], list[j]] = [list[j], list[i]];
+  list.forEach((y, k) => { if ((y.order || 0) !== orders[k]) patchDoc(tbPath(y.id), { order: orders[k] }); });
+}
+// category of the check point a measure was created at ("hz:<doc>:<check point>"); sections are documents too
+function hzRefCat(ref) {
+  const [, docId, k] = String(ref || '').split(':');
+  if (!docId || !k) return null;
+  const it = hzDoc(docId)?.kind ? hzDoc(docId) : null;
+  const sec = it ? hzGroupDef(it.kind) : hzSecDef(docId);
+  return sec ? sec.id + ':' + k : null;
+}
+// is there anything to choose for this field?
+function tbHasAny(topic, kind, cat) {
+  if (tbList(topic, kind, cat).length) return true;
+  if (kind !== 'mass') return false;
+  if (cat !== TB_ALLG) return !!tbList(topic, kind, TB_ALLG).length;
+  return [...S.tb.values()].some((x) => x.topic === topic && x.kind === kind && String(x.text || '').trim());
+}
+// entries of a selection list: the blocks of the category (measures: plus the general ones;
+// measures without a check point: all measure blocks by subject)
+function tbItems({ topic = 'hz', kind, cat, isOn = () => false, onPick, close = () => {}, edit = true }) {
+  const item = (x) => h('button', { type: 'button', class: 'hz-ddi' + (isOn(x.text) ? ' on' : ''), onclick: () => { close(); onPick(x.text); } }, h('span', { class: 'tx' }, x.text));
+  const own = tbList(topic, kind, cat);
+  const label = tbCatLabel(topic, kind, cat);
+  const out = [h('div', { class: 'hz-ddh' }, (kind === 'mass' ? 'Textbausteine Maßnahme' : 'Textbausteine Befund') + (label ? ' – ' + label : ''))];
+  if (own.length) out.push(...own.map(item));
+  else out.push(h('div', { class: 'hz-ddn small muted' }, 'Hierfür sind noch keine Textbausteine angelegt' + (edit ? ' – „Textbausteine bearbeiten …“ unten.' : '.')));
+  if (kind === 'mass') {
+    if (cat !== TB_ALLG) {
+      const allg = tbList(topic, kind, TB_ALLG);
+      if (allg.length) out.push(h('div', { class: 'hz-ddh' }, 'Allgemein'), ...allg.map(item));
+    } else {
+      for (const g of tbGroups(topic, kind)) {
+        for (const c of g.cats) {
+          if (c.key === TB_ALLG) continue;
+          const l = tbList(topic, kind, c.key);
+          if (l.length) out.push(h('div', { class: 'hz-ddh' }, g.t + ' – ' + c.l), ...l.map(item));
+        }
+      }
+    }
+  }
+  if (edit) out.push(h('button', { type: 'button', class: 'hz-ddi new', onclick: () => { close(); openTextBlocks({ topic, kind, cat }); } }, icon('settings'), h('span', { class: 'tx' }, 'Textbausteine bearbeiten …')));
+  return out;
+}
+
+// Settings screen (full screen, over the home page or a project): text blocks for all projects
+function openTextBlocks(o = {}) {
+  if (document.querySelector('.tb-ed')) return;
+  const topic = o.topic || 'hz';
+  let kind = o.kind || lsGetSafe('begehung.tb.kind') || 'befund';
+  const opened = new Set(o.cat ? [o.cat] : []);
+  const ro = RT.canWrite === false;
+  const inner = h('div', { class: 'tb-inner' });
+  const scroller = h('div', { class: 'tb-body' }, inner);
+  let releaseBack = () => {};
+  let off = () => {};
+  const onKey = (e) => { if (e.key === 'Escape' && !_modals.length && !document.querySelector('.notes-ed')) { e.preventDefault(); close(); } };
+  const ed = h('div', { class: 'tb-ed', role: 'dialog', 'aria-label': 'Einstellungen' },
+    h('div', { class: 'tb-top' },
+      h('div', { class: 'grow' }, h('div', { class: 't' }, icon('settings'), 'Einstellungen'), h('div', { class: 's' }, 'Textbausteine – gelten für alle Projekte')),
+      btn('Fertig', { icon: 'check', kind: 'primary', onClick: () => close() })),
+    scroller);
+  const close = (fromBack) => {
+    if (!ed.isConnected) return;
+    ed.remove();
+    off();
+    document.removeEventListener('keydown', onKey, true);
+    document.body.classList.remove('tb-open');
+    if (fromBack !== true) releaseBack();
+  };
+  const sub = (c) => [TB_KINDS.find((x) => x.id === kind)?.t, c.l].filter(Boolean).join(' · ');
+  const edit = (x, c) => {
+    if (ro) return;
+    openWriteField({ title: 'Textbaustein', sub: sub(c), value: x.text || '', foot: 'Der Text gilt für alle Projekte. Bereits in Projekte übernommene Texte bleiben unverändert. Ein leerer Text entfernt den Baustein.',
+      onClose: (v) => { if (v.trim() !== String(x.text || '').trim()) tbSetText(x.id, v); } });
+  };
+  const add = (c) => {
+    if (ro) return;
+    opened.add(c.key);
+    openWriteField({ title: 'Neuer Textbaustein', sub: sub(c), value: '', foot: 'Mit dem Stift schreiben oder tippen. Mit „Fertig“ wird der Baustein gespeichert.',
+      onClose: (v) => { if (v.trim()) tbAdd(topic, kind, c.key, v); } });
+  };
+  const del = async (x) => {
+    if (await confirmBox('Textbaustein löschen?', 'Der Baustein wird für alle Projekte entfernt. Bereits in Projekte übernommene Texte bleiben unverändert.', 'Löschen', true)) removeDoc(tbPath(x.id));
+  };
+  const catCard = (c) => {
+    const items = tbAll(topic, kind, c.key);
+    const isOpen = opened.has(c.key);
+    return h('div', { class: 'card tb-cat' + (isOpen ? ' open' : '') + (c.key === o.cat && kind === o.kind ? ' hl' : ''), 'data-cat': c.key },
+      h('button', { type: 'button', class: 'tb-ch', onclick: () => { if (opened.has(c.key)) opened.delete(c.key); else opened.add(c.key); render(); } },
+        icon('down'), h('span', { class: 'grow' }, c.l, c.ref ? h('span', { class: 'ref' }, c.ref) : null),
+        h('span', { class: 'badge' + (items.length ? ' on' : '') }, String(items.length))),
+      isOpen ? h('div', { class: 'tb-cb' },
+        items.length ? items.map((x, i) => h('div', { class: 'tb-it' },
+          h('div', { class: 'tx', role: 'button', tabindex: '0', title: ro ? null : 'Antippen zum Bearbeiten', onclick: () => edit(x, c), onkeydown: (e) => { if (e.key === 'Enter') edit(x, c); } }, x.text || '(leer)'),
+          h('div', { class: 'acts' },
+            btn('', { icon: 'up', sm: true, alt: 'Nach oben', disabled: ro || i === 0, onClick: () => tbMove(x.id, -1) }),
+            btn('', { icon: 'down', sm: true, alt: 'Nach unten', disabled: ro || i === items.length - 1, onClick: () => tbMove(x.id, 1) }),
+            btn('', { icon: 'trash', sm: true, kind: 'ghost', alt: 'Löschen', disabled: ro, onClick: () => del(x) }))))
+          : h('div', { class: 'tb-empty small' }, 'Noch keine Textbausteine.'),
+        h('div', { class: 'row tb-add' }, btn('Textbaustein hinzufügen', { icon: 'plus', sm: true, kind: 'primary', disabled: ro, onClick: () => add(c) }))) : null);
+  };
+  const exportJson = async () => {
+    const blocks = [...S.tb.values()].filter((x) => String(x.text || '').trim())
+      .sort((a, b) => (a.order || 0) - (b.order || 0))
+      .map(({ topic: tp, kind: k, cat, text, order }) => ({ topic: tp, kind: k, cat, text, order }));
+    if (!blocks.length) { toast('Es sind noch keine Textbausteine angelegt.'); return; }
+    if (!RT.downloads) { toast('Download ist hier nicht verfügbar.', 'error'); return; }
+    const data = JSON.stringify({ format: 'begehung-textbausteine', version: 1, exportedAt: new Date().toISOString(), blocks }, null, 2);
+    await RT.downloads.save({ filename: `Textbausteine ${todayISO()}.json`, data });
+  };
+  const importJson = async (files) => {
+    const f = files?.[0];
+    if (!f || ro) return;
+    let j = null;
+    try { j = JSON.parse(await f.text()); } catch { /* handled below */ }
+    if (!j || j.format !== 'begehung-textbausteine' || !Array.isArray(j.blocks)) { toast('Die Datei ist keine Sicherung der Textbausteine.', 'error'); return; }
+    const key = (x) => [x.topic, x.kind, x.cat, String(x.text || '').trim()].join('|');
+    const have = new Set([...S.tb.values()].map(key));
+    let n = 0;
+    for (const b of [...j.blocks].sort((a, c) => (a.order || 0) - (c.order || 0))) {
+      if (!b || typeof b.topic !== 'string' || typeof b.kind !== 'string' || typeof b.cat !== 'string' || !String(b.text || '').trim()) continue;
+      if (have.has(key(b))) continue;
+      have.add(key(b));
+      if (tbAdd(b.topic, b.kind, b.cat, b.text)) n++;
+    }
+    toast(n ? `${n} Textbaustein(e) übernommen.` : 'Alle Textbausteine der Datei sind schon vorhanden.', 'ok', 4000);
+  };
+  const render = () => {
+    const kindSeg = h('div', { class: 'seg' }, TB_KINDS.map((k) => h('button', { type: 'button', class: k.id === kind ? 'active' : '', onclick: () => { kind = k.id; lsSetSafe('begehung.tb.kind', kind); render(); scroller.scrollTop = 0; } }, k.t)));
+    const topicSeg = h('div', { class: 'seg' }, TB_TOPICS.map((t) => h('button', { type: 'button', class: t.id === topic ? 'active' : '' }, t.t)));
+    const total = [...S.tb.values()].filter((x) => x.topic === topic && x.kind === kind).length;
+    inner.replaceChildren(
+      h('h1', null, 'Textbausteine'),
+      h('div', { class: 'tb-intro muted' }, 'Hier formulierst du Texte einmal vor – am besten am PC. Bei der Begehung übernimmst du sie mit einem Tipp: beim Befund eines Prüfpunkts über „Textbaustein“ (oder „Bausteine“ im Schreibfeld), bei Maßnahmen über die Auswahlliste am Feld „Maßnahme“. Angezeigt werden jeweils die Bausteine des passenden Prüfpunkts. ',
+        PLATFORM.name === 'pwa' ? 'Die Bausteine werden mit OneDrive abgeglichen und stehen so auf Tablet und PC bereit.' : 'Die Bausteine gelten für alle Projekte in dieser App.'),
+      h('div', { class: 'tb-bar' }, h('span', { class: 'small muted' }, 'Thema'), topicSeg, h('span', { class: 'small muted' }, 'Art'), kindSeg,
+        h('span', { class: 'small muted' }, total === 1 ? '1 Baustein' : total + ' Bausteine')),
+      ro ? h('div', { class: 'banner' }, 'Nur Lesezugriff – Textbausteine können hier nicht geändert werden.') : null,
+      ...tbGroups(topic, kind).map((g) => h('div', { class: 'tb-sec' }, h('h3', null, g.t), ...g.cats.map(catCard))),
+      h('div', { class: 'card section tb-io' },
+        h('h2', null, 'Sichern und übertragen'),
+        h('div', { class: 'muted' }, 'Exportiert alle Textbausteine als JSON-Datei – zur Sicherung oder für die andere Fassung der App. Beim Import kommen nur Bausteine hinzu, die es noch nicht gibt.'),
+        h('div', { class: 'row', style: { marginTop: '10px' } },
+          btn('Exportieren', { icon: 'download', onClick: () => exportJson() }),
+          fileBtn('Importieren', { icon: 'upload', accept: '.json,application/json', check: () => !ro, onFiles: (f) => importJson(f) }))));
+  };
+  off = onData((k) => { if (k.has('tb')) render(); });
+  document.body.append(ed);
+  document.body.classList.add('tb-open');
+  document.addEventListener('keydown', onKey, true);
+  releaseBack = backGuard(() => close(true));
+  render();
+  if (o.cat) requestAnimationFrame(() => ed.querySelector(`.tb-cat[data-cat="${o.cat}"]`)?.scrollIntoView({ block: 'center' }));
+  return { close };
 }
 function hzItems(kind, parent) {
   return [...S.heiz.values()].filter((x) => x.kind === kind && (parent === undefined || x.parent === parent)).sort((a, b) => (a.order || 0) - (b.order || 0));
@@ -5159,7 +5493,7 @@ class HeizUI {
     const formE = h('input', { type: 'checkbox' });
     formE.addEventListener('change', () => hzSetField('cfg', 'formE', formE.checked));
     this.up(() => { formE.checked = !!hzCfg().formE; });
-    const nav = h('div', { class: 'hz-nav' });
+    const nav = hScroll(h('div', { class: 'hz-nav' }));
     this.nav = nav;
     this.secs = h('div', { class: 'hz-secs' });
     this.inner.append(
@@ -5348,48 +5682,39 @@ class HeizUI {
         if (document.activeElement !== note && note.value !== v) note.value = v;
       };
     } else if (f.t === 'long') {
-      const ta = h('textarea', { class: 'hz-long', readonly: true, rows: 2, placeholder: f.pick ? 'Antippen: aus dem Projekt wählen oder neu schreiben …' : 'Antippen zum Schreiben …' });
+      const ta = h('textarea', { class: 'hz-long', readonly: true, rows: 2, placeholder: f.tb ? 'Antippen: Textbaustein wählen oder selbst schreiben …' : 'Antippen zum Schreiben …' });
+      // text blocks (Einstellungen → Textbausteine) of the check point this item was created at
+      const tbCat = () => (f.tb ? hzRefCat(hzDoc(docId)?.ref) || TB_ALLG : null);
       const write = () => {
         if (ro) return;
         const start = vals()[f.k] || '';
         const sv = debounce((v) => save(v), 700);
-        openWriteField({ title: f.l, sub: this.where(docId, def), value: start, onInput: (v) => sv(v), onClose: (v) => { if (v !== start) sv.flush(v); ta.value = v; } });
+        openWriteField({ title: f.l, sub: this.where(docId, def), value: start, blocks: f.tb ? { kind: f.tb, cat: tbCat() } : null, onInput: (v) => sv(v), onClose: (v) => { if (v !== start) sv.flush(v); ta.value = v; } });
       };
       let open = write;
-      if (f.pick) {
-        // dropdown: texts already used in this project (one tap) or write a new one
+      if (f.tb) {
+        // dropdown: prepared text blocks (one tap) or write a new text
         const dd = h('div', { class: 'hz-dd hidden' });
-        let offDown = null;
-        const closeDD = () => { dd.classList.add('hidden'); dd.replaceChildren(); wrap.classList.remove('dd-open'); offDown?.(); offDown = null; };
-        const openDD = () => {
-          const list = hzPickTexts(docId, f.k);
-          if (!list.length) { write(); return; }
+        const menu = ddMenu(dd, [wrap]);
+        const pick = (t) => {
+          const cur = vals()[f.k] || '';
+          const v = f.tbAppend && cur.trim() ? cur.replace(/\s+$/, '') + '\n' + t : t;
+          if (v !== cur) { save(v); ta.value = v; hzAutoH(ta); }
+        };
+        const openDD = (force) => {
+          const cat = tbCat();
+          if (!force && !tbHasAny('hz', f.tb, cat)) { write(); return; }
           const cur = (vals()[f.k] || '').trim();
-          dd.replaceChildren(
-            h('button', { type: 'button', class: 'hz-ddi new', onclick: () => { closeDD(); write(); } }, icon('edit'), h('span', { class: 'tx' }, cur ? 'Text bearbeiten oder neu schreiben' : 'Neuen Text schreiben')),
-            h('div', { class: 'hz-ddh' }, 'In diesem Projekt verwendet'),
-            ...list.map((x) => h('button', { type: 'button', class: 'hz-ddi' + (x.text === cur ? ' on' : ''), onclick: () => {
-              closeDD();
-              if (x.text !== cur) { save(x.text); ta.value = x.text; hzAutoH(ta); }
-            } }, h('span', { class: 'tx' }, x.text), h('span', { class: 'lb' }, x.labels.join(', ')))));
-          dd.classList.remove('hidden');
-          wrap.classList.add('dd-open');
-          const onDown = (e) => { if (!wrap.contains(e.target)) closeDD(); };
-          // closes on the click (not on touch-down), so the tap still reaches what was under the finger
-          setTimeout(() => { if (wrap.classList.contains('dd-open')) document.addEventListener('click', onDown, true); }, 0);
-          offDown = () => document.removeEventListener('click', onDown, true);
-          requestAnimationFrame(() => dd.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
+          menu.open([
+            h('button', { type: 'button', class: 'hz-ddi new', onclick: () => { menu.close(); write(); } }, icon('edit'), h('span', { class: 'tx' }, cur ? 'Text bearbeiten oder selbst schreiben' : 'Selbst schreiben')),
+            ...tbItems({ kind: f.tb, cat, isOn: (t) => (f.tbAppend ? cur.includes(t) : t === cur), close: () => menu.close(), onPick: (t) => pick(t) }),
+          ]);
         };
-        open = () => { if (ro) return; if (wrap.classList.contains('dd-open')) closeDD(); else openDD(); };
-        const caret = h('button', { type: 'button', class: 'hz-ddbtn', title: 'Aus dem Projekt wählen', 'aria-label': 'Aus dem Projekt wählen', disabled: ro, onclick: () => open() }, icon('down'));
-        ta.addEventListener('click', open);
+        open = (force) => { if (ro) return; if (menu.isOpen()) menu.close(); else openDD(force === true); };
+        const caret = h('button', { type: 'button', class: 'hz-ddbtn', title: 'Textbaustein wählen', 'aria-label': 'Textbaustein wählen', disabled: ro, onclick: () => open(true) }, icon('down'));
+        ta.addEventListener('click', () => open());
         wrap.append(label, h('div', { class: 'hz-in' }, ta, caret), dd);
-        upd = () => {
-          const v = vals()[f.k] || '';
-          if (ta.value !== v) ta.value = v;
-          hzAutoH(ta);
-          caret.classList.toggle('hidden', !hzPickTexts(docId, f.k).length);
-        };
+        upd = () => { const v = vals()[f.k] || ''; if (ta.value !== v) ta.value = v; hzAutoH(ta); };
       } else {
         ta.addEventListener('click', open);
         wrap.append(label, ta);
@@ -5436,16 +5761,30 @@ class HeizUI {
     const sugEl = h('div', { class: 'hz-sug hidden' });
     const note = h('textarea', { class: 'hz-long', readonly: true, rows: 1, placeholder: 'Befund / Beleg – antippen zum Schreiben …' });
     const key = 'hz:' + docId + ':' + f.k;
+    const tbCat = def.id + ':' + f.k; // text blocks of this check point (Einstellungen → Textbausteine)
     const openNote = () => {
       if (ro) return;
       const start = cur().note || '';
       const sv = debounce((v) => hzSetField(docId, f.k, { ...cur(), note: v }, base), 700);
-      openWriteField({ title: f.l, sub: ['Befund', this.where(docId, def)].filter(Boolean).join(' · '), value: start, onInput: (v) => sv(v), onClose: (v) => { if (v !== start) sv.flush(v); note.value = v; } });
+      openWriteField({ title: f.l, sub: ['Befund', this.where(docId, def)].filter(Boolean).join(' · '), value: start, blocks: { kind: 'befund', cat: tbCat }, onInput: (v) => sv(v), onClose: (v) => { if (v !== start) sv.flush(v); note.value = v; } });
     };
+    // "Textbaustein": a prepared text is added to the finding
+    const tbDD = h('div', { class: 'hz-dd hidden' });
+    let tbMenu = null;
+    const tbBtn = btn('Textbaustein', { icon: 'list', sm: true, disabled: ro, title: 'Vorbereiteten Text in den Befund übernehmen', onClick: () => {
+      if (tbMenu.isOpen()) { tbMenu.close(); return; }
+      const n = cur().note || '';
+      tbMenu.open(tbItems({ kind: 'befund', cat: tbCat, isOn: (t) => n.includes(t), close: () => tbMenu.close(), onPick: (t) => {
+        const now = cur().note || '';
+        hzSetField(docId, f.k, { ...cur(), note: now.trim() ? now.replace(/\s+$/, '') + '\n' + t : t }, base);
+      } }));
+    } });
+    tbMenu = ddMenu(tbDD, [tbBtn]);
     note.addEventListener('click', openNote);
     const grid = new PhotoGrid(key, { title: () => [this.where(docId, def), f.l].filter(Boolean).join(' – '), cls: 'photos hz-photos' });
     const mlinks = h('span', { class: 'hz-mlinks' });
     const actions = h('div', { class: 'row hz-acts' },
+      tbBtn,
       fileBtn('Foto', { icon: 'camera', sm: true, accept: 'image/*', capture: 'environment', check: () => !ro && canAddPhoto(), onFiles: async (fl) => { await addPhotosFor(key, fl); grid.render(true); } }),
       fileBtn('', { icon: 'image', sm: true, alt: 'Aus Galerie', accept: 'image/*', multiple: true, check: () => !ro && canAddPhoto(), onFiles: async (fl) => { await addPhotosFor(key, fl); grid.render(true); } }),
       btn('Maßnahme', { icon: 'plus', sm: true, disabled: ro, onClick: () => this.addMeasure({ ref: key, befund: [this.where(docId, def), f.l].filter(Boolean).join(' – ') + (cur().note ? ': ' + cur().note : ''), st: cur().st }) }),
@@ -5454,7 +5793,7 @@ class HeizUI {
       h('div', { class: 'hz-chk' },
         h('div', { class: 'hz-chk-top' }, h('div', { class: 'grow hz-l' }, f.l, f.ref ? h('span', { class: 'ref' }, f.ref) : null), seg),
         f.hint ? h('div', { class: 'hz-hint small muted' }, f.hint) : null,
-        sugEl, note, actions, grid.el));
+        sugEl, note, actions, tbDD, grid.el));
     this.up(() => {
       const cc = c();
       wrap.classList.toggle('hidden', !hzFieldVisible(f, cc));
@@ -5696,7 +6035,9 @@ class HeizUI {
   refLabel(ref) {
     if (!ref) return '';
     const [, docId, k] = ref.split(':');
-    const it = hzDoc(docId);
+    // sections (Gebäudeautomation, Trinkwarmwasser, Betrieb …) are stored as documents too –
+    // only documents with a kind are items (Wärmeerzeuger, Heizkreis, …)
+    const it = hzDoc(docId)?.kind ? hzDoc(docId) : null;
     const def = it ? hzGroupDef(it.kind) : hzSecDef(docId);
     const f = (it ? def?.item : def?.fields)?.find((x) => x.k === k);
     return [it ? hzLabel(docId) : def?.t, f?.l, f?.ref ? '(' + f.ref + ')' : ''].filter(Boolean).join(' ');
@@ -6355,7 +6696,7 @@ function renderEaStamm(host) {
     anchors.push([id, title]);
     return el;
   };
-  const nav = h('div', { class: 'hz-nav ea-nav' });
+  const nav = hScroll(h('div', { class: 'hz-nav ea-nav' }));
   inner.append(h('h1', null, 'Energieausweis – Stammdaten'),
     h('div', { class: 'muted', style: { margin: '6px 0 4px' } }, [proj.name, proj.objekt].filter(Boolean).join(' · ')),
     h('div', { class: 'small muted' }, 'Gebäude, Ortsbesichtigung, Unterlagen, Gebäudehülle und Anlagentechnik einmal erfassen. Fenstertypen und Lüftungsanlagen wählst du später je Raum aus. Kennwerte wie U-Werte ermittelt deine Berechnungssoftware.'),
@@ -6667,6 +7008,10 @@ function renderSettingsTab(main) {
       PLATFORM.settingsCard(p),
       fieldsEditor(p),
       gewerkeEditor(p),
+      h('div', { class: 'card section' },
+        h('h2', null, 'Textbausteine (für alle Projekte)'),
+        h('div', { class: 'muted' }, 'Vorformulierte Texte für Befunde und Maßnahmen der Heizungsoptimierung. Sie gelten für alle Projekte und werden auf der Startseite unter „Einstellungen“ gepflegt.'),
+        h('div', { class: 'row', style: { marginTop: '10px' } }, btn('Textbausteine bearbeiten', { icon: 'settings', onClick: () => openTextBlocks() }))),
       h('div', { class: 'card section' },
         h('h2', null, 'Datensicherung'),
         h('div', { class: 'muted' }, 'Exportiert das Projekt mit allen Plänen, Räumen, Mängeln und Fotos als ZIP-Datei. Über „Sicherung importieren“ auf der Startseite lässt es sich wiederherstellen oder auf ein anderes Konto übertragen.'),
@@ -8666,6 +9011,7 @@ setTimeout(start, 0);
 // OneDrive (Microsoft 365) sync: sign-in with PKCE, Microsoft Graph, per-project merge
 // ======================================================================
 const CLOUD_FILE = 'begehung-daten.json';
+const TB_FILE = 'begehung-textbausteine.json'; // text blocks for all projects, in the app folder
 const DOC_FOLDER = 'Begehungsdokumentation';
 const PHOTO_FOLDER = 'Fotos';
 const PREVIEW_FOLDER = 'Vorschaubilder';
@@ -8840,6 +9186,7 @@ const Cloud = {
       if (m.kind === 'root') { this.rootId = m.id; this.rootUrl = m.webUrl || ''; this.rootFolder = m.folder; }
       if (m.kind === 'deletes') this.deletes = m.list || [];
       if (m.kind === 'last') this.lastSync = m.ts || 0;
+      if (m.kind === 'tbsync') this.tbTag = m.eTag || null;
       if (m.kind === 'report' && m.blob) this.reports.push(m);
     }
     if (this.rootFolder && this.rootFolder !== CFG().folder) this.rootId = null;
@@ -8872,7 +9219,7 @@ const Cloud = {
   saveMeta(key, val) { return IDB.put('meta', val, key); },
   saveState(st) { this.states.set(st.pid, st); return this.saveMeta('sync:' + st.pid, { ...st, kind: 'sync' }); },
   localChange(path) {
-    if (!path.startsWith('projects/')) return;
+    if (!path.startsWith('projects/') && !path.startsWith('textbausteine/')) return;
     this.refreshUI();
     this.schedule(4000);
   },
@@ -8952,19 +9299,55 @@ const Cloud = {
   async createFolder(parentId, name, conflict = 'rename') {
     return G.json('POST', `/me/drive/items/${parentId}/children`, { name: safeFile(name), folder: {}, '@microsoft.graph.conflictBehavior': conflict });
   },
-  async readRemote(folderId) {
+  async readRemote(folderId, file = CLOUD_FILE) {
     let meta;
-    try { meta = await G.req('GET', itemPath(folderId, CLOUD_FILE)); }
+    try { meta = await G.req('GET', itemPath(folderId, file)); }
     catch (e) { if (e.status === 404) return null; throw e; }
     const url = meta['@microsoft.graph.downloadUrl'];
     const r = await withTimeout(fetch(url), 120000, 'Download dauert zu lange');
     if (!r.ok) throw new Error('Projektdaten konnten nicht geladen werden (' + r.status + ')');
     return { eTag: meta.eTag, data: await r.json() };
   },
-  async writeRemote(folderId, payload, eTag) {
+  async writeRemote(folderId, payload, eTag, file = CLOUD_FILE) {
     const headers = { 'Content-Type': 'application/json' };
     if (eTag) headers['If-Match'] = eTag; else headers['If-None-Match'] = '*';
-    return G.req('PUT', itemPath(folderId, CLOUD_FILE) + '/content', { body: JSON.stringify(payload), headers });
+    return G.req('PUT', itemPath(folderId, file) + '/content', { body: JSON.stringify(payload), headers });
+  },
+  // text blocks (Einstellungen): one file in the app folder, merged per block (last writer wins)
+  async syncTextBlocks(rootId) {
+    const prefix = 'textbausteine';
+    let changed = false;
+    for (let attempt = 0; attempt < 4; attempt++) {
+      const remote = await this.readRemote(rootId, TB_FILE);
+      const local = LocalDB.records(prefix);
+      if (!remote && !local.length) break; // nothing on either side
+      if (remote && remote.eTag === this.tbTag && !LocalDB.hasDirty(prefix)) break;
+      const rdocs = remote?.data?.docs || {};
+      const out = {};
+      let needUpload = !remote;
+      const keys = new Set([...local.map((r) => r.path.slice(prefix.length + 1)), ...Object.keys(rdocs)]);
+      for (const k of keys) {
+        const path = prefix + '/' + k;
+        const L = LocalDB.raw(path), R = rdocs[k];
+        if (R && (!L || R.ts > L.ts)) { out[k] = R; LocalDB.applyRemote(path, R); changed = true; }
+        else if (L) { out[k] = { data: L.del ? null : L.data, ts: L.ts, del: !!L.del }; if (!R || L.ts > R.ts) needUpload = true; }
+      }
+      const cutoff = Date.now() - 90 * 864e5;
+      for (const [k, v] of Object.entries(out)) if (v.del && v.ts < cutoff) delete out[k];
+      if (!needUpload) { this.tbTag = remote.eTag; for (const [k, v] of Object.entries(out)) LocalDB.markClean(prefix + '/' + k, v.ts); break; }
+      this.setStatus('busy', 'Speichere Textbausteine in OneDrive …');
+      try {
+        const item = await this.writeRemote(rootId, { format: 'begehung-textbausteine-sync', version: 1, savedAt: new Date().toISOString(), docs: out }, remote?.eTag, TB_FILE);
+        this.tbTag = item.eTag;
+        for (const [k, v] of Object.entries(out)) LocalDB.markClean(prefix + '/' + k, v.ts);
+        break;
+      } catch (e) {
+        if (e.status === 412 || e.status === 409) continue; // changed meanwhile on the other device -> merge again
+        throw e;
+      }
+    }
+    await this.saveMeta('tbsync', { kind: 'tbsync', eTag: this.tbTag || null });
+    return changed;
   },
   async uploadFile(folderId, rel, blob, conflict = 'rename') {
     if (blob.size <= 4 * 1024 * 1024) {
@@ -8999,6 +9382,8 @@ const Cloud = {
       for (const pid of LocalDB.projectIds()) changedRemote = (await this.syncProject(pid, folderIds)) || changedRemote;
       const known = new Set([...this.states.values()].map((s) => s.folderId));
       for (const f of folders) if (!known.has(f.id)) changedRemote = (await this.pullFolder(f)) || changedRemote;
+      try { changedRemote = (await this.syncTextBlocks(rootId)) || changedRemote; }
+      catch (e) { if (e.network || e.code === 'login_required' || !navigator.onLine) throw e; console.warn('Textbausteine', e); }
       // web links for folders
       for (const f of folders) { const st = [...this.states.values()].find((s) => s.folderId === f.id); if (st && st.webUrl !== f.webUrl) { st.webUrl = f.webUrl; await this.saveState(st); } }
       await this.processDeletes();
