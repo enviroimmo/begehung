@@ -571,13 +571,38 @@ body.tb-open{overflow:hidden}
 .tb-pick{box-shadow:none;border:0;max-height:none;padding:0;margin:-4px -6px}
 .notes-ed .ne-tbbtn{height:50px}
 @media (max-width:600px){.notes-ed .ne-tbbtn .lbl{display:none}}
+
+/* ---------- Heizlast ---------- */
+.hl-panel{width:540px}
+@media (max-width:900px){.hl-panel{width:100%}}
+.hl-lv .hl-lmain{overflow:auto;min-height:0;padding:12px 14px 40px;background:var(--bg)}
+.hl-lbar{gap:10px}
+.hl-tbl th.num,.hl-tbl td.num{text-align:right;white-space:nowrap}
+.hl-tbl tr.sel td{background:var(--primary-soft)}
+.hl-lv.with-panel .hl-tbl .opt{display:none}
+.hl-tbl tfoot td{font-weight:650;border-top:2px solid var(--line-strong)}
+.hl-fl{border:1px solid var(--line);border-radius:var(--radius-sm);padding:8px 10px;margin-top:8px;background:#fff}
+.hl-fl.incomplete{border-color:#e9b46a;background:#fffaf2}
+.hl-row{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
+.hl-row+.hl-row{margin-top:6px}
+.hl-f{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--muted);min-width:70px;flex:1 1 76px}
+.hl-f.hl-wide{flex:2 1 160px}
+.hl-f.hl-cnt{flex:0 1 70px}
+.hl-f input,.hl-f select{min-height:40px;width:100%}
+.hl-netf b{font-size:14px;color:var(--ink);padding:10px 0;white-space:nowrap}
+.hl-calc .hl-res{display:flex;gap:14px;align-items:baseline;font-size:20px;margin-bottom:4px}
+.hl-calc .hl-res span{font-size:14px;color:var(--muted)}
+.hl-calc>div+div{margin-top:4px}
+.hl-open{color:#9a5b0a;font-size:13.5px}
+.hl-nerow{gap:8px;margin-top:6px;align-items:center}
+.hl-nerow input{flex:1}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <div id="toasts" aria-live="polite"></div>
 <script type="module">
-const APP_VERSION = '06.12.2026 15:00';
+const APP_VERSION = '07.12.2026 09:50';
 // ======================================================================
 // Platform layer: installable offline app (data on the device, sync via OneDrive)
 // ======================================================================
@@ -883,6 +908,7 @@ const ICONS = {
   energy: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
   home: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
   drop: '<path d="M12 3c3.5 4.4 6 7.9 6 11a6 6 0 0 1-12 0c0-3.1 2.5-6.6 6-11z"/>',
+  thermo: '<path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z"/><path d="M12 9v7"/>',
   window: '<rect x="4" y="3" width="16" height="18" rx="1"/><path d="M12 3v18M4 12h16"/>',
   copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/>',
   draw: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/><path d="M14 6l4 4"/>',
@@ -1690,8 +1716,8 @@ const PQ = {
 // ======================================================================
 const S = {
   projects: new Map(), projectsLoaded: false, projectsSlow: false,
-  pid: null, plans: new Map(), rooms: new Map(), photos: new Map(), heiz: new Map(), ea: new Map(),
-  loaded: { plans: false, rooms: false, photos: false, heiz: false, ea: false }, slow: false,
+  pid: null, plans: new Map(), rooms: new Map(), photos: new Map(), heiz: new Map(), ea: new Map(), hl: new Map(),
+  loaded: { plans: false, rooms: false, photos: false, heiz: false, ea: false, hl: false }, slow: false,
   unsubs: [],
   tb: new Map(), // text blocks (Einstellungen), for all projects
 };
@@ -1719,6 +1745,7 @@ function mapFor(path) {
     if (p[2] === 'photos') return ['photos', S.photos, p[3]];
     if (p[2] === 'heiz') return ['heiz', S.heiz, p[3]];
     if (p[2] === 'ea') return ['ea', S.ea, p[3]];
+    if (p[2] === 'hl') return ['hl', S.hl, p[3]];
   }
   return [null, null, null];
 }
@@ -1765,7 +1792,7 @@ function subscribeProjects() {
 function openProjectData(pid) {
   closeProjectData();
   S.pid = pid;
-  S.loaded = { plans: false, rooms: false, photos: false, heiz: false, ea: false };
+  S.loaded = { plans: false, rooms: false, photos: false, heiz: false, ea: false, hl: false };
   const base = `projects/${pid}`;
   const slow = (v) => { S.slow = v; emit('project'); };
   S.unsubs.push(subscribeCollection(base + '/plans', (m) => { S.plans = m; S.loaded.plans = true; }, 'plans', slow));
@@ -1773,6 +1800,7 @@ function openProjectData(pid) {
   S.unsubs.push(subscribeCollection(base + '/photos', (m) => { S.photos = m; S.loaded.photos = true; }, 'photos', slow));
   S.unsubs.push(subscribeCollection(base + '/heiz', (m) => { S.heiz = m; S.loaded.heiz = true; }, 'heiz', slow));
   S.unsubs.push(subscribeCollection(base + '/ea', (m) => { S.ea = m; S.loaded.ea = true; }, 'ea', slow));
+  S.unsubs.push(subscribeCollection(base + '/hl', (m) => { S.hl = m; S.loaded.hl = true; }, 'hl', slow));
   // once all data is there: give older photos (from before fixed numbers) their fixed number
   const offFix = onData(() => {
     if (S.pid !== pid) { offFix(); return; }
@@ -1785,7 +1813,7 @@ function openProjectData(pid) {
 function closeProjectData() {
   for (const u of S.unsubs) { try { u(); } catch { /* ignore */ } }
   S.unsubs = [];
-  S.pid = null; S.plans = new Map(); S.rooms = new Map(); S.photos = new Map(); S.heiz = new Map(); S.ea = new Map();
+  S.pid = null; S.plans = new Map(); S.rooms = new Map(); S.photos = new Map(); S.heiz = new Map(); S.ea = new Map(); S.hl = new Map();
   PlanSrc.reset();
 }
 
@@ -2623,8 +2651,9 @@ function showTab(tab) {
   const tabsEl = h('div', { class: 'tabs' });
   const renderTabs = () => {
     const withHeiz = tab === 'heiz' || S.plans.size > 0 || S.heiz.size > 0;
-    const withEa = tab === 'ea' || S.plans.size > 0 || S.ea.size > 0;
-    const tabs = [['plan', 'Pläne', 'map'], ['rooms', 'Räume', 'list'], withHeiz ? ['heiz', 'Heizung', 'flame'] : null, withEa ? ['ea', 'Energieausweis', 'energy'] : null, ['report', 'Bericht', 'report'], ['settings', 'Projekt', 'settings']].filter(Boolean);
+    const withEa = tab === 'ea' || S.plans.size > 0 || eaStarted();
+    const withHl = tab === 'hl' || S.plans.size > 0 || S.hl.size > 0;
+    const tabs = [['plan', 'Pläne', 'map'], ['rooms', 'Räume', 'list'], withHeiz ? ['heiz', 'Heizung', 'flame'] : null, withEa ? ['ea', 'Energieausweis', 'energy'] : null, withHl ? ['hl', 'Heizlast', 'thermo'] : null, ['report', 'Bericht', 'report'], ['settings', 'Projekt', 'settings']].filter(Boolean);
     const sig = tabs.map((t) => t[0]).join();
     if (tabsEl.dataset.sig === sig) return;
     tabsEl.dataset.sig = sig;
@@ -2642,7 +2671,7 @@ function showTab(tab) {
   const banner = RT.canWrite === false ? h('div', { class: 'banner' }, 'Nur Lesezugriff – Änderungen werden nicht gespeichert.') : null;
   setScreen(top, main, banner);
   App.cleanup.push(onData((k) => {
-    if (k.has('plans') || k.has('heiz') || k.has('ea')) renderTabs();
+    if (k.has('plans') || k.has('heiz') || k.has('ea') || k.has('hl')) renderTabs();
     if (k.has('projects')) {
       if (!S.projects.has(S.pid) && S.projectsLoaded) { toast('Das Projekt wurde gelöscht.'); showHome(); return; }
       const cur = S.projects.get(S.pid);
@@ -2655,6 +2684,7 @@ function showTab(tab) {
   else if (tab === 'rooms') renderRoomsTab(main);
   else if (tab === 'heiz') renderHeizTab(main);
   else if (tab === 'ea') renderEaTab(main);
+  else if (tab === 'hl') renderHlTab(main);
   else if (tab === 'report') renderReportTab(main);
   else renderSettingsTab(main);
 }
@@ -2834,6 +2864,12 @@ function deleteRoomData(room, silent) {
   for (const ph of [...S.photos.values()].filter((p) => p.roomId === eaKey)) deletePhoto(ph);
   for (const p of PQ.forRoom(eaKey)) PQ.remove(p.id);
   if (S.ea.has(eaRoomDocId(room.id))) removeDoc(`projects/${S.pid}/ea/${eaRoomDocId(room.id)}`);
+  // heat load: room document, surfaces and heating surfaces with their photos
+  for (const key of ['hl:' + hlRoomDocId(room.id), ...hlItems('hf', room.id).map((x) => 'hl:' + x.id)]) {
+    for (const ph of [...S.photos.values()].filter((p) => p.roomId === key)) deletePhoto(ph);
+    for (const p of PQ.forRoom(key)) PQ.remove(p.id);
+  }
+  for (const x of [...S.hl.values()].filter((x) => x.room === room.id)) removeDoc(hlPath(x.id));
   removeDoc(`projects/${S.pid}/rooms/${room.id}`);
   if (!silent) toast('Raum gelöscht.');
 }
@@ -2899,6 +2935,9 @@ function roomDialog({ room, defaults = {}, title, onSave, onDelete, onCancel }) 
 // cfg.ea: the same plans and rooms for the energy certificate (own room panel, colours and progress)
 function renderPlanTab(main, cfg = {}) {
   const ea = !!cfg.ea;
+  // own room panel, colours and progress for the energy certificate and the heat load
+  const md = cfg.ea ? { Panel: EaRoomPanel, state: eaRoomState, visual: eaRoomVisual, key: 'ea', what: 'für den Energieausweis' }
+    : cfg.hl ? { Panel: HlRoomPanel, state: hlRoomState, visual: hlRoomVisual, key: 'hl', what: 'für die Heizlast' } : null;
   const myTab = App.tab;
   const st = App.plan;
   const plans = plansSorted();
@@ -2914,12 +2953,13 @@ function renderPlanTab(main, cfg = {}) {
       h('div', null, `Lade Grundrisse als PDF (auch mehrseitig) oder als Bild hoch. Bis ${PLATFORM.maxPlanMB} MB pro Datei.`),
       h('div', { style: { marginTop: '14px' } }, planUploadBtn('Pläne hochladen', { kind: 'primary' })),
       h('div', { class: 'small', style: { marginTop: '14px' } }, 'Am PC kannst du die Dateien auch einfach hierher ziehen. Auf dem Tablet erscheinen dieselben Pläne und Räume automatisch.'),
-      ea ? h('div', { class: 'small muted', style: { marginTop: '10px' } }, 'Die Räume zeichnest du auf den Plänen ein – dieselben Räume gelten für Begehung und Energieausweis. Die Stammdaten kannst du schon jetzt erfassen.')
+      md ? h('div', { class: 'small muted', style: { marginTop: '10px' } }, 'Die Räume zeichnest du auf den Plänen ein – dieselben Räume gelten für alle Reiter. Die Stammdaten kannst du schon jetzt erfassen.')
         : h('div', { class: 'or-start' },
           h('div', { class: 'small muted' }, 'Oder ohne Plan starten:'),
           h('div', { class: 'row', style: { justifyContent: 'center' } },
             btn('Energieausweis', { icon: 'energy', onClick: () => showTab('ea') }),
-            btn('Heizungsoptimierung', { icon: 'flame', onClick: () => showTab('heiz') }))));
+            btn('Heizungsoptimierung', { icon: 'flame', onClick: () => showTab('heiz') }),
+            btn('Heizlast', { icon: 'thermo', onClick: () => { App.hlView = 'list'; showTab('hl'); } }))));
     dropZone(card, /pdf|png|jpe?g|webp/i, (f) => uploadPlans(f));
     main.append(h('div', { class: 'page' }, h('div', { class: 'page-inner' }, card)));
     const off = onData((k) => { if (k.has('plans')) { off(); if (App.tab === myTab && App.view === 'project') showTab(myTab); } });
@@ -2943,7 +2983,7 @@ function renderPlanTab(main, cfg = {}) {
   const prevB = btn('', { icon: 'left', sm: true, alt: 'Vorherige Seite', onClick: () => stepPage(-1) });
   const nextB = btn('', { icon: 'right', sm: true, alt: 'Nächste Seite', onClick: () => stepPage(1) });
   const modeBtns = {
-    view: btn(ea ? 'Erfassen' : 'Begehen', { icon: 'hand', sm: true, title: 'Raum antippen, um Daten zu erfassen', onClick: () => setMode('view') }),
+    view: btn(md ? 'Erfassen' : 'Begehen', { icon: 'hand', sm: true, title: 'Raum antippen, um Daten zu erfassen', onClick: () => setMode('view') }),
     rect: btn('Rechteck', { icon: 'rect', sm: true, title: 'Raum als Rechteck zeichnen', onClick: () => setMode('rect') }),
     poly: btn('Polygon', { icon: 'poly', sm: true, title: 'Raum als Polygon zeichnen', onClick: () => setMode('poly') }),
   };
@@ -2962,7 +3002,7 @@ function renderPlanTab(main, cfg = {}) {
   const hint = h('div', { class: 'pv-hint hidden' });
   const progress = h('div', { class: 'legend' });
   const hud = h('div', { class: 'pv-hud' },
-    ea ? h('div', { class: 'legend' },
+    md ? h('div', { class: 'legend' },
       h('span', null, h('i', { class: 'stdot', style: { background: 'var(--st-offen)' } }), 'offen'),
       h('span', null, h('i', { class: 'stdot', style: { background: 'var(--st-mangel)' } }), 'teilweise'),
       h('span', null, h('i', { class: 'stdot', style: { background: 'var(--st-ok)' } }), 'erfasst'))
@@ -2993,7 +3033,7 @@ function renderPlanTab(main, cfg = {}) {
   const viewer = new PlanViewer(pvMain, {
     rooms: pageRooms,
     selectedId: () => st.roomId,
-    visual: ea ? eaRoomVisual : null,
+    visual: md ? md.visual : null,
     onTap: (id) => {
       if (viewer.mode === 'edit') return;
       selectRoom(id);
@@ -3036,9 +3076,9 @@ function renderPlanTab(main, cfg = {}) {
   // ---------- behaviour ----------
   function updateProgress() {
     const all = pageRooms();
-    if (ea) {
-      const done = all.filter((r) => eaRoomState(r.id) === 'voll').length;
-      progress.textContent = all.length ? `${done}/${all.length} Räume für den Energieausweis erfasst` : 'Noch keine Räume auf dieser Seite – „Rechteck“ oder „Polygon“ wählen';
+    if (md) {
+      const done = all.filter((r) => md.state(r.id) === 'voll').length;
+      progress.textContent = all.length ? `${done}/${all.length} Räume ${md.what} erfasst` : 'Noch keine Räume auf dieser Seite – „Rechteck“ oder „Polygon“ wählen';
       return;
     }
     const done = all.filter((r) => r.status === 'begangen' || r.status === 'nz').length;
@@ -3123,7 +3163,7 @@ function renderPlanTab(main, cfg = {}) {
     if (st.roomId) {
       panelHost.classList.remove('hidden');
       if (!App.panel || App.panel.roomId !== st.roomId) {
-        App.panel = new (ea ? EaRoomPanel : RoomPanel)(st.roomId, {
+        App.panel = new (md ? md.Panel : RoomPanel)(st.roomId, {
           close: () => selectRoom(null),
           editMeta: () => editRoomMeta(st.roomId),
           editShape: () => { const r = S.rooms.get(st.roomId); if (r) setMode('edit', { room: r }); },
@@ -3143,8 +3183,8 @@ function renderPlanTab(main, cfg = {}) {
     const all = roomsSorted();
     const i = all.findIndex((r) => r.id === st.roomId);
     const rest = [...all.slice(i + 1), ...all.slice(0, Math.max(0, i))];
-    const n = rest.find((r) => (ea ? eaRoomState(r.id) !== 'voll' : r.status !== 'begangen' && r.status !== 'nz'));
-    if (!n) { toast(ea ? 'Alle Räume sind für den Energieausweis erfasst. 🎉' : 'Alle Räume sind erfasst. 🎉', 'ok'); return; }
+    const n = rest.find((r) => S.plans.has(r.planId) && (md ? md.state(r.id) !== 'voll' : r.status !== 'begangen' && r.status !== 'nz'));
+    if (!n) { toast(md ? `Alle Räume auf den Plänen sind ${md.what} erfasst. 🎉` : 'Alle Räume sind erfasst. 🎉', 'ok'); return; }
     goPage(n.planId, n.page || 0, n.id);
   }
   function editRoomMeta(id) {
@@ -3220,8 +3260,8 @@ function renderPlanTab(main, cfg = {}) {
       if (viewer.mode !== 'edit' || k.has('plans')) viewer.redraw(); else viewer.redraw();
       updateProgress();
     }
-    if (ea && k.has('ea')) { viewer.redraw(); updateProgress(); }
-    if (App.panel && (k.has('rooms') || k.has('photos') || k.has('projects') || k.has('pending') || k.has('ea'))) App.panel.refresh();
+    if (md && (k.has(md.key) || k.has('ea'))) { viewer.redraw(); updateProgress(); }
+    if (App.panel && (k.has('rooms') || k.has('photos') || k.has('projects') || k.has('pending') || k.has('ea') || k.has('hl') || k.has('heiz'))) App.panel.refresh();
   }));
 
   fillSelect();
@@ -3575,7 +3615,7 @@ async function addPhotosFor(key, files) {
         try { full = new Blob([await f.arrayBuffer()], { type: f.type || 'image/jpeg' }); } catch (e) { console.warn('original', e); }
       }
       // fixed number from the moment the photo is taken: F001 … (heating checklist) or Foto 1, 2 … per room
-      const num = hzIsKey(key) ? { hzNo: hzNextNo('foto') } : S.rooms.has(key) ? { no: roomNextNo(key, 'foto') } : eaIsKey(key) ? { no: eaNextNo(key, 'foto') } : {};
+      const num = hzIsKey(key) ? { hzNo: hzNextNo('foto') } : S.rooms.has(key) ? { no: roomNextNo(key, 'foto') } : eaIsKey(key) ? { no: eaNextNo(key, 'foto') } : hlIsKey(key) ? { no: hlNextNo(key, 'foto') } : {};
       await PQ.add({ id: uid('ph'), pid: S.pid, roomId: key, blob: pr.blob, full, fullType: full ? full.type : null, caption: '', ts: Date.now(), w: pr.w, h: pr.h, ...num });
       n++;
     } catch (e) {
@@ -4354,7 +4394,7 @@ async function openPhotoDraw(ph, { onSaved, roomId } = {}) {
       const { blob, w: ow, h: oh } = await render(0.9, finalW, finalH, left, top);
       const res = await withTimeout(RT.assets.upload(blob, { type: 'image/jpeg' }), 120000, 'Speichern dauert zu lange');
       const data = { assetId: res.id, strokes: encStrokes(left, top), editedAt: Date.now(), w: ow, h: oh, h0: minH, sheetW: finalW, sheetH: finalH, v: 2, bytes: res.sizeBytes || blob.size };
-      if (ph.isNew) saveDoc(`projects/${S.pid}/photos/${uid('ph')}`, { roomId, caption: 'Skizze', ts: Date.now(), sketch: true, ...(hzIsKey(roomId) ? { hzNo: hzNextNo('foto') } : S.rooms.has(roomId) ? { no: roomNextNo(roomId, 'skizze') } : eaIsKey(roomId) ? { no: eaNextNo(roomId, 'skizze') } : {}), ...data });
+      if (ph.isNew) saveDoc(`projects/${S.pid}/photos/${uid('ph')}`, { roomId, caption: 'Skizze', ts: Date.now(), sketch: true, ...(hzIsKey(roomId) ? { hzNo: hzNextNo('foto') } : S.rooms.has(roomId) ? { no: roomNextNo(roomId, 'skizze') } : eaIsKey(roomId) ? { no: eaNextNo(roomId, 'skizze') } : hlIsKey(roomId) ? { no: hlNextNo(roomId, 'skizze') } : {}), ...data });
       else {
         patchDoc(`projects/${S.pid}/photos/${ph.id}`, data);
         if (ph.assetId) RT.assets.delete(ph.assetId).catch(() => {});
@@ -6248,6 +6288,64 @@ const EA_O = {
 };
 const eaIsJa = (k) => (f) => f[k] === 'Ja';
 const EA_QUELLE = { k: 'quelle', t: 'multi', l: 'Datenquelle', o: EA_O.quelle, wide: true };
+// Heizlast: choices and the extra fields of the component catalogue (shared with the energy certificate).
+// Defined here because the catalogue definitions below use them.
+const HL_O = {
+  zweck: ['hydraulischer Abgleich', 'Wärmepumpe', 'Heizkörpertausch', 'Förderantrag', 'Sonstiges'],
+  gebArt: ['Einfamilienhaus', 'Zweifamilienhaus', 'Mehrfamilienhaus', 'Nichtwohngebäude'],
+  keller: ['beheizt', 'teilbeheizt', 'unbeheizt', 'kein Keller'],
+  dach: ['ausgebaut', 'nicht ausgebaut', 'Flachdach'],
+  bauweise: ['leicht', 'mittel', 'schwer'],
+  lage: ['frei', 'normal', 'geschützt'],
+  dicht: ['gemessen', 'eingeschätzt'],
+  dichtEin: ['dicht', 'mittel', 'undicht'],
+  wb: ['pauschal ohne Nachweis', 'nach DIN 4108 Beiblatt 2', 'detailliert berechnet'],
+  lueft: ['Fensterlüftung', 'Abluftanlage', 'Zu-/Abluft mit WRG', 'Zu-/Abluft ohne WRG'],
+  erd: ['Bodenplatte', 'Keller'],
+  bezug: ['Innenmaße', 'Außenmaße'],
+  // room types with the design indoor temperature they are pre-filled with (null: entered by hand)
+  raumart: [['Wohnen / Schlafen', 20], ['Küche', 20], ['Kinderzimmer', 20], ['Arbeitszimmer', 20], ['Bad / Dusche', 24], ['WC', 20],
+    ['Flur / Diele (beheizt)', 15], ['Treppenhaus (beheizt)', 15], ['Abstellraum / Keller (unbeheizt)', 10], ['Büro', 20], ['Besprechung', 20], ['Unterricht', 20], ['Sonstiges', null]],
+  lueftRaum: ['frei (Fenster)', 'mechanische Zuluft', 'mechanische Abluft', 'Überströmung aus Nachbarraum'],
+  besonder: ['Kamin / offene Feuerstelle', 'große Glasflächen', 'über Durchfahrt / Außenluft', 'Tür zu unbeheizt meist offen'],
+  grenzt: [['aussen', 'Außenluft'], ['erdreich', 'Erdreich'], ['unbeheizt', 'unbeheizter Raum'], ['raum', 'Nachbarraum (andere Temperatur)'], ['nachbargeb', 'Nachbargebäude'], ['ne', 'andere Nutzungseinheit']],
+  ori: ['N', 'NO', 'O', 'SO', 'S', 'SW', 'W', 'NW', 'horizontal'],
+  hfArt: ['Plattenheizkörper', 'Gliederheizkörper Guss', 'Gliederheizkörper Stahl', 'Röhrenradiator', 'Konvektor (Wand)', 'Unterflurkonvektor', 'Badheizkörper',
+    'Fußbodenheizung', 'Wand-/Deckenheizung', 'Lufterhitzer'],
+  plattenTyp: ['10', '11', '20', '21', '22', '33'],
+  anschluss: ['einseitig', 'wechselseitig', 'Ventilheizkörper (unten)'],
+  rohr: ['Zweirohr', 'Einrohr'],
+  ventil: ['voreinstellbar', 'nicht voreinstellbar', 'unbekannt'],
+  rlv: ['absperrbar', 'voreinstellbar', 'unbekannt'],
+  einbau: ['unter Fenster', 'an Innenwand', 'in Nische', 'verkleidet / zugestellt'],
+  uQuelle: ['Bauakte / Planunterlagen', 'Datenblatt / Produktnachweis', 'bisheriger Energieausweis', 'eigene Berechnung'],
+  konstr: ['Mauerwerk massiv', 'Mauerwerk zweischalig mit Luftschicht', 'Mauerwerk mit WDVS', 'Fachwerk', 'Holzständer / Holzrahmen', 'Stahlbeton', 'Holzbalkendecke', 'Sparrendach', 'Leichtbauwand'],
+  daemmLage: ['außen', 'innen', 'Kern', 'zwischen Sparren / Balken', 'auf / unter der Decke'],
+  rahmen: ['Holz', 'Kunststoff', 'Aluminium', 'Holz-Alu', 'Stahl'],
+  verglasung: ['einfach', 'zweifach (alt)', 'zweifach Wärmeschutz', 'dreifach'],
+  rollladen: ['kein Rollladenkasten', 'innen', 'außen'],
+  dichtZ: ['gut', 'mäßig', 'undicht'],
+  gdLage: ['zwischen Nutzungseinheiten', 'zu unbeheiztem Raum', 'zu anders beheiztem Raum'],
+  iwLage: ['zu anders beheiztem Raum', 'zu unbeheiztem Raum', 'zu anderer Nutzungseinheit', 'Trennwand zum Nachbargebäude'],
+  itArt: ['Kellertür', 'Tür zum Treppenhaus', 'Tür zum Dachboden', 'Wohnungseingangstür', 'Sonstige'],
+};
+// fields only the heat load tab shows (hl: 1); the energy certificate keeps its fields as before
+const HL_U = [
+  { k: 'u', t: 'num', l: 'U-Wert (nur wenn belegt)', u: 'W/(m²K)', hl: 1 },
+  { k: 'uQuelle', t: 'sel', l: 'Quelle U-Wert', o: HL_O.uQuelle, hl: 1, show: (f) => !!f.u },
+];
+const HL_OPAQUE = [
+  { k: 'konstr', t: 'selx', l: 'Konstruktion', o: HL_O.konstr, hl: 1 },
+  { k: 'dicke', t: 'num', l: 'Gesamtdicke', u: 'cm', hl: 1 },
+  { k: 'daemmMat', t: 'text', l: 'Dämmstoff', ph: 'z. B. Mineralwolle, EPS', hl: 1, show: (f) => f.daemm === 'Ja' },
+  { k: 'daemmLage', t: 'sel', l: 'Lage der Dämmung', o: HL_O.daemmLage, hl: 1, show: (f) => f.daemm === 'Ja' },
+  ...HL_U,
+  { k: 'zustand', t: 'text', l: 'Zustand / Besonderheiten', ph: 'z. B. Feuchte, dünnere Heizkörpernischen', hl: 1, wide: true },
+];
+const HL_OPENING = [
+  ...HL_U,
+  { k: 'dichtZ', t: 'seg', l: 'Dichtheit', o: HL_O.dichtZ, hl: 1 },
+];
 // opaque envelope components: same fields, the position list differs
 const eaOpaque = (lage, ph) => [
   { k: 'name', t: 'text', l: 'Bezeichnung', ph },
@@ -6257,6 +6355,7 @@ const eaOpaque = (lage, ph) => [
   { k: 'baujahr', t: 'year', l: 'Baujahr, falls abweichend vom Gebäude' },
   { k: 'daemm', t: 'yn', l: 'Nachträglich gedämmt' },
   { k: 'daemmCm', t: 'num', l: 'Dämmstärke', u: 'cm', show: eaIsJa('daemm') },
+  ...HL_OPAQUE,
   EA_QUELLE,
   { k: 'notiz', t: 'long', l: 'Bemerkung' },
 ];
@@ -6302,12 +6401,28 @@ const EA_F = {
   aw: eaOpaque(null, 'z. B. Außenwand Bestand, Anbau 1995'),
   dach: eaOpaque(EA_O.dachLage, 'z. B. Flachdach Hauptgebäude'),
   boden: eaOpaque(EA_O.bodenLage, 'z. B. Kellerdecke Altbau'),
+  // only in the heat load tab
+  kw: eaOpaque(null, 'z. B. Kelleraußenwand'),
+  gd: eaOpaque(HL_O.gdLage, 'z. B. Decke zwischen EG und 1. OG'),
+  iw: eaOpaque(HL_O.iwLage, 'z. B. Wand zum Treppenhaus'),
+  it: [
+    { k: 'name', t: 'text', l: 'Bezeichnung', ph: 'z. B. Kellertür Holz' },
+    { k: 'art', t: 'selx', l: 'Art', o: HL_O.itArt },
+    { k: 'text', t: 'long', l: 'Beschreibung', ph: 'Material, Dichtung …' },
+    ...HL_OPENING,
+    { k: 'notiz', t: 'long', l: 'Bemerkung' },
+  ],
   fen: [
     { k: 'name', t: 'text', l: 'Bezeichnung', ph: 'z. B. Kunststofffenster Bestand' },
     { k: 'ausf', t: 'seg', l: 'Ausführung', o: EA_AUSF },
     { k: 'text', t: 'long', l: 'Beschreibung', ph: 'Rahmen, Verglasung …', show: (f) => f.ausf === 'Freitext' },
     { k: 'baujahr', t: 'year', l: 'Baujahr, falls abweichend vom Gebäude' },
     { k: 'sonne', t: 'selx', l: 'Sonnenschutz', o: EA_O.sonne },
+    { k: 'rahmen', t: 'sel', l: 'Rahmen', o: HL_O.rahmen, hl: 1 },
+    { k: 'verglasung', t: 'sel', l: 'Verglasung', o: HL_O.verglasung, hl: 1 },
+    { k: 'rollladen', t: 'sel', l: 'Rollladenkasten', o: HL_O.rollladen, hl: 1 },
+    { k: 'rollGed', t: 'yn', l: 'Rollladenkasten gedämmt', hl: 1, show: (f) => !!f.rollladen && f.rollladen !== 'kein Rollladenkasten' },
+    ...HL_OPENING,
     EA_QUELLE,
     { k: 'notiz', t: 'long', l: 'Bemerkung' },
   ],
@@ -6317,6 +6432,7 @@ const EA_F = {
     { k: 'ausf', t: 'seg', l: 'Ausführung', o: EA_AUSF },
     { k: 'text', t: 'long', l: 'Beschreibung', ph: 'Material, Verglasungsanteil …', show: (f) => f.ausf === 'Freitext' },
     { k: 'baujahr', t: 'year', l: 'Baujahr, falls abweichend vom Gebäude' },
+    ...HL_OPENING,
     EA_QUELLE,
     { k: 'notiz', t: 'long', l: 'Bemerkung' },
   ],
@@ -6399,13 +6515,17 @@ const EA_F = {
   ],
 };
 const eaAusfText = (f) => (f.ausf === 'Freitext' ? String(f.text || 'Freitext').split('\n')[0].slice(0, 60) : f.ausf === 'baujahrestypisch' ? 'baujahrestypisch' + (f.baujahr ? ' (Bj. ' + f.baujahr + ')' : '') : '');
-const eaOpaqueSum = (f) => [f.name, f.lage, eaAusfText(f), f.daemm === 'Ja' ? 'nachträglich gedämmt' + (f.daemmCm ? ' ' + f.daemmCm + ' cm' : '') : ''];
+const eaOpaqueSum = (f) => [f.name, f.lage, eaAusfText(f), f.daemm === 'Ja' ? 'nachträglich gedämmt' + (f.daemmCm ? ' ' + f.daemmCm + ' cm' : '') : '', f.u ? 'U ' + f.u : ''];
 const EA_KINDS = {
   aw: { t: 'Fassade / Außenwände', one: 'Außenwand', pre: 'AW', add: 'Außenwand hinzufügen', icon: 'layers', sum: eaOpaqueSum },
   dach: { t: 'Dach / oberste Geschossdecke', one: 'Dach / oberer Abschluss', pre: 'DA', add: 'Dach / Decke hinzufügen', icon: 'home', sum: eaOpaqueSum },
   boden: { t: 'Kellerdecke / Bodenplatte', one: 'unterer Abschluss', pre: 'BO', add: 'Kellerdecke / Bodenplatte hinzufügen', icon: 'layers', sum: eaOpaqueSum },
-  fen: { t: 'Fenster', one: 'Fenstertyp', pre: 'FE', add: 'Fenstertyp hinzufügen', icon: 'window', sum: (f) => [f.name, eaAusfText(f)] },
-  tuer: { t: 'Außentüren', one: 'Außentür', pre: 'AT', add: 'Außentür hinzufügen', icon: 'window', sum: (f) => [f.name, f.art, eaAusfText(f)] },
+  kw: { t: 'Wände gegen Erdreich', one: 'Wand gegen Erdreich', pre: 'KW', add: 'Wand gegen Erdreich hinzufügen', icon: 'layers', sum: eaOpaqueSum },
+  gd: { t: 'Geschossdecken', one: 'Geschossdecke', pre: 'GD', add: 'Geschossdecke hinzufügen', icon: 'layers', sum: eaOpaqueSum },
+  iw: { t: 'Innenwände', one: 'Innenwand', pre: 'IW', add: 'Innenwand hinzufügen', icon: 'layers', sum: eaOpaqueSum },
+  it: { t: 'Innentüren', one: 'Innentür', pre: 'IT', add: 'Innentür hinzufügen', icon: 'window', sum: (f) => [f.name, f.art, f.u ? 'U ' + f.u : ''] },
+  fen: { t: 'Fenster', one: 'Fenstertyp', pre: 'FE', add: 'Fenstertyp hinzufügen', icon: 'window', sum: (f) => [f.name, eaAusfText(f), f.u ? 'Uw ' + f.u : ''] },
+  tuer: { t: 'Außentüren', one: 'Außentür', pre: 'AT', add: 'Außentür hinzufügen', icon: 'window', sum: (f) => [f.name, f.art, eaAusfText(f), f.u ? 'U ' + f.u : ''] },
   erz: { t: 'Wärmeerzeugung', one: 'Wärmeerzeuger', pre: 'WE', add: 'Wärmeerzeuger hinzufügen', icon: 'flame',
     sum: (f) => [f.art, f.brenn, f.leistung ? f.leistung + ' kW' : '', f.baujahr ? 'Bj. ' + f.baujahr : ''] },
   ww: { t: 'Warmwasser', one: 'Warmwasserbereitung', pre: 'WW', add: 'Warmwasserbereitung hinzufügen', icon: 'drop',
@@ -6428,7 +6548,8 @@ const eaDoc = (id) => S.ea.get(id);
 const eaVals = (id) => eaDoc(id)?.f || {};
 const eaRoomDocId = (roomId) => 'room-' + roomId;
 const eaIsKey = (k) => String(k || '').startsWith('ea:');
-const eaStarted = () => S.ea.size > 0;
+// started once there is more than the components entered in the heat load tab
+const eaStarted = () => [...S.ea.values()].some((x) => x.id !== 'cfg' && x.src !== 'hl');
 function eaSet(id, patch) {
   if (RT.canWrite === false) return;
   if (S.ea.has(id)) patchDoc(eaPath(id), { ...patch, updatedAt: Date.now() });
@@ -6445,10 +6566,10 @@ function eaNextItemNo(kind) {
   eaSet('cfg', { seq: { [kind]: n } });
   return n;
 }
-function eaAddItem(kind, f = {}) {
+function eaAddItem(kind, f = {}, extra = {}) {
   if (RT.canWrite === false) { toast('Nur Lesezugriff.'); return null; }
   const id = uid('ea');
-  saveDoc(eaPath(id), { kind, no: eaNextItemNo(kind), order: Date.now(), f, createdAt: Date.now(), updatedAt: Date.now() });
+  saveDoc(eaPath(id), { kind, ...extra, no: eaNextItemNo(kind), order: Date.now(), f, createdAt: Date.now(), updatedAt: Date.now() });
   return id;
 }
 // fixed photo / sketch number per room, item or building view ("Foto 1, 2 …")
@@ -6488,15 +6609,15 @@ const eaRoomVisual = (r) => ({ offen: 'st-offen', teil: 'st-mangel', voll: 'st-o
 const eaNum = (v) => { const n = parseFloat(String(v ?? '').replace(',', '.')); return Number.isFinite(n) ? n : null; };
 const eaFmt = (n, d = 2) => (n == null ? '' : n.toLocaleString('de-DE', { maximumFractionDigits: d }));
 // text of one field (report, summaries)
-function eaFieldText(f, vals) {
+function eaFieldText(f, vals, store = EA_STORE) {
   const v = vals[f.k];
   if (f.show && !f.show(vals)) return '';
   if (f.t === 'pick') {
     if (f.free && v === f.free) return vals[f.k + 'Text'] ? (f.freeLabel || 'abweichend') + ': ' + vals[f.k + 'Text'] : (f.freeLabel || 'abweichend');
     const ex = (f.extra || []).find(([k]) => k === v);
     if (ex) return ex[1];
-    const it = v ? eaDoc(v) : null;
-    return it ? [eaLabel(it), eaSum(it)].filter(Boolean).join(' – ') : v ? '(nicht mehr vorhanden)' : '';
+    const it = v ? store.doc(v) : null;
+    return it ? store.itemText(it) : v ? '(nicht mehr vorhanden)' : '';
   }
   if (v == null || v === '') return '';
   if (f.t === 'multi') return eaMulti(v).join(', ');
@@ -6504,6 +6625,9 @@ function eaFieldText(f, vals) {
   if (f.t === 'doc') return [v, vals[f.k + '_n']].filter(Boolean).join(' – ');
   return String(v) + (f.u ? ' ' + f.u : '');
 }
+// where eaForm and eaFieldText read and write: the energy certificate documents (heat load: HL_STORE)
+const EA_STORE = { vals: (id) => eaVals(id), set: (id, k, v) => eaSetField(id, k, v), items: (kind) => eaItems(kind), doc: (id) => eaDoc(id),
+  itemText: (it) => [eaLabel(it), eaSum(it)].filter(Boolean).join(' – ') };
 // copy the heat generators of the heating check (once per generator)
 function eaImportFromHeiz() {
   const done = new Set(eaItems('erz').map((x) => x.f?.hzRef).filter(Boolean));
@@ -6519,10 +6643,10 @@ function eaImportFromHeiz() {
 
 // ---------- input form ----------
 // one input per field definition; update() refreshes values and visibility from the data
-function eaForm(id, defs, { title = () => '' } = {}) {
+function eaForm(id, defs, { title = () => '', store = EA_STORE } = {}) {
   const ro = RT.canWrite === false;
-  const vals = () => eaVals(id);
-  const save = (k, v) => eaSetField(id, k, v);
+  const vals = () => store.vals(id);
+  const save = (k, v) => store.set(id, k, v);
   const grid = h('div', { class: 'hz-grid ea-grid' });
   const ups = [];
   for (const f of defs) {
@@ -6581,7 +6705,7 @@ function eaForm(id, defs, { title = () => '' } = {}) {
       const free = f.t === 'selx' || (f.t === 'pick' && f.free) ? h('input', { type: 'text', class: 'ea-free hidden', disabled: ro, placeholder: f.t === 'pick' ? 'Selbst beschreiben …' : 'Eigene Angabe …' }) : null;
       const emptyHint = f.emptyHint ? h('div', { class: 'hz-hint small muted hidden' }, f.emptyHint) : null;
       let xMode = false, sig = '';
-      const opts = () => (f.t === 'pick' ? [...eaItems(f.kind).map((it) => [it.id, [eaLabel(it), eaSum(it)].filter(Boolean).join(' – ')]), ...(f.extra || [])] : f.o.map((o) => [o, o]));
+      const opts = () => (f.t === 'pick' ? [...store.items(f.kind).map((it) => [it.id, store.itemText(it)]), ...(f.extra || [])] : f.o.map((o) => [o, o]));
       sel.addEventListener('change', () => {
         const v = sel.value;
         if (v === EA_X) { xMode = true; save(f.k, ''); upd(); return; }
@@ -6613,7 +6737,7 @@ function eaForm(id, defs, { title = () => '' } = {}) {
           const fv = f.t === 'pick' ? String(vals()[freeKey] ?? '') : custom ? v : '';
           if (document.activeElement !== free && free.value !== fv) free.value = fv;
         }
-        if (emptyHint) emptyHint.classList.toggle('hidden', eaItems(f.kind).length > 0);
+        if (emptyHint) emptyHint.classList.toggle('hidden', store.items(f.kind).length > 0);
       };
     }
     if (f.hint) wrap.append(h('div', { class: 'hz-hint small muted' }, f.hint));
@@ -6752,7 +6876,7 @@ function renderEaStamm(host) {
   App.cleanup.push(onData((k) => { if (k.has('ea') || k.has('photos') || k.has('pending') || k.has('heiz')) update(); }));
 }
 // one item of the master data: header (number, summary) and form, photos, delete
-function eaItemCard(id, open) {
+function eaItemCard(id, open, opt = {}) {
   const ro = RT.canWrite === false;
   const it0 = eaDoc(id);
   const K = EA_KINDS[it0.kind];
@@ -6760,14 +6884,15 @@ function eaItemCard(id, open) {
   const title = h('span', { class: 't' });
   const card = h('div', { class: 'hz-item' + (open.has(id) ? ' open' : '') });
   const toggle = (on) => { card.classList.toggle('open', on); if (on) open.add(id); else open.delete(id); };
-  const form = eaForm(id, EA_F[it0.kind], { title: () => `${eaLabel(eaDoc(id))} ${K.one}` });
+  const form = eaForm(id, opt.hl ? EA_F[it0.kind] : EA_F[it0.kind].filter((f) => !f.hl), { title: () => `${eaLabel(eaDoc(id))} ${K.one}` });
   const pb = eaPhotoBlock('ea:' + id, () => `${eaLabel(eaDoc(id))} ${K.one}`, EA_TECH.includes(it0.kind) ? 'z. B. Typenschild, Anlage' : 'Übersicht und Detail');
   const del = btn('', { icon: 'trash', sm: true, kind: 'ghost', alt: 'Löschen', disabled: ro, onClick: async () => {
     const it = eaDoc(id);
     const usedBy = { fen: () => [...S.ea.values()].filter((x) => x.f?.fenster === id).length, rlt: () => [...S.ea.values()].filter((x) => x.f?.lueft === id).length, erz: () => eaItems('ww').filter((x) => x.f?.erz === id).length }[it.kind];
     const used = usedBy ? usedBy() : 0;
     const where = it.kind === 'erz' ? 'Warmwasserbereitung(en)' : 'Raum/Räumen';
-    const ok = await confirmBox(`${eaLabel(it)} löschen?`, `„${eaLabel(it)} ${K.one}“ wird mit seinen Fotos gelöscht.${used ? ` Er ist in ${used} ${where} ausgewählt – dort steht dann „nicht mehr vorhanden“.` : ''} Die Nummer wird nicht neu vergeben.`, 'Löschen', true);
+    const usedHl = [...S.hl.values()].filter((x) => x.kind === 'fl' && x.f?.bt === id).length;
+    const ok = await confirmBox(`${eaLabel(it)} löschen?`, `„${eaLabel(it)} ${K.one}“ wird mit seinen Fotos gelöscht.${used ? ` Er ist in ${used} ${where} ausgewählt – dort steht dann „nicht mehr vorhanden“.` : ''}${usedHl ? ` In der Heizlast ist er ${usedHl} Fläche(n) zugeordnet.` : ''} Die Nummer wird nicht neu vergeben.`, 'Löschen', true);
     if (!ok) return;
     for (const ph of photosForRoom('ea:' + id)) deletePhoto(ph);
     removeDoc(eaPath(id));
@@ -6865,6 +6990,785 @@ class EaRoomPanel {
 }
 
 // ======================================================================
+// Heizlast: data for a room-by-room heat load calculation (DIN EN 12831-1 with DIN/TS 12831-1).
+// The calculation itself runs in the user's software; the app records the data and adds a rough
+// estimate per room as a check (only from entered values, nothing is suggested).
+// Data: projects/{pid}/hl/{id} – 'geb' (building, boundary conditions, documents), 'cfg' (counters),
+// items kind 'ne' (Nutzungseinheit), 'fl' (Umschließungsfläche of a room), 'hf' (Heizfläche of a room,
+// fixed number) and one document per room ('room-' + roomId). The component catalogue is shared with
+// the energy certificate (collection ea). Rooms without plans are ordinary rooms with planId null.
+// Photos: 'hl:geb', 'hl:room-<roomId>', 'hl:<hfId>'.
+// ======================================================================
+const HL_PHOTO_FOLDER = 'Heizlast';
+const HL_KAT = ['aw', 'kw', 'dach', 'boden', 'gd', 'iw', 'fen', 'tuer', 'it'];
+const HL_OPEN_KINDS = ['fen', 'tuer', 'it'];
+const hlNotArea = (f) => !/Fußboden|Wand-\/Decken/.test(f.art || '');
+const hlIsArea = (f) => /Fußboden|Wand-\/Decken/.test(f.art || '');
+const hlGlieder = (f) => /Glieder|Röhren/.test(f.art || '');
+const HL_F = {
+  geb: [
+    { k: 'zweck', t: 'multi', l: 'Zweck der Berechnung', o: HL_O.zweck, wide: true },
+    { k: 'plz', t: 'text', l: 'PLZ', ph: () => (/\b\d{5}\b/.exec(project()?.adresse || '') || [''])[0] },
+    { k: 'ort', t: 'text', l: 'Ort' },
+    { k: 'hoeheNN', t: 'num', l: 'Höhe über NN', u: 'm' },
+    { k: 'gebArt', t: 'selx', l: 'Gebäudeart', o: HL_O.gebArt },
+    { k: 'baujahr', t: 'year', l: 'Baujahr', ph: () => eaVals('stamm').baujahr || '' },
+    { k: 'geschosse', t: 'num', l: 'Beheizte Geschosse' },
+    { k: 'keller', t: 'sel', l: 'Keller', o: HL_O.keller },
+    { k: 'dach', t: 'sel', l: 'Dachgeschoss', o: HL_O.dach },
+    { k: 'modern', t: 'long', l: 'Modernisierungen (Jahr und Maßnahme)', ph: 'z. B. 2009 Fenster, 2015 oberste Geschossdecke gedämmt' },
+    { k: 'bauweise', t: 'seg', l: 'Bauweise', o: HL_O.bauweise },
+    { k: 'lage', t: 'seg', l: 'Lage / Abschirmung', o: HL_O.lage },
+    { k: 'nachbar', t: 'text', l: 'Angebaute Nachbargebäude', ph: 'z. B. Westseite, beheizt', wide: true },
+    { k: 'dicht', t: 'seg', l: 'Luftdichtheit', o: HL_O.dicht },
+    { k: 'n50', t: 'num', l: 'n50', u: '1/h', show: (f) => f.dicht === 'gemessen' },
+    { k: 'n50Datum', t: 'date', l: 'Messdatum', show: (f) => f.dicht === 'gemessen' },
+    { k: 'dichtEin', t: 'seg', l: 'Einschätzung', o: HL_O.dichtEin, show: (f) => f.dicht === 'eingeschätzt' },
+    { k: 'dichtNotiz', t: 'text', l: 'Stichworte zur Dichtheit', ph: 'Fensterfugen, Rollladenkästen, Dachanschlüsse', show: (f) => f.dicht === 'eingeschätzt', wide: true },
+    { k: 'wb', t: 'sel', l: 'Wärmebrückenansatz', o: HL_O.wb },
+    { k: 'lueft', t: 'sel', l: 'Lüftung', o: HL_O.lueft },
+    { k: 'wrg', t: 'num', l: 'WRG-Grad', u: '%', show: (f) => f.lueft === 'Zu-/Abluft mit WRG' },
+    { k: 'lueftVol', t: 'num', l: 'Volumenstrom', u: 'm³/h', show: (f) => !!f.lueft && f.lueft !== 'Fensterlüftung' },
+    { k: 'absenk', t: 'yn', l: 'Absenkbetrieb' },
+    { k: 'absenkK', t: 'num', l: 'Absenkung', u: 'K', show: (f) => f.absenk === 'Ja' },
+    { k: 'aufheiz', t: 'num', l: 'Wiederaufheizzeit', u: 'h', show: (f) => f.absenk === 'Ja' },
+    { k: 'erd', t: 'seg', l: 'Gebäude gegen Erdreich über', o: HL_O.erd },
+    { k: 'gw', t: 'yn', l: 'Grundwasser weniger als 1 m unter Bodenplatte' },
+    { k: 'bpU', t: 'num', l: 'Umfang Bodenplatte', u: 'm' },
+    { k: 'bpA', t: 'num', l: 'Fläche Bodenplatte', u: 'm²' },
+    { k: 'vlIst', t: 'text', l: 'Systemtemperaturen heute', ph: 'z. B. 70/55 °C' },
+    { k: 'vlPlan', t: 'text', l: 'Systemtemperaturen geplant', ph: 'z. B. 55/45 °C' },
+    { k: 'bezug', t: 'seg', l: 'Maße erfasst als', o: HL_O.bezug },
+    { k: 'notiz', t: 'long', l: 'Anmerkungen' },
+  ],
+  ueb: [
+    { k: 'te', t: 'num', l: 'Norm-Außentemperatur θe', u: '°C' },
+    { k: 'tme', t: 'num', l: 'Jahresmitteltemperatur θm,e', u: '°C' },
+    { k: 'n', t: 'num', l: 'Luftwechsel n', u: '1/h' },
+    { k: 'dUwb', t: 'num', l: 'Wärmebrückenzuschlag ΔUWB', u: 'W/(m²K)' },
+  ],
+  verb: [
+    { k: 'vTraeger', t: 'text', l: 'Energieträger', ph: 'z. B. Erdgas' },
+    { k: 'v1', t: 'text', l: 'Verbrauch Jahr 1', ph: 'z. B. 2023: 45.000 kWh' },
+    { k: 'v2', t: 'text', l: 'Verbrauch Jahr 2', ph: 'z. B. 2024: 43.500 kWh' },
+    { k: 'v3', t: 'text', l: 'Verbrauch Jahr 3', ph: 'z. B. 2025: 44.200 kWh' },
+    { k: 'vWw', t: 'yn', l: 'Warmwasser im Verbrauch enthalten' },
+    { k: 'vbh', t: 'num', l: 'Vollbenutzungsstunden', u: 'h/a', hint: 'nur für den Vergleich mit dem Verbrauch; du trägst den Wert ein' },
+  ],
+  unterl: [
+    { k: 'd_grund', t: 'doc', l: 'Grundrisse' },
+    { k: 'd_schnitt', t: 'doc', l: 'Schnitte / Ansichten' },
+    { k: 'd_altHl', t: 'doc', l: 'Alte Heizlast- oder Wärmebedarfsberechnung' },
+    { k: 'd_hk', t: 'doc', l: 'Heizkörperliste / Datenblätter' },
+    { k: 'd_bt', t: 'doc', l: 'Nachweise Bauteile (U-Werte)' },
+    { k: 'd_blower', t: 'doc', l: 'Luftdichtheitsmessung (n50)' },
+    { k: 'd_verb', t: 'doc', l: 'Verbrauchsdaten' },
+  ],
+  room: [
+    { k: 'raumart', t: 'selx', l: 'Raumart', o: HL_O.raumart.map(([x]) => x) },
+    { k: 'tint', t: 'num', l: 'Norm-Innentemperatur θint', u: '°C', hint: 'wird nach Raumart vorbelegt, änderbar' },
+    { k: 'beheizt', t: 'yn', l: 'Beheizt' },
+    { k: 'ne', t: 'pick', kind: 'ne', l: 'Nutzungseinheit', show: () => hlItems('ne').length > 0 },
+    { k: 'hoehe', t: 'num', l: 'Lichte Raumhöhe', u: 'm', hint: 'bei Dachschräge die mittlere lichte Höhe' },
+    { k: 'schraege', t: 'yn', l: 'Dachschräge' },
+    { k: 'knie', t: 'num', l: 'Kniestockhöhe', u: 'm', show: (f) => f.schraege === 'Ja' },
+    { k: 'first', t: 'num', l: 'Höhe am höchsten Punkt', u: 'm', show: (f) => f.schraege === 'Ja' },
+    { k: 'decke', t: 'yn', l: 'Abgehängte Decke' },
+    { k: 'abhang', t: 'num', l: 'Abhanghöhe', u: 'm', show: (f) => f.decke === 'Ja' },
+    { k: 'lueft', t: 'sel', l: 'Lüftung', o: HL_O.lueftRaum },
+    { k: 'vol', t: 'num', l: 'Volumenstrom', u: 'm³/h', show: (f) => /mechanische/.test(f.lueft || '') },
+    { k: 'n', t: 'num', l: 'Luftwechsel, falls abweichend vom Gebäude', u: '1/h' },
+    { k: 'tmess', t: 'num', l: 'Gemessene Raumtemperatur', u: '°C' },
+    { k: 'besonder', t: 'multi', l: 'Besonderheiten', o: HL_O.besonder, wide: true },
+    { k: 'notiz', t: 'long', l: 'Bemerkung' },
+  ],
+  hf: [
+    { k: 'art', t: 'selx', l: 'Art', o: HL_O.hfArt },
+    { k: 'typ', t: 'sel', l: 'Typ', o: HL_O.plattenTyp, show: (f) => f.art === 'Plattenheizkörper' },
+    { k: 'tiefe', t: 'num', l: 'Bautiefe', u: 'mm', show: hlGlieder },
+    { k: 'glieder', t: 'num', l: 'Gliederzahl', show: hlGlieder },
+    { k: 'hoehe', t: 'num', l: 'Bauhöhe', u: 'mm', show: hlNotArea },
+    { k: 'nabe', t: 'num', l: 'Nabenabstand', u: 'mm', show: hlNotArea },
+    { k: 'laenge', t: 'num', l: 'Baulänge', u: 'mm', show: hlNotArea },
+    { k: 'flaeche', t: 'num', l: 'Heizfläche', u: 'm²', show: hlIsArea },
+    { k: 'va', t: 'num', l: 'Verlegeabstand', u: 'cm', show: hlIsArea },
+    { k: 'hersteller', t: 'text', l: 'Hersteller / Modell' },
+    { k: 'leistung', t: 'num', l: 'Normwärmeleistung (Typenschild / Datenblatt)', u: 'W' },
+    { k: 'leistBei', t: 'text', l: 'bei Temperaturen', ph: 'z. B. 75/65/20 °C', show: (f) => !!f.leistung },
+    { k: 'anschluss', t: 'sel', l: 'Anschluss', o: HL_O.anschluss, show: hlNotArea },
+    { k: 'rohr', t: 'seg', l: 'System', o: HL_O.rohr },
+    { k: 'ventil', t: 'seg', l: 'Ventil', o: HL_O.ventil, wide: true },
+    { k: 'ventilTyp', t: 'text', l: 'Ventil Hersteller / Typ' },
+    { k: 'vorein', t: 'text', l: 'Aktuelle Voreinstellung', ph: 'z. B. 4 oder N', show: (f) => f.ventil === 'voreinstellbar' },
+    { k: 'kopf', t: 'yn', l: 'Thermostatkopf' },
+    { k: 'rlv', t: 'seg', l: 'Rücklaufverschraubung', o: HL_O.rlv, wide: true },
+    { k: 'einbau', t: 'sel', l: 'Einbausituation', o: HL_O.einbau },
+    { k: 'hk', t: 'pick', kind: 'hzhk', l: 'Heizkreis (Heizungsoptimierung)', show: () => hzItems('hk').length > 0 },
+    { k: 'notiz', t: 'long', l: 'Bemerkung' },
+  ],
+};
+const HL_ROOM_KEYS = ['raumart', 'tint', 'beheizt', 'ne', 'hoehe', 'schraege', 'knie', 'first', 'decke', 'abhang', 'lueft', 'vol', 'n'];
+
+// ---------- data ----------
+const hlPath = (id) => `projects/${S.pid}/hl/${id}`;
+const hlDoc = (id) => S.hl.get(id);
+const hlVals = (id) => hlDoc(id)?.f || {};
+const hlRoomDocId = (roomId) => 'room-' + roomId;
+const hlIsKey = (k) => String(k || '').startsWith('hl:');
+const hlStarted = () => S.hl.size > 0;
+function hlSet(id, patch) {
+  if (RT.canWrite === false) return;
+  if (S.hl.has(id)) patchDoc(hlPath(id), { ...patch, updatedAt: Date.now() });
+  else saveDoc(hlPath(id), deepMerge({ ...(id.startsWith('room-') ? { room: id.slice(5) } : {}), f: {}, createdAt: Date.now(), updatedAt: Date.now() }, patch));
+}
+const hlTintDefault = (art) => (HL_O.raumart.find(([x]) => x === art) || [])[1] ?? null;
+// one field; choosing a room type fills in its design temperature (unless one was typed in by hand)
+function hlSetField(id, k, v) {
+  const patch = { [k]: v };
+  if (k === 'raumart') {
+    const cur = hlVals(id);
+    const def = hlTintDefault(v), old = hlTintDefault(cur.raumart);
+    if (def != null && (cur.tint == null || cur.tint === '' || eaNum(cur.tint) === old)) patch.tint = String(def);
+    if (!cur.beheizt && v) patch.beheizt = /unbeheizt/.test(v) ? 'Nein' : 'Ja';
+  }
+  hlSet(id, { f: patch });
+}
+const hlItems = (kind, room) => [...S.hl.values()].filter((x) => x.kind === kind && (room === undefined || x.room === room)).sort((a, b) => (a.order || 0) - (b.order || 0) || (a.createdAt || 0) - (b.createdAt || 0));
+let _hlOrder = 0;
+function hlAddItem(kind, extra = {}, f = {}) {
+  if (RT.canWrite === false) { toast('Nur Lesezugriff.'); return null; }
+  const id = uid('hl');
+  _hlOrder = (_hlOrder + 1) % 1000;
+  saveDoc(hlPath(id), { kind, ...extra, order: Date.now() + _hlOrder / 1000, f, createdAt: Date.now(), updatedAt: Date.now() });
+  return id;
+}
+// fixed numbers of heating surfaces (HF1, HF2 …): the counter is kept, numbers are never reused
+function hlNextItemNo(kind) {
+  const n = Math.max((hlDoc('cfg')?.seq || {})[kind] || 0, ...hlItems(kind).map((x) => x.no || 0)) + 1;
+  hlSet('cfg', { seq: { [kind]: n } });
+  return n;
+}
+// fixed photo / sketch number per room, heating surface or building ("Foto 1, 2 …")
+function hlNextNo(key, type) {
+  const id = String(key).slice(3);
+  const isSk = type === 'skizze';
+  const mine = [...S.photos.values(), ...[...PQ.items.values()].filter((x) => x.pid === S.pid)].filter((p) => p.roomId === key && !!p.sketch === isSk);
+  const n = Math.max((hlDoc(id)?.seq || {})[type] || 0, mine.length, ...mine.map((p) => p.no || 0)) + 1;
+  hlSet(id, { seq: { [type]: n } });
+  return n;
+}
+// name stem of a photo in OneDrive (docs: all documents of the project, as the sync keeps them)
+function hlPhotoBase(docs, key) {
+  const id = String(key).slice(3);
+  const rname = (rid) => { const r = docs['rooms/' + rid]?.data; return [r?.raumnr, r?.raumname].filter(Boolean).join(' '); };
+  if (id.startsWith('room-')) return rname(id.slice(5)) || 'Raum';
+  if (id === 'geb') return 'Gebäude';
+  const it = docs['hl/' + id]?.data;
+  if (it?.kind === 'hf') return ['HF' + (it.no || ''), rname(it.room)].filter(Boolean).join(' ');
+  return 'Heizlast';
+}
+const hlHfLabel = (it) => (it ? 'HF' + (it.no || '?') : '');
+function hlHfSum(it) {
+  const f = it?.f || {};
+  const dims = hlIsArea(f) ? (f.flaeche ? f.flaeche + ' m²' : '') : f.hoehe && f.laenge ? `${f.hoehe} × ${f.laenge} mm` : '';
+  return [f.art ? f.art + (f.art === 'Plattenheizkörper' && f.typ ? ' Typ ' + f.typ : '') : '', dims, f.leistung ? f.leistung + ' W' : '', f.ventil === 'voreinstellbar' ? 'Ventil voreinstellbar' : ''].filter(Boolean).join(' · ');
+}
+function hlItemText(it) {
+  if (!it) return '';
+  if (S.hl.get(it.id) === it) return it.kind === 'ne' ? it.f?.name || 'Nutzungseinheit' : it.kind === 'hf' ? [hlHfLabel(it), hlHfSum(it)].filter(Boolean).join(' – ') : '';
+  if (S.ea.get(it.id) === it) return [eaLabel(it), eaSum(it)].filter(Boolean).join(' – ');
+  if (S.heiz.get(it.id) === it) return [hzLabel(it.id), it.f?.zone].filter(Boolean).join(' · ');
+  return '';
+}
+// the input form (eaForm) reads and writes heat load documents through this store
+const HL_STORE = {
+  vals: (id) => hlVals(id),
+  set: (id, k, v) => hlSetField(id, k, v),
+  items: (kind) => (EA_KINDS[kind] ? eaItems(kind) : kind === 'hzhk' ? hzItems('hk') : hlItems(kind)),
+  doc: (id) => hlDoc(id) || eaDoc(id) || hzDoc(id),
+  itemText: (it) => hlItemText(it),
+};
+
+// ---------- surfaces and the rough estimate ----------
+function hlGross(f) {
+  const a = eaNum(f.a), l = eaNum(f.l), b = eaNum(f.b), n = eaNum(f.n) || 1;
+  const g = a != null ? a : l != null && b != null ? l * b : null;
+  return g == null ? null : g * n;
+}
+// net area: windows and doors set to "in Wand" are taken off their wall
+function hlNetArea(row) {
+  const g = hlGross(row.f || {});
+  if (g == null) return null;
+  const it = eaDoc(row.f?.bt);
+  if (it && HL_OPEN_KINDS.includes(it.kind)) return g;
+  const sub = hlItems('fl', row.room).filter((x) => x.id !== row.id && x.f?.wand === row.id).reduce((s, x) => s + (hlGross(x.f || {}) || 0), 0);
+  return Math.max(0, g - sub);
+}
+function hlFlLabel(x) {
+  const g = hlGross(x.f || {});
+  return [eaLabel(eaDoc(x.f?.bt)) || 'Fläche', x.f?.ori].filter(Boolean).join(' ') + (g != null ? ' · ' + eaFmt(g) + ' m²' : '');
+}
+function hlDefaultGrenzt(it) {
+  const lage = it.f?.lage || '';
+  switch (it.kind) {
+    case 'aw': case 'fen': case 'tuer': return 'aussen';
+    case 'kw': return 'erdreich';
+    case 'dach': return /unbeheizt/.test(lage) ? 'unbeheizt' : 'aussen';
+    case 'boden': return /Erdreich/.test(lage) ? 'erdreich' : /Außenluft/.test(lage) ? 'aussen' : 'unbeheizt';
+    case 'gd': return /Nutzungseinheit/.test(lage) ? 'ne' : /unbeheizt/.test(lage) ? 'unbeheizt' : 'raum';
+    case 'iw': return /unbeheizt/.test(lage) ? 'unbeheizt' : /Nutzungseinheit/.test(lage) ? 'ne' : /Nachbargebäude/.test(lage) ? 'nachbargeb' : 'raum';
+    case 'it': return 'unbeheizt';
+    default: return '';
+  }
+}
+// component of a surface; fills in where it borders and the orientation of horizontal parts
+function hlSetFl(id, btId) {
+  const f = hlVals(id);
+  const it = eaDoc(btId);
+  const patch = { bt: btId };
+  if (it && !f.grenzt) { const g = hlDefaultGrenzt(it); if (g) patch.grenzt = g; }
+  if (it && !f.ori && ['dach', 'boden', 'gd'].includes(it.kind)) patch.ori = 'horizontal';
+  hlSet(id, { f: patch });
+}
+// rough estimate: Φ ≈ (Σ A·(U + ΔUWB)·f + 0,34·V·n)·(θint − θe); only from entered values
+function hlCalc(roomId) {
+  const g = hlVals('geb'), f = hlVals(hlRoomDocId(roomId)), r = S.rooms.get(roomId);
+  if (f.beheizt === 'Nein') return { off: true };
+  const te = eaNum(g.te), tme = eaNum(g.tme), dU = eaNum(g.dUwb) || 0, ti = eaNum(f.tint);
+  const miss = [];
+  if (ti == null) miss.push('θint');
+  if (te == null) miss.push('θe (Gebäude)');
+  if (ti != null && te != null && ti <= te) miss.push('θint über θe');
+  const fl = hlItems('fl', roomId);
+  if (!fl.length) miss.push('Umschließungsflächen');
+  let ht = 0;
+  for (const row of fl) {
+    const x = row.f || {};
+    const it = eaDoc(x.bt);
+    if (!it) { miss.push('Bauteil'); continue; }
+    const lab = eaLabel(it);
+    const A = hlNetArea(row);
+    if (A == null) { miss.push(lab + ': Maße'); continue; }
+    const U = eaNum(it.f?.u);
+    if (U == null) { miss.push(lab + ': U-Wert'); continue; }
+    if (ti == null || te == null || ti <= te) continue;
+    let fk = null, wb = false;
+    if (x.grenzt === 'aussen') { fk = 1; wb = true; }
+    else if (x.grenzt === 'erdreich') { if (tme == null) { miss.push('θm,e (Gebäude)'); continue; } fk = (ti - tme) / (ti - te); wb = true; }
+    else if (x.grenzt === 'raum') {
+      const tn = eaNum(hlVals(hlRoomDocId(x.nachbar)).tint);
+      if (!x.nachbar || tn == null) { miss.push(lab + ': θ Nachbarraum'); continue; }
+      fk = (ti - tn) / (ti - te);
+    } else if (x.grenzt) {
+      const tn = eaNum(x.tn);
+      if (tn == null) { miss.push(lab + ': θ angrenzend'); continue; }
+      fk = (ti - tn) / (ti - te);
+      wb = x.grenzt === 'unbeheizt';
+    } else { miss.push(lab + ': grenzt an'); continue; }
+    ht += A * (U + (wb ? dU : 0)) * fk;
+  }
+  const area = eaNum(r?.flaeche), hh = eaNum(f.hoehe);
+  const V = area != null && hh != null ? area * hh : null;
+  const n = eaNum(f.n) ?? eaNum(g.n);
+  if (V == null) miss.push(area == null ? 'Fläche (Raumdaten)' : 'Raumhöhe');
+  if (n == null) miss.push('Luftwechsel n');
+  const hfs = hlItems('hf', roomId);
+  const hfW = hfs.length && hfs.every((x) => eaNum(x.f?.leistung) != null) ? hfs.reduce((s, x) => s + eaNum(x.f.leistung), 0) : null;
+  if (miss.length) return { missing: [...new Set(miss)], hfW };
+  const dT = ti - te, hv = 0.34 * V * n;
+  const phi = (ht + hv) * dT;
+  return { phi, ht: ht * dT, hv: hv * dT, wm2: area ? phi / area : null, ti, te, hfW };
+}
+function hlTotal() {
+  let phi = 0, n = 0, open = 0, area = 0;
+  for (const r of S.rooms.values()) {
+    const c = hlCalc(r.id);
+    if (c.off) continue;
+    if (c.phi != null) { phi += c.phi; n++; area += eaNum(r.flaeche) || 0; } else if (S.hl.has(hlRoomDocId(r.id)) || hlItems('fl', r.id).length) open++;
+  }
+  return { phi, n, open, area };
+}
+// room: how far the heat load data is filled in
+function hlRoomState(roomId) {
+  const f = hlVals(hlRoomDocId(roomId));
+  const has = (k) => f[k] != null && f[k] !== '';
+  const fl = hlItems('fl', roomId), hf = hlItems('hf', roomId);
+  const main = ['raumart', 'tint', 'beheizt', 'hoehe'];
+  const n = main.filter(has).length;
+  if (!n && !fl.length && !hf.length) return 'offen';
+  if (f.beheizt === 'Nein' && has('raumart') && has('tint')) return 'voll';
+  const ok = n === main.length && fl.length > 0 && fl.every((x) => x.f?.bt && x.f?.grenzt && hlGross(x.f || {}) != null) && (f.beheizt !== 'Ja' || hf.length > 0);
+  return ok ? 'voll' : 'teil';
+}
+const hlRoomVisual = (r) => ({ offen: 'st-offen', teil: 'st-mangel', voll: 'st-ok' })[hlRoomState(r.id)];
+
+// ---------- tab ----------
+function renderHlTab(main) {
+  const hasPlans = S.plans.size > 0;
+  let view = App.hlView || lsGetSafe('begehung.hlView.' + S.pid) || 'geb';
+  if (view === 'plan' && !hasPlans) view = 'list';
+  if (!['geb', 'plan', 'list'].includes(view)) view = 'geb';
+  const views = [['geb', 'Gebäude und Bauteile', 'home'], hasPlans ? ['plan', 'Räume auf den Plänen', 'map'] : null, ['list', hasPlans ? 'Raumliste' : 'Räume', 'list']].filter(Boolean);
+  const seg = h('div', { class: 'seg ea-switch' }, views.map(([k, l, ic]) =>
+    h('button', { type: 'button', class: k === view ? 'active' : '', onclick: () => { if (k === view) return; App.hlView = k; lsSetSafe('begehung.hlView.' + S.pid, k); showTab('hl'); } }, icon(ic), l)));
+  const info = h('div', { class: 'small muted ea-binfo' });
+  const host = h('div', { class: 'ea-host' });
+  main.append(h('div', { class: 'ea-wrap' }, h('div', { class: 'ea-bar' }, seg, info), host));
+  const paint = () => {
+    const rooms = [...S.rooms.values()];
+    const done = rooms.filter((r) => hlRoomState(r.id) === 'voll').length;
+    const t = hlTotal();
+    info.textContent = [rooms.length ? `${done}/${rooms.length} Räume erfasst` : '', t.n ? `Überschlag ≈ ${eaFmt(t.phi / 1000, 1)} kW (${t.n} ${t.n === 1 ? 'Raum' : 'Räume'}${t.open ? `, ${t.open} offen` : ''})` : ''].filter(Boolean).join(' · ');
+  };
+  paint();
+  App.cleanup.push(onData((k) => { if (k.has('hl') || k.has('rooms') || k.has('ea')) paint(); }));
+  if (view === 'plan') renderPlanTab(host, { hl: true });
+  else if (view === 'list') renderHlList(host);
+  else renderHlGeb(host);
+}
+
+// ---------- building, boundary conditions, component catalogue ----------
+function renderHlGeb(host) {
+  const inner = h('div', { class: 'page-inner ea-stamm' });
+  const page = h('div', { class: 'page' }, inner);
+  host.append(page);
+  eaTapGuard(page);
+  const ups = [];
+  if (!App.hlOpen) App.hlOpen = new Set();
+  const open = App.hlOpen;
+  const ro = RT.canWrite === false;
+  const proj = project() || {};
+  const anchors = [];
+  const section = (id, title, ic, ...content) => { anchors.push([id, title]); return h('div', { class: 'card section ea-card', id: 'hl-' + id }, h('h2', null, icon(ic), title), ...content); };
+  const nav = hScroll(h('div', { class: 'hz-nav ea-nav' }));
+  inner.append(h('h1', null, 'Heizlast – Gebäude und Bauteile'),
+    h('div', { class: 'muted', style: { margin: '6px 0 4px' } }, [proj.name, proj.objekt].filter(Boolean).join(' · ')),
+    h('div', { class: 'small muted' }, 'Grundlagen für die raumweise Heizlastberechnung nach DIN EN 12831-1 mit DIN/TS 12831-1. Gerechnet wird in deiner Software. Die App schlägt keine Werte vor und rechnet je Raum nur einen Überschlag zur Kontrolle.'),
+    nav);
+  const st = { store: HL_STORE };
+  const fg = eaForm('geb', HL_F.geb, { ...st, title: () => 'Gebäude' });
+  const pg = eaPhotoBlock('hl:geb', () => 'Gebäude (Heizlast)', 'z. B. Messprotokolle, Typenschilder');
+  const fu = eaForm('geb', HL_F.ueb, { ...st, title: () => 'Überschlag' });
+  const fv = eaForm('geb', HL_F.verb, { ...st, title: () => 'Verbrauch' });
+  const fd = eaForm('geb', HL_F.unterl, { ...st, title: () => 'Unterlagen' });
+  ups.push(fg.update, () => pg.update(), fu.update, fv.update, fd.update);
+  inner.append(section('geb', 'Gebäude und Randbedingungen', 'home', fg.el, pg.el),
+    section('ueb', 'Werte für den Überschlag', 'info',
+      h('div', { class: 'small muted' }, 'Diese Werte trägst du selbst ein, z. B. aus der Klimakarte der DIN/TS 12831-1. Die App nutzt sie nur für den Überschlag je Raum; deine Software rechnet mit ihren eigenen Werten.'), fu.el));
+  // units (flats, tenancies)
+  const neList = h('div');
+  const neRows = new Map();
+  let neSig = '';
+  const renderNe = () => {
+    const items = hlItems('ne');
+    const s2 = items.map((x) => x.id).join('|');
+    if (s2 !== neSig) {
+      neSig = s2;
+      for (const id of [...neRows.keys()]) if (!items.some((x) => x.id === id)) neRows.delete(id);
+      neList.replaceChildren(...items.map((it) => { if (!neRows.has(it.id)) neRows.set(it.id, hlNeRow(it.id)); return neRows.get(it.id).el; }),
+        items.length ? null : h('div', { class: 'small muted' }, 'Keine Nutzungseinheiten – bei Einfamilienhäusern meist nicht nötig.'));
+    }
+    for (const r of neRows.values()) r.update();
+  };
+  renderNe();
+  ups.push(renderNe);
+  inner.append(section('ne', 'Nutzungseinheiten', 'list', h('div', { class: 'small muted' }, 'Wohnungen oder Mieteinheiten. Im Raum wählst du dann die Einheit aus.'), neList,
+    h('div', { class: 'row', style: { marginTop: '10px' } }, btn('Nutzungseinheit hinzufügen', { icon: 'plus', sm: true, disabled: ro, onClick: () => hlAddItem('ne', {}, { name: 'Wohnung ' + (hlItems('ne').length + 1) }) }))),
+    section('verb', 'Verbrauchsdaten', 'energy', h('div', { class: 'small muted' }, 'Optional, zur Plausibilisierung über den Verbrauch.'), fv.el),
+    section('unterl', 'Unterlagen', 'file', fd.el));
+  // component catalogue, shared with the energy certificate
+  const kindCard = (kind) => {
+    const K = EA_KINDS[kind];
+    const list = h('div', { class: 'hz-items' });
+    const empty = h('div', { class: 'small muted ea-empty' }, 'Noch nichts erfasst.');
+    const addB = btn(K.add, { icon: 'plus', sm: true, disabled: ro, onClick: () => { const id = eaAddItem(kind, { ausf: 'baujahrestypisch' }, { src: 'hl' }); if (id) { open.add(id); render(); } } });
+    const cards = new Map();
+    let sig = '';
+    const render = () => {
+      const items = eaItems(kind);
+      const s2 = items.map((x) => x.id).join('|');
+      empty.classList.toggle('hidden', items.length > 0);
+      if (s2 !== sig) {
+        sig = s2;
+        for (const id of [...cards.keys()]) if (!items.some((x) => x.id === id)) cards.delete(id);
+        list.replaceChildren(...items.map((it) => { if (!cards.has(it.id)) cards.set(it.id, eaItemCard(it.id, open, { hl: true })); return cards.get(it.id).el; }));
+      }
+      for (const c of cards.values()) c.update();
+    };
+    render();
+    ups.push(render);
+    anchors.push([kind, K.t]);
+    return h('div', { class: 'card section ea-card', id: 'hl-' + kind },
+      h('div', { class: 'row ea-cardhead' }, h('h2', { class: 'grow' }, icon(K.icon), K.t), addB), empty, list);
+  };
+  inner.append(h('h2', { class: 'ea-group' }, 'Bauteilkatalog'),
+    h('div', { class: 'small muted', style: { margin: '0 4px 4px' } }, 'Gemeinsam mit dem Energieausweis: Außenwände, Dach, Kellerdecke/Bodenplatte, Fenster und Außentüren erscheinen auch dort. Innenbauteile sowie U-Wert, Konstruktion und Dichtheit zeigt nur die Heizlast. In den Räumen wählst du die Bauteile über ihre Nummer aus.'),
+    ...HL_KAT.map(kindCard));
+  nav.append(...anchors.map(([id, t]) => h('button', { type: 'button', class: 'hz-chip', onclick: () => inner.querySelector('#hl-' + id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }, t.split(' / ')[0])));
+  const update = () => { for (const u of ups) u(); };
+  App.cleanup.push(onData((k) => { if (k.has('hl') || k.has('ea') || k.has('photos') || k.has('pending') || k.has('heiz')) update(); }));
+}
+function hlNeRow(id) {
+  const ro = RT.canWrite === false;
+  const inp = h('input', { type: 'text', placeholder: 'z. B. Wohnung 1 (EG links)', disabled: ro });
+  const sv = debounce((v) => hlSetField(id, 'name', v), 600);
+  inp.addEventListener('input', () => sv(inp.value.trim()));
+  inp.addEventListener('blur', () => sv.flush(inp.value.trim()));
+  const cnt = h('span', { class: 'small muted' });
+  const del = btn('', { icon: 'trash', sm: true, kind: 'ghost', alt: 'Löschen', disabled: ro, onClick: async () => {
+    const used = [...S.hl.values()].filter((x) => x.room && x.f?.ne === id).length;
+    if (await confirmBox('Nutzungseinheit löschen?', used ? `Sie ist ${used} Raum/Räumen zugeordnet – dort steht dann „nicht mehr vorhanden“.` : 'Sie ist keinem Raum zugeordnet.', 'Löschen', true)) removeDoc(hlPath(id));
+  } });
+  const el = h('div', { class: 'row hl-nerow' }, inp, cnt, del);
+  const update = () => {
+    const v = String(hlVals(id).name ?? '');
+    if (document.activeElement !== inp && inp.value !== v) inp.value = v;
+    const n = [...S.hl.values()].filter((x) => x.room && x.f?.ne === id).length;
+    cnt.textContent = n ? n + (n === 1 ? ' Raum' : ' Räume') : '';
+  };
+  update();
+  return { el, update };
+}
+
+// ---------- room list (also rooms without plans) ----------
+function renderHlList(host) {
+  const ro = RT.canWrite === false;
+  const st = App.hlList || (App.hlList = { roomId: null });
+  if (App.hlRoom) { st.roomId = App.hlRoom; App.hlRoom = null; }
+  const tbody = h('tbody'), tfoot = h('tfoot');
+  const panelHost = h('div', { class: 'hidden', style: { minHeight: 0, height: '100%' } });
+  const bar = h('div', { class: 'pv-toolbar hl-lbar' },
+    h('div', { class: 'grow small muted' }, S.plans.size ? 'Alle Räume – auch solche ohne Plan. Antippen zum Erfassen.' : 'Ohne Plan: Räume hier anlegen und antippen zum Erfassen.'),
+    btn('Raum hinzufügen', { icon: 'plus', sm: true, kind: 'primary', disabled: ro, onClick: () => addRoom() }));
+  // columns marked opt are hidden while a room is open beside the list
+  const cols = [['', ''], ['Nr.', ''], ['Bezeichnung', ''], ['Geschoss', 'opt'], ['Raumart', ''], ['θint °C', 'num'], ['m²', 'num'], ['Höhe m', 'num opt'], ['Flächen', 'num opt'], ['Heizfl.', 'num opt'], ['Überschlag W', 'num'], ['W/m²', 'num']];
+  const listMain = h('div', { class: 'hl-lmain' }, h('div', { class: 'tbl-wrap' }, h('table', { class: 'tbl hl-tbl' },
+    h('thead', null, h('tr', null, cols.map(([t, c]) => h('th', { class: c }, t)))), tbody, tfoot)),
+    h('div', { class: 'small muted', style: { marginTop: '8px' } }, 'Überschlag aus den erfassten Werten – keine Heizlastberechnung nach DIN EN 12831-1. „offen“: Es fehlen Angaben (Hinweis beim Darüberfahren oder im Raum).'));
+  const lv = h('div', { class: 'planview hl-lv' }, bar, listMain, panelHost);
+  host.append(lv);
+  const select = (id) => {
+    st.roomId = id && S.rooms.has(id) ? id : null;
+    for (const tr of tbody.children) tr.classList.toggle('sel', !!st.roomId && tr.dataset.id === st.roomId);
+    lv.classList.toggle('with-panel', !!st.roomId);
+    if (st.roomId) {
+      panelHost.classList.remove('hidden');
+      if (!App.panel || App.panel.roomId !== st.roomId) {
+        App.panel = new HlRoomPanel(st.roomId, { close: () => select(null), editMeta: () => editMeta(st.roomId), next: () => nextRoom(), noShape: true });
+        panelHost.replaceChildren(App.panel.el);
+      }
+    } else {
+      panelHost.classList.add('hidden');
+      panelHost.replaceChildren();
+      App.panel = null;
+    }
+  };
+  const editMeta = (id) => {
+    const r = S.rooms.get(id);
+    if (!r) return;
+    roomDialog({ room: r, title: 'Raumdaten bearbeiten', onSave: (vals) => patchDoc(`projects/${S.pid}/rooms/${id}`, { ...vals, updatedAt: Date.now() }), onDelete: () => { deleteRoomData(r); select(null); } });
+  };
+  const nextRoom = () => {
+    const all = roomsSorted();
+    const i = all.findIndex((r) => r.id === st.roomId);
+    const n = [...all.slice(i + 1), ...all.slice(0, Math.max(0, i))].find((r) => hlRoomState(r.id) !== 'voll');
+    if (!n) { toast('Alle Räume sind für die Heizlast erfasst. 🎉', 'ok'); return; }
+    select(n.id);
+    tbody.querySelector(`tr[data-id="${n.id}"]`)?.scrollIntoView({ block: 'nearest' });
+  };
+  const addRoom = () => {
+    const all = roomsSorted();
+    const last = all.filter((r) => !r.planId).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0)).pop() || all[all.length - 1];
+    roomDialog({
+      title: 'Neuer Raum', defaults: { gebaeudeteil: last?.gebaeudeteil || '', stockwerk: last?.stockwerk || '', raumnr: nextLabel(last?.raumnr) },
+      onSave: (vals) => {
+        const id = uid('r');
+        saveDoc(`projects/${S.pid}/rooms/${id}`, { planId: null, page: 0, pts: null, ...vals, status: 'offen', zustand: '', notes: '', maengel: [], values: {}, createdAt: Date.now(), updatedAt: Date.now() });
+        render();
+        select(id);
+      },
+    });
+  };
+  const render = () => {
+    const rooms = roomsSorted();
+    if (!rooms.length) {
+      tbody.replaceChildren(h('tr', null, h('td', { colspan: cols.length, class: 'muted', style: { textAlign: 'center', padding: '30px' } },
+        S.plans.size ? 'Noch keine Räume. Auf den Plänen einzeichnen oder hier mit „Raum hinzufügen“ anlegen.' : 'Noch keine Räume. Mit „Raum hinzufügen“ anlegen.')));
+      tfoot.replaceChildren();
+      return;
+    }
+    let sum = 0, n = 0, sumA = 0;
+    tbody.replaceChildren(...rooms.map((r) => {
+      const f = hlVals(hlRoomDocId(r.id));
+      const c = hlCalc(r.id);
+      const a = eaNum(r.flaeche);
+      if (c.phi != null) { sum += c.phi; n++; sumA += a || 0; }
+      const res = c.off ? h('span', { class: 'muted' }, 'unbeheizt') : c.phi != null ? eaFmt(Math.round(c.phi), 0)
+        : h('span', { class: 'muted', title: 'Es fehlen: ' + (c.missing || []).join(', ') }, 'offen');
+      return h('tr', { class: 'click' + (r.id === st.roomId ? ' sel' : ''), 'data-id': r.id, onclick: () => select(r.id) },
+        h('td', null, h('span', { class: 'stdot', style: { background: `var(--${hlRoomVisual(r)})` } })),
+        h('td', { style: { fontWeight: 600 } }, r.raumnr || ''), h('td', null, r.raumname || '', S.plans.size && !S.plans.has(r.planId) ? h('span', { class: 'small muted' }, ' (ohne Plan)') : null),
+        h('td', { class: 'opt' }, [r.gebaeudeteil, r.stockwerk].filter(Boolean).join(' · ')), h('td', null, f.raumart || ''),
+        h('td', { class: 'num' }, f.tint || ''), h('td', { class: 'num' }, a ? eaFmt(a) : ''), h('td', { class: 'num opt' }, f.hoehe || ''),
+        h('td', { class: 'num opt' }, hlItems('fl', r.id).length || ''), h('td', { class: 'num opt' }, hlItems('hf', r.id).length || ''),
+        h('td', { class: 'num' }, res), h('td', { class: 'num' }, c.wm2 != null ? eaFmt(Math.round(c.wm2), 0) : ''));
+    }));
+    tfoot.replaceChildren(h('tr', null, h('td', { colspan: 3 }, n ? `Summe Überschlag (${n} ${n === 1 ? 'Raum' : 'Räume'})` : 'Summe Überschlag'), h('td', { class: 'opt' }), h('td', { colspan: 2 }), h('td', { class: 'num' }, sumA ? eaFmt(sumA) : ''),
+      h('td', { class: 'opt' }), h('td', { class: 'opt' }), h('td', { class: 'opt' }), h('td', { class: 'num' }, n ? eaFmt(Math.round(sum), 0) : '–'), h('td', { class: 'num' }, n && sumA ? eaFmt(Math.round(sum / sumA), 0) : '')));
+  };
+  render();
+  if (st.roomId) { select(st.roomId); requestAnimationFrame(() => tbody.querySelector(`tr[data-id="${st.roomId}"]`)?.scrollIntoView({ block: 'nearest' })); }
+  App.cleanup.push(onData((k) => {
+    if (k.has('rooms') || k.has('hl') || k.has('ea')) render();
+    if (st.roomId && !S.rooms.has(st.roomId)) select(null);
+    if (App.panel && (k.has('rooms') || k.has('hl') || k.has('ea') || k.has('photos') || k.has('pending') || k.has('heiz'))) App.panel.refresh();
+  }));
+}
+
+// ---------- room panel (heat load) ----------
+class HlRoomPanel {
+  constructor(roomId, actions) {
+    this.roomId = roomId;
+    this.a = actions;
+    this.el = h('div', { class: 'panel ea-panel hl-panel' });
+    this.flRows = new Map();
+    this.hfCards = new Map();
+    this.open = App.hlHfOpen || (App.hlHfOpen = new Set());
+    eaTapGuard(this.el);
+    this.build();
+  }
+  room() { return S.rooms.get(this.roomId); }
+  get docId() { return hlRoomDocId(this.roomId); }
+  build() {
+    const ro = RT.canWrite === false;
+    this.title = h('div', { class: 't' });
+    this.sub = h('div', { class: 's' });
+    const head = h('div', { class: 'panel-head' }, h('div', { class: 'grow' }, this.title, this.sub),
+      btn('', { icon: 'x', kind: 'ghost', sm: true, alt: 'Schließen', onClick: () => this.a.close() }));
+    const actions = h('div', { class: 'panel-actions' },
+      btn('Raumdaten', { icon: 'edit', sm: true, onClick: () => this.a.editMeta() }),
+      this.a.noShape ? null : btn('Form', { icon: 'shape', sm: true, onClick: () => RoomPanel.prototype.shapeMenu.call(this) }),
+      h('div', { class: 'grow' }),
+      btn('Übernehmen', { icon: 'copy', sm: true, title: 'Raumangaben vom zuletzt erfassten Raum übernehmen', onClick: () => this.copyLast() }),
+      btn('Nächster', { icon: 'next', sm: true, title: 'Nächster nicht vollständig erfasster Raum', onClick: () => this.a.next() }));
+    this.info = h('div', { class: 'ea-rinfo' });
+    this.form = eaForm(this.docId, HL_F.room, { store: HL_STORE, title: () => { const x = this.room(); return x ? roomTitle(x) : ''; } });
+    this.flList = h('div');
+    this.flEmpty = h('div', { class: 'small muted' }, 'Noch keine Flächen. Je Außenwand, Fenster, Decke, Boden und Wand zu kälteren Räumen eine Zeile anlegen.');
+    this.hfList = h('div', { class: 'hz-items' });
+    this.hfEmpty = h('div', { class: 'small muted' }, 'Noch keine Heizfläche erfasst.');
+    this.calcBox = h('div', { class: 'hl-calc' });
+    this.photos = eaPhotoBlock('hl:' + this.docId, () => { const x = this.room(); return x ? roomTitle(x) + ' (Heizlast)' : ''; });
+    this.state = h('span', { class: 'badge' });
+    this.meta = h('div', { class: 'inspected' });
+    const sec = (ic, t, ...c) => h('div', { class: 'psec' }, h('div', { class: 'h' }, icon(ic), t), ...c);
+    const body = h('div', { class: 'panel-body' },
+      h('div', { class: 'psec' }, this.info),
+      h('div', { class: 'psec' }, h('div', { class: 'h' }, icon('thermo'), 'Raum', h('span', { class: 'grow' }), this.state), this.form.el),
+      sec('layers', 'Umschließungsflächen', this.flEmpty, this.flList,
+        h('div', { class: 'row', style: { marginTop: '8px' } }, btn('Fläche hinzufügen', { icon: 'plus', sm: true, disabled: ro, onClick: () => { hlAddItem('fl', { room: this.roomId }, {}); this.refresh(); } }))),
+      sec('flame', 'Heizflächen', this.hfEmpty, this.hfList,
+        h('div', { class: 'row', style: { marginTop: '8px' } }, btn('Heizfläche hinzufügen', { icon: 'plus', sm: true, disabled: ro, onClick: () => { const id = hlAddItem('hf', { room: this.roomId, no: hlNextItemNo('hf') }, {}); if (id) { this.open.add(id); this.refresh(); } } }))),
+      sec('info', 'Überschlag zur Kontrolle', this.calcBox),
+      h('div', { class: 'psec' }, this.photos.el),
+      this.meta);
+    this.el.append(head, actions, body);
+    this.refresh();
+    if (!this.room()) this.a.close();
+  }
+  // room values of the room edited last (other than this one); surfaces and heating surfaces stay
+  copyLast() {
+    if (RT.canWrite === false) { toast('Nur Lesezugriff.'); return; }
+    const src = [...S.hl.values()].filter((x) => x.room && !x.kind && x.room !== this.roomId && S.rooms.has(x.room) && HL_ROOM_KEYS.some((k) => x.f?.[k]))
+      .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0))[0];
+    if (!src) { toast('Es gibt noch keinen anderen erfassten Raum.'); return; }
+    const go = () => {
+      const f = {};
+      for (const k of HL_ROOM_KEYS) f[k] = src.f?.[k] ?? '';
+      hlSet(this.docId, { f });
+      toast(`Werte von ${roomTitle(S.rooms.get(src.room))} übernommen.`, 'ok');
+    };
+    const mine = hlVals(this.docId);
+    if (HL_ROOM_KEYS.some((k) => mine[k])) confirmBox('Werte übernehmen?', `Die Raumangaben werden durch die von ${roomTitle(S.rooms.get(src.room))} ersetzt (Flächen, Heizflächen, Bemerkung und Fotos bleiben).`, 'Übernehmen').then((ok) => ok && go());
+    else go();
+  }
+  refresh() {
+    const r = this.room();
+    if (!r) return;
+    this.title.textContent = roomTitle(r);
+    this.sub.textContent = roomSub(r) || (r.planId ? 'Gebäudeteil / Stockwerk über „Raumdaten“ ergänzen' : 'Raum ohne Plan – Angaben über „Raumdaten“');
+    const f = hlVals(this.docId);
+    const a = eaNum(r.flaeche), hh = eaNum(f.hoehe);
+    this.info.replaceChildren(
+      h('div', { class: 'ea-kv' }, h('span', null, 'Fläche'), h('b', null, a ? eaFmt(a) + ' m²' : '–')),
+      h('div', { class: 'ea-kv' }, h('span', null, 'Volumen (lichte Höhe)'), h('b', null, a && hh ? eaFmt(a * hh, 1) + ' m³' : '–')),
+      h('div', { class: 'small muted', style: { gridColumn: '1/-1' } }, 'Raum-Nr. und Fläche gelten für alle Reiter – ändern über „Raumdaten“.'));
+    const stt = hlRoomState(this.roomId);
+    this.state.textContent = { offen: 'offen', teil: 'teilweise', voll: 'erfasst' }[stt];
+    this.state.className = 'badge ea-st-' + stt;
+    this.form.update();
+    // surfaces
+    const fls = hlItems('fl', this.roomId);
+    const s1 = fls.map((x) => x.id).join('|');
+    if (s1 !== this.flSig) {
+      this.flSig = s1;
+      for (const id of [...this.flRows.keys()]) if (!fls.some((x) => x.id === id)) this.flRows.delete(id);
+      this.flList.replaceChildren(...fls.map((x) => { if (!this.flRows.has(x.id)) this.flRows.set(x.id, hlFlRow(x.id, this.roomId)); return this.flRows.get(x.id).el; }));
+    }
+    this.flEmpty.classList.toggle('hidden', fls.length > 0);
+    for (const row of this.flRows.values()) row.update();
+    // heating surfaces
+    const hfs = hlItems('hf', this.roomId);
+    const s2 = hfs.map((x) => x.id).join('|');
+    if (s2 !== this.hfSig) {
+      this.hfSig = s2;
+      for (const id of [...this.hfCards.keys()]) if (!hfs.some((x) => x.id === id)) this.hfCards.delete(id);
+      this.hfList.replaceChildren(...hfs.map((x) => { if (!this.hfCards.has(x.id)) this.hfCards.set(x.id, hlHfCard(x.id, this.open)); return this.hfCards.get(x.id).el; }));
+    }
+    this.hfEmpty.classList.toggle('hidden', hfs.length > 0);
+    for (const c of this.hfCards.values()) c.update();
+    // rough estimate
+    const c = hlCalc(this.roomId);
+    const hfLine = c.hfW != null ? h('div', { class: 'small' }, `Heizflächen laut Typenschild/Datenblatt: ${eaFmt(Math.round(c.hfW), 0)} W`) : null;
+    const note = h('div', { class: 'small muted' }, 'Überschlag aus den erfassten Werten – keine Heizlastberechnung nach DIN EN 12831-1.');
+    if (c.off) this.calcBox.replaceChildren(h('div', { class: 'small muted' }, 'Unbeheizter Raum – kein Überschlag.'));
+    else if (c.phi == null) {
+      const m = c.missing || [];
+      this.calcBox.replaceChildren(h('div', { class: 'hl-open' }, h('b', null, 'offen'), ' – es fehlen: ' + m.slice(0, 6).join(', ') + (m.length > 6 ? ` und ${m.length - 6} weitere` : '')), hfLine, note);
+    } else {
+      this.calcBox.replaceChildren(
+        h('div', { class: 'hl-res' }, h('b', null, '≈ ' + eaFmt(Math.round(c.phi), 0) + ' W'), c.wm2 != null ? h('span', null, eaFmt(Math.round(c.wm2), 0) + ' W/m²') : null),
+        h('div', { class: 'small muted' }, `Transmission ${eaFmt(Math.round(c.ht), 0)} W · Lüftung ${eaFmt(Math.round(c.hv), 0)} W · θint ${eaFmt(c.ti, 1)} °C · θe ${eaFmt(c.te, 1)} °C`),
+        hfLine, note);
+    }
+    this.photos.update();
+    const d = hlDoc(this.docId);
+    this.meta.textContent = d?.updatedAt ? 'Heizlast-Daten zuletzt geändert ' + fmtDateTime(d.updatedAt) : '';
+  }
+}
+// one surface of a room: component, where it borders, orientation and size
+function hlFlRow(id, roomId) {
+  const ro = RT.canWrite === false;
+  const v = () => hlVals(id);
+  const save = (k, val) => hlSetField(id, k, val);
+  const num = (k, ph) => {
+    const inp = h('input', { type: 'text', inputmode: 'decimal', placeholder: ph, disabled: ro });
+    const sv = debounce((x) => save(k, x), 600);
+    inp.addEventListener('input', () => sv(inp.value.trim()));
+    inp.addEventListener('blur', () => sv.flush(inp.value.trim()));
+    return { el: inp, upd: () => { const x = String(v()[k] ?? ''); if (document.activeElement !== inp && inp.value !== x) inp.value = x; } };
+  };
+  const fld = (label, el, cls) => h('label', { class: 'hl-f' + (cls ? ' ' + cls : '') }, h('span', null, label), el);
+  const bt = h('select', { disabled: ro });
+  const gr = h('select', { disabled: ro }, h('option', { value: '' }, '–'), ...HL_O.grenzt.map(([k, l]) => h('option', { value: k }, l)));
+  const nb = h('select', { disabled: ro });
+  const ori = h('select', { disabled: ro }, h('option', { value: '' }, '–'), ...HL_O.ori.map((o) => h('option', { value: o }, o)));
+  const wand = h('select', { disabled: ro });
+  const L = num('l', 'm'), B = num('b', 'm'), A = num('a', 'm²'), N = num('n', '1'), TN = num('tn', '°C');
+  const net = h('b');
+  const del = btn('', { icon: 'trash', sm: true, kind: 'ghost', alt: 'Fläche löschen', disabled: ro, onClick: async () => {
+    const kids = hlItems('fl', roomId).filter((x) => x.f?.wand === id);
+    if (await confirmBox('Fläche löschen?', kids.length ? `${kids.length} Fenster/Tür(en) sind dieser Wand zugeordnet und werden dann nicht mehr abgezogen.` : 'Die Zeile wird gelöscht.', 'Löschen', true)) removeDoc(hlPath(id));
+  } });
+  bt.addEventListener('change', () => {
+    const val = bt.value;
+    if (val.startsWith('new:')) {
+      const nid = eaAddItem(val.slice(4), { ausf: 'baujahrestypisch' }, { src: 'hl' });
+      if (nid) { hlSetFl(id, nid); toast(`${eaLabel(eaDoc(nid))} angelegt – Details unter „Gebäude und Bauteile“.`, 'ok', 4000); }
+      else update();
+      return;
+    }
+    hlSetFl(id, val);
+  });
+  gr.addEventListener('change', () => save('grenzt', gr.value));
+  nb.addEventListener('change', () => save('nachbar', nb.value));
+  ori.addEventListener('change', () => save('ori', ori.value));
+  wand.addEventListener('change', () => save('wand', wand.value));
+  const cntF = fld('Anzahl', N.el, 'hl-cnt');
+  const nbF = fld('Nachbarraum', nb, 'hl-wide'), tnF = fld('θ angrenzend °C', TN.el), wandF = fld('abziehen von Wand', wand, 'hl-wide');
+  const lineC = h('div', { class: 'hl-row' }, nbF, tnF, wandF);
+  const el = h('div', { class: 'hl-fl' },
+    h('div', { class: 'hl-row' }, fld('Bauteil', bt, 'hl-wide'), fld('grenzt an', gr, 'hl-wide'), del),
+    h('div', { class: 'hl-row' }, fld('Orientierung', ori), fld('Länge m', L.el), fld('Höhe m', B.el), fld('oder Fläche m²', A.el), cntF, h('div', { class: 'hl-f hl-netf' }, h('span', null, 'netto'), net)),
+    lineC);
+  let sigBt = null, sigNb = null, sigW = null;
+  const update = () => {
+    const f = v();
+    const it = eaDoc(f.bt);
+    const groups = HL_KAT.map((k) => [k, eaItems(k)]);
+    const s1 = JSON.stringify(groups.map(([k, l]) => [k, l.map((x) => [x.id, x.no, eaSum(x)])])) + '|' + f.bt;
+    if (s1 !== sigBt) {
+      sigBt = s1;
+      bt.replaceChildren(h('option', { value: '' }, '– Bauteil wählen –'),
+        ...groups.map(([k, list]) => h('optgroup', { label: EA_KINDS[k].t }, ...list.map((x) => h('option', { value: x.id }, [eaLabel(x), eaSum(x)].filter(Boolean).join(' – '))), h('option', { value: 'new:' + k }, '+ neu: ' + EA_KINDS[k].one))),
+        f.bt && !it ? h('option', { value: f.bt }, '(nicht mehr vorhanden)') : null);
+      bt.value = f.bt || '';
+    } else if (document.activeElement !== bt) bt.value = f.bt || '';
+    if (document.activeElement !== gr) gr.value = f.grenzt || '';
+    if (document.activeElement !== ori) ori.value = f.ori || '';
+    const others = roomsSorted().filter((r) => r.id !== roomId);
+    const s2 = others.map((r) => r.id + roomTitle(r) + hlVals(hlRoomDocId(r.id)).tint).join('|') + '|' + f.nachbar;
+    if (s2 !== sigNb) {
+      sigNb = s2;
+      nb.replaceChildren(h('option', { value: '' }, '– Raum wählen –'), ...others.map((r) => { const t = hlVals(hlRoomDocId(r.id)).tint; return h('option', { value: r.id }, roomTitle(r) + (t ? ` (${t} °C)` : '')); }),
+        f.nachbar && !S.rooms.has(f.nachbar) ? h('option', { value: f.nachbar }, '(nicht mehr vorhanden)') : null);
+      nb.value = f.nachbar || '';
+    } else if (document.activeElement !== nb) nb.value = f.nachbar || '';
+    const isOpen = !!it && HL_OPEN_KINDS.includes(it.kind);
+    const walls = hlItems('fl', roomId).filter((x) => x.id !== id && !HL_OPEN_KINDS.includes(eaDoc(x.f?.bt)?.kind));
+    const s3 = walls.map((x) => x.id + hlFlLabel(x)).join('|') + '|' + f.wand;
+    if (s3 !== sigW) {
+      sigW = s3;
+      wand.replaceChildren(h('option', { value: '' }, '– nicht abziehen –'), ...walls.map((x) => h('option', { value: x.id }, hlFlLabel(x))));
+      wand.value = f.wand || '';
+    } else if (document.activeElement !== wand) wand.value = f.wand || '';
+    for (const x of [L, B, A, N, TN]) x.upd();
+    const tnOn = ['unbeheizt', 'nachbargeb', 'ne'].includes(f.grenzt);
+    nbF.classList.toggle('hidden', f.grenzt !== 'raum');
+    tnF.classList.toggle('hidden', !tnOn);
+    wandF.classList.toggle('hidden', !isOpen);
+    cntF.classList.toggle('hidden', !isOpen);
+    lineC.classList.toggle('hidden', f.grenzt !== 'raum' && !tnOn && !isOpen);
+    const na = hlNetArea(hlDoc(id) || { id, room: roomId, f });
+    net.textContent = na != null ? eaFmt(na) + ' m²' : '–';
+    el.classList.toggle('incomplete', !f.bt || !f.grenzt || hlGross(f) == null);
+  };
+  update();
+  return { el, update };
+}
+// one heating surface: header (number, summary), form, photos, delete
+function hlHfCard(id, open) {
+  const ro = RT.canWrite === false;
+  const lab = h('b', { class: 'hz-lab' });
+  const title = h('span', { class: 't' });
+  const card = h('div', { class: 'hz-item' + (open.has(id) ? ' open' : '') });
+  const toggle = (on) => { card.classList.toggle('open', on); if (on) open.add(id); else open.delete(id); };
+  const where = () => { const it = hlDoc(id); const r = it && S.rooms.get(it.room); return [hlHfLabel(it), r ? roomTitle(r) : ''].filter(Boolean).join(' · '); };
+  const form = eaForm(id, HL_F.hf, { store: HL_STORE, title: where });
+  const pb = eaPhotoBlock('hl:' + id, where, 'Heizkörper, Typenschild, Ventil', { noSketch: true });
+  const del = btn('', { icon: 'trash', sm: true, kind: 'ghost', alt: 'Löschen', disabled: ro, onClick: async () => {
+    const it = hlDoc(id);
+    if (!it) return;
+    if (!(await confirmBox(`${hlHfLabel(it)} löschen?`, 'Die Heizfläche wird mit ihren Fotos gelöscht. Die Nummer wird nicht neu vergeben.', 'Löschen', true))) return;
+    for (const ph of photosForRoom('hl:' + id)) deletePhoto(ph);
+    removeDoc(hlPath(id));
+  } });
+  card.append(
+    h('div', { class: 'hz-ih' }, h('button', { type: 'button', class: 'hz-it', onclick: (e) => { if (tapBegan(e, e.currentTarget)) toggle(!card.classList.contains('open')); } }, icon('down'), lab, title), del),
+    h('div', { class: 'hz-ibody' }, form.el, pb.el));
+  const update = () => {
+    const it = hlDoc(id);
+    if (!it) return;
+    lab.textContent = hlHfLabel(it);
+    title.textContent = hlHfSum(it) || 'Heizfläche';
+    form.update();
+    pb.update();
+  };
+  update();
+  return { el: card, update };
+}
+
+// ======================================================================
 // Rooms tab (list / Raumbuch)
 // ======================================================================
 function projectStats(rooms = [...S.rooms.values()]) {
@@ -6929,7 +7833,10 @@ function renderRoomsTab(main) {
       const m = r.maengel || [];
       const nPh = photosForRoom(r.id).length;
       const vc = roomVisualClass(r);
-      return h('tr', { class: 'click', onclick: () => { App.plan.planId = r.planId; App.plan.page = r.page || 0; App.plan.pendingRoom = r.id; showTab('plan'); } },
+      return h('tr', { class: 'click', onclick: () => {
+        if (!S.plans.has(r.planId)) { App.hlView = 'list'; App.hlRoom = r.id; showTab('hl'); return; }
+        App.plan.planId = r.planId; App.plan.page = r.page || 0; App.plan.pendingRoom = r.id; showTab('plan');
+      } },
         h('td', null, h('span', { class: 'stdot', title: STATUS[r.status || 'offen']?.label, style: { background: `var(--${vc})` } })),
         h('td', null, r.gebaeudeteil || ''), h('td', null, r.stockwerk || ''),
         h('td', { style: { fontWeight: 600 } }, r.raumnr || ''), h('td', null, r.raumname || ''), h('td', null, r.nutzung || ''),
@@ -7161,6 +8068,7 @@ async function deleteProject(p) {
   for (const x of S.plans.values()) removeDoc(`projects/${p.id}/plans/${x.id}`);
   for (const x of S.heiz.values()) removeDoc(`projects/${p.id}/heiz/${x.id}`);
   for (const x of S.ea.values()) removeDoc(`projects/${p.id}/ea/${x.id}`);
+  for (const x of S.hl.values()) removeDoc(`projects/${p.id}/hl/${x.id}`);
   for (const pend of [...PQ.items.values()].filter((x) => x.pid === p.id)) await PQ.remove(pend.id);
   removeDoc('projects/' + p.id);
   for (const a of assets) { RT.assets?.delete(a).catch(() => {}); IDB.del('files', a); }
@@ -7424,7 +8332,7 @@ async function collectImages(d, progress) {
 // ======================================================================
 // PDF via pdf-lib
 // ======================================================================
-const PDF_MAP = { 'Δ': 'd', '≤': '<=', '≥': '>=', '→': '->', '←': '<-', '✓': 'x', '✔': 'x', '×': 'x', '\t': ' ', ' ': ' ', 'ℓ': 'l', '·': '·', '⌀': 'Ø', 'Ø': 'Ø', '±': '±', '°': '°', '³': '³' };
+const PDF_MAP = { 'θ': 'T', 'Θ': 'T', 'Φ': 'Phi', 'Σ': 'Summe ', '≈': 'ca.', '−': '-', 'Δ': 'd', '≤': '<=', '≥': '>=', '→': '->', '←': '<-', '✓': 'x', '✔': 'x', '×': 'x', '\t': ' ', ' ': ' ', 'ℓ': 'l', '·': '·', '⌀': 'Ø', 'Ø': 'Ø', '±': '±', '°': '°', '³': '³' };
 // PDF writer shared by both reports
 async function pdfKit() {
   const L = await loadScript(LIB.pdflib, 'PDFLib');
@@ -7986,10 +8894,10 @@ function renderReportTab(main) {
   const inner = h('div', { class: 'page-inner' });
   main.append(h('div', { class: 'page' }, inner));
   // two independent reports: inspection report (rooms) and heating check report
-  const heizOk = hzStarted(), eaOk = eaStarted();
+  const heizOk = hzStarted(), eaOk = eaStarted(), hlOk = hlStarted();
   const noRooms = !S.plans.size && !S.rooms.size;
   // the energy certificate record and the heating check report exist once their tab was used
-  const modes = [['begehung', 'Begehungsbericht', 'report'], heizOk ? ['heiz', 'Heizungsprüfung', 'flame'] : null, eaOk ? ['ea', 'Energieausweis', 'energy'] : null].filter(Boolean);
+  const modes = [['begehung', 'Begehungsbericht', 'report'], heizOk ? ['heiz', 'Heizungsprüfung', 'flame'] : null, eaOk ? ['ea', 'Energieausweis', 'energy'] : null, hlOk ? ['hl', 'Heizlast', 'thermo'] : null].filter(Boolean);
   let mode = App.reportMode || lsGetSafe('begehung.reportMode.' + S.pid) || (noRooms && heizOk ? 'heiz' : 'begehung');
   App.reportMode = null;
   if (!modes.some(([k]) => k === mode)) mode = 'begehung';
@@ -7998,6 +8906,7 @@ function renderReportTab(main) {
   inner.append(h('h1', null, 'Bericht'), seg);
   if (mode === 'heiz') renderHeizReport(inner);
   else if (mode === 'ea') renderEaReport(inner);
+  else if (mode === 'hl') renderHlReport(inner);
   else renderBegehungReport(inner);
 }
 // checkbox "draft" with the note on versioning (both reports)
@@ -8678,7 +9587,7 @@ function buildEaReport(o, ver = reportVersion(!!o.draft)) {
       if (!items.length) { Pp('Nicht erfasst.', { muted: true }); continue; }
       for (const it of items) {
         H3(`${eaLabel(it)} – ${eaSum(it) || K.one}`);
-        KV(kvOf(EA_F[kind], it.f || {}));
+        KV(kvOf(EA_F[kind].filter((f) => !f.hl), it.f || {}));
         photos('ea:' + it.id, `${eaLabel(it)} ${K.one}`);
       }
     }
@@ -8800,6 +9709,232 @@ function renderEaReport(inner) {
   App.cleanup.push(onData((k) => { if (k.has('ea') || k.has('rooms') || k.has('photos') || k.has('pending')) paint(); }));
 }
 
+// ======================================================================
+// Heizlast: Aufnahmebericht (PDF and Word) – boundary conditions, component catalogue, rooms with
+// surfaces and heating surfaces, optionally the rough estimate. Same output as the other reports.
+// ======================================================================
+const HL_REPORT_DEFAULTS = { title: '', cover: true, rooms: true, surfaces: true, hf: true, ueb: false, details: true, photos: true, perRow: 2, quality: 'standard', draft: false };
+const HL_DEFAULT_TITLE = 'Datenaufnahme Heizlastberechnung';
+function hlReportOpts() { try { return { ...HL_REPORT_DEFAULTS, ...(JSON.parse(localStorage.getItem('begehung.hlreport.' + S.pid) || '{}')) }; } catch { return { ...HL_REPORT_DEFAULTS }; } }
+function hlSaveReportOpts(o) { try { localStorage.setItem('begehung.hlreport.' + S.pid, JSON.stringify(o)); } catch { /* ignore */ } }
+
+function buildHlReport(o, ver = reportVersion(!!o.draft)) {
+  const p = project() || {};
+  const B = [], usedPhotos = [];
+  const H1 = (t, big) => B.push({ t: 'h1', text: t, big });
+  const H2 = (t) => B.push({ t: 'h2', text: t });
+  const H3 = (t) => B.push({ t: 'h3', text: t });
+  const Pp = (text, opt = {}) => { if (text) B.push({ t: 'p', text, ...opt }); };
+  const KV = (rows) => { if (rows.length) B.push({ t: 'kv', rows }); };
+  const TB = (cols, rows, opt = {}) => { if (rows.length) B.push({ t: 'table', cols, rows, ...opt }); };
+  const kvOf = (defs, vals, store) => defs.map((f) => [f.l, f.t === 'long' ? ((!f.show || f.show(vals)) ? String(vals[f.k] || '') : '') : eaFieldText(f, vals, store)]).filter(([, v]) => v);
+  const photos = (key, label, head = 'Fotos') => {
+    if (!o.photos) return 0;
+    const list = photosForRoom(key).map((ph) => ({ ph, caption: [(ph.sketch ? 'Skizze ' : 'Foto ') + (ph.no || ''), label, ph.caption && ph.caption !== 'Skizze' ? ph.caption : ''].filter(Boolean).join(' · ') }));
+    const phs = list.filter((x) => !x.ph.sketch), sks = list.filter((x) => x.ph.sketch);
+    if (phs.length) { B.push({ t: 'photos', list: phs, label: head }); usedPhotos.push(...phs.map((x) => x.ph)); }
+    for (const sk of sks) { B.push({ t: 'sketch', ph: sk.ph, caption: sk.caption }); usedPhotos.push(sk.ph); }
+    return list.length;
+  };
+  const g = hlVals('geb');
+  const rooms = roomsSorted();
+  const rv = (r) => hlVals(hlRoomDocId(r.id));
+  const fmt = (n, d = 2) => (n == null ? '–' : eaFmt(n, d));
+  const objName = p.name || 'Objekt';
+  const person = p.ersteller || '';
+  const cover = {
+    title: o.title || HL_DEFAULT_TITLE, name: objName, sub: [p.objekt, p.adresse].filter(Boolean).join(' · '),
+    info: [['Auftraggeber', p.auftraggeber], ['Datum', fmtDay(p.datum)], ['Aufgenommen von', person], ['Zweck', eaMulti(g.zweck).join(', ')], ['Version', ver.text]].filter(([, v]) => v),
+  };
+  const ne = (id) => (id ? hlDoc(id)?.f?.name || '(nicht mehr vorhanden)' : '');
+
+  // 1 summary
+  const done = rooms.filter((r) => hlRoomState(r.id) === 'voll');
+  const heated = rooms.filter((r) => rv(r).beheizt === 'Ja');
+  const area = (list) => list.reduce((s, r) => s + (eaNum(r.flaeche) || 0), 0);
+  const nBt = HL_KAT.reduce((n, k) => n + eaItems(k).length, 0);
+  const nHf = hlItems('hf').filter((x) => S.rooms.has(x.room)).length;
+  H1('Zusammenfassung');
+  const boxes = [['Räume erfasst', `${done.length}/${rooms.length}`, null], ['beheizte Fläche', area(heated) ? eaFmt(area(heated)) + ' m²' : '–', null], ['Bauteile im Katalog', String(nBt), null], ['Heizflächen', String(nHf), null]];
+  const tot = hlTotal();
+  if (o.ueb) boxes.push(['Überschlag (Kontrolle)', tot.n ? 'ca. ' + eaFmt(tot.phi / 1000, 1) + ' kW' : '–', null]);
+  B.push({ t: 'boxes', items: boxes });
+  Pp('Die Aufnahme dokumentiert die vor Ort erfassten Daten als Grundlage für die raumweise Heizlastberechnung nach DIN EN 12831-1 in Verbindung mit DIN/TS 12831-1. Die Berechnung erfolgt in der Berechnungssoftware. U-Werte sind nur angegeben, wenn sie belegt sind; mit „baujahrestypisch“ gekennzeichnete Bauteile wurden vereinfacht aufgenommen.', { muted: true });
+  if (rooms.length > done.length) Pp(`${rooms.length - done.length} Raum/Räume sind noch nicht vollständig erfasst (in der Raumliste markiert).`, { muted: true });
+
+  // 2 building and boundary conditions
+  H1('Gebäude und Randbedingungen');
+  KV(kvOf(HL_F.geb, g, HL_STORE));
+  if (!HL_F.geb.some((f) => g[f.k])) Pp('Keine Angaben erfasst.', { muted: true });
+  const nes = hlItems('ne');
+  if (nes.length) { H2('Nutzungseinheiten'); TB([{ label: 'Nutzungseinheit', w: 0.6 }, { label: 'Räume', w: 0.2, align: 'right' }, { label: 'Fläche m²', w: 0.2, align: 'right' }], nes.map((x) => { const rs = rooms.filter((r) => rv(r).ne === x.id); return [x.f?.name || 'Nutzungseinheit', String(rs.length), area(rs) ? eaFmt(area(rs)) : '–']; })); }
+  const verb = kvOf(HL_F.verb, g, HL_STORE);
+  if (verb.length) { H2('Verbrauchsdaten'); KV(verb); }
+  const docRows = HL_F.unterl.filter((f) => g[f.k] || g[f.k + '_n']);
+  if (docRows.length) {
+    H2('Unterlagen');
+    TB([{ label: 'Unterlage', w: 0.46 }, { label: 'Status', w: 0.16 }, { label: 'Bemerkung', w: 0.38 }],
+      docRows.map((f) => [f.l, { t: g[f.k] || '–', color: g[f.k] === 'fehlt' ? 'B42318' : g[f.k] === 'angefordert' ? '9A5B0A' : undefined }, g[f.k + '_n'] || '']), { size: 8.6 });
+  }
+  if (photosForRoom('hl:geb').length) { H2('Fotos'); photos('hl:geb', 'Gebäude'); }
+
+  // 3 component catalogue
+  H1('Bauteilkatalog');
+  for (const kind of HL_KAT) {
+    const items = eaItems(kind);
+    if (!items.length) continue;
+    const K = EA_KINDS[kind];
+    H2(K.t);
+    for (const it of items) {
+      H3(`${eaLabel(it)} – ${eaSum(it) || K.one}`);
+      KV(kvOf(EA_F[kind], it.f || {}));
+      photos('ea:' + it.id, `${eaLabel(it)} ${K.one}`);
+    }
+  }
+  if (!nBt) Pp('Keine Bauteile erfasst.', { muted: true });
+
+  // 4 rooms
+  if (o.rooms) {
+    H1('Räume', true);
+    if (!rooms.length) Pp('Es sind noch keine Räume angelegt.', { muted: true });
+    else {
+      TB([{ label: 'Raum', w: 0.2 }, { label: 'Geschoss', w: 0.11 }, { label: 'Einheit', w: 0.1 }, { label: 'Raumart', w: 0.15 }, { label: 'Innen °C', w: 0.08, align: 'right' }, { label: 'Fläche m²', w: 0.09, align: 'right' },
+        { label: 'Höhe m', w: 0.08, align: 'right' }, { label: 'Volumen m³', w: 0.09, align: 'right' }, { label: 'Lüftung', w: 0.1 }],
+      rooms.map((r) => {
+        const f = rv(r), a = eaNum(r.flaeche), hh = eaNum(f.hoehe), st = hlRoomState(r.id);
+        return [st === 'voll' ? roomTitle(r) : { t: roomTitle(r) + (st === 'offen' ? ' (nicht erfasst)' : ' (unvollständig)'), color: '9A5B0A' },
+          [r.gebaeudeteil, r.stockwerk].filter(Boolean).join(' · ') || '–', ne(f.ne) || '–', (f.raumart || '–') + (f.beheizt === 'Nein' && !/unbeheizt/.test(f.raumart || '') ? ' (unbeheizt)' : ''), f.tint || '–', a ? eaFmt(a) : '–', hh ? eaFmt(hh) : '–',
+          a && hh ? eaFmt(a * hh, 1) : '–', [f.lueft, f.vol ? f.vol + ' m³/h' : '', f.n ? 'n ' + f.n : ''].filter(Boolean).join(', ') || '–'];
+      }), { size: 7.8 });
+    }
+  }
+  // 5 surfaces per room
+  const grenztText = (x) => {
+    const gl = (HL_O.grenzt.find(([k]) => k === x.grenzt) || [])[1] || '–';
+    if (x.grenzt === 'raum') { const nr = S.rooms.get(x.nachbar); return nr ? `${gl}: ${roomTitle(nr)}` : gl; }
+    if (['unbeheizt', 'nachbargeb', 'ne'].includes(x.grenzt) && x.tn) return `${gl} (${x.tn} °C)`;
+    return gl;
+  };
+  if (o.surfaces) {
+    const withFl = rooms.filter((r) => hlItems('fl', r.id).length);
+    if (withFl.length) {
+      H1('Umschließungsflächen');
+      Pp(`Maße erfasst als ${g.bezug || '(nicht angegeben)'}. Fenster und Türen sind von der zugeordneten Wand abgezogen (netto).`, { muted: true });
+      for (const r of withFl) {
+        H3([roomTitle(r), roomSub(r)].filter(Boolean).join(' · '));
+        TB([{ label: 'Bauteil', w: 0.3 }, { label: 'grenzt an', w: 0.27 }, { label: 'Orient.', w: 0.08 }, { label: 'Maße', w: 0.17 }, { label: 'netto m²', w: 0.1, align: 'right' }, { label: 'U', w: 0.08, align: 'right' }],
+          hlItems('fl', r.id).map((row) => {
+            const x = row.f || {}, it = eaDoc(x.bt);
+            const dims = eaNum(x.a) != null ? x.a + ' m²' : x.l && x.b ? `${x.l} × ${x.b} m` : '–';
+            return [it ? `${eaLabel(it)} ${eaSum(it) ? '– ' + eaSum(it).split(' · ')[0] : ''}`.trim() : '(Bauteil fehlt)', grenztText(x), x.ori || '–', dims + (eaNum(x.n) > 1 ? ` (${x.n}×)` : ''), fmt(hlNetArea(row)), it?.f?.u || '–'];
+          }), { size: 7.8 });
+      }
+    }
+  }
+  // 6 heating surfaces
+  if (o.hf) {
+    const all = hlItems('hf').filter((x) => S.rooms.has(x.room));
+    if (all.length) {
+      H1('Heizflächen im Bestand');
+      const order = new Map(rooms.map((r, i) => [r.id, i]));
+      all.sort((a, b) => (order.get(a.room) ?? 0) - (order.get(b.room) ?? 0) || (a.no || 0) - (b.no || 0));
+      TB([{ label: 'Nr.', w: 0.06 }, { label: 'Raum', w: 0.17 }, { label: 'Art / Typ', w: 0.2 }, { label: 'Maße', w: 0.15 }, { label: 'Leistung W', w: 0.1, align: 'right' }, { label: 'Ventil', w: 0.2 }, { label: 'Einbau', w: 0.12 }],
+        all.map((it) => {
+          const f = it.f || {};
+          const dims = hlIsArea(f) ? (f.flaeche ? f.flaeche + ' m²' + (f.va ? `, VA ${f.va} cm` : '') : '–') : [f.hoehe && f.laenge ? `${f.hoehe} × ${f.laenge} mm` : '', f.glieder ? f.glieder + ' Gl.' : ''].filter(Boolean).join(', ') || '–';
+          return [hlHfLabel(it), roomTitle(S.rooms.get(it.room)), [f.art, f.art === 'Plattenheizkörper' && f.typ ? 'Typ ' + f.typ : '', f.anschluss].filter(Boolean).join(', ') || '–', dims,
+            f.leistung ? f.leistung + (f.leistBei ? ` (${f.leistBei})` : '') : '–', [f.ventil, f.vorein ? 'VE ' + f.vorein : '', f.kopf === 'Ja' ? 'Thermostatkopf' : f.kopf === 'Nein' ? 'ohne Kopf' : '', f.rlv ? 'RLV ' + f.rlv : ''].filter(Boolean).join(', ') || '–', f.einbau || '–'];
+        }), { size: 7.8 });
+      if (o.photos) for (const it of all) if (photosForRoom('hl:' + it.id).length) { H3(`${hlHfLabel(it)} – ${roomTitle(S.rooms.get(it.room))}`); photos('hl:' + it.id, hlHfLabel(it)); }
+    }
+  }
+  // 7 rough estimate (optional)
+  if (o.ueb) {
+    H1('Überschlag zur Kontrolle');
+    Pp(`Überschlag je Raum aus den erfassten Werten: Heizlast ca. (Summe aus Fläche × (U-Wert + Wärmebrückenzuschlag) × Temperaturfaktor + 0,34 × Volumen × Luftwechsel) × (Innen- minus Norm-Außentemperatur). Eingesetzt: Norm-Außentemperatur ${g.te || '–'} °C, Jahresmitteltemperatur ${g.tme || '–'} °C, Luftwechsel ${g.n || '–'} 1/h, Wärmebrückenzuschlag ${g.dUwb || '0'} W/(m²K). Dies ist keine Heizlastberechnung nach DIN EN 12831-1.`, { muted: true });
+    const rowsU = rooms.map((r) => [r, hlCalc(r.id)]).filter(([, c]) => !c.off);
+    TB([{ label: 'Raum', w: 0.28 }, { label: 'Innen °C', w: 0.1, align: 'right' }, { label: 'Heizlast W', w: 0.12, align: 'right' }, { label: 'W/m²', w: 0.1, align: 'right' }, { label: 'Heizflächen W', w: 0.14, align: 'right' }, { label: 'Hinweis', w: 0.26 }],
+      rowsU.map(([r, c]) => [roomTitle(r), rv(r).tint || '–', c.phi != null ? eaFmt(Math.round(c.phi), 0) : '–', c.wm2 != null ? eaFmt(Math.round(c.wm2), 0) : '–', c.hfW != null ? eaFmt(Math.round(c.hfW), 0) : '–',
+        c.phi != null ? '' : { t: 'offen: ' + (c.missing || []).slice(0, 3).join(', ') + ((c.missing || []).length > 3 ? ' …' : ''), color: '9A5B0A' }]), { size: 7.8 });
+    if (tot.n) Pp(`Summe der berechenbaren Räume: ca. ${eaFmt(Math.round(tot.phi), 0)} W (${tot.n} ${tot.n === 1 ? 'Raum' : 'Räume'}).`);
+  }
+  // 8 rooms in detail
+  if (o.details) {
+    const withMore = rooms.filter((r) => rv(r).notiz || eaMulti(rv(r).besonder).length || rv(r).tmess || photosForRoom('hl:' + hlRoomDocId(r.id)).length);
+    if (withMore.length) {
+      H1('Räume im Einzelnen');
+      for (const r of withMore) {
+        H3([roomTitle(r), roomSub(r)].filter(Boolean).join(' · '));
+        const f = rv(r);
+        KV([['Besonderheiten', eaMulti(f.besonder).join(', ')], ['Gemessene Raumtemperatur', f.tmess ? f.tmess + ' °C' : ''], ['Dachschräge', f.schraege === 'Ja' ? [f.knie ? 'Kniestock ' + f.knie + ' m' : '', f.first ? 'höchster Punkt ' + f.first + ' m' : ''].filter(Boolean).join(', ') || 'ja' : ''],
+          ['Abgehängte Decke', f.decke === 'Ja' ? 'ja' + (f.abhang ? ', Abhang ' + f.abhang + ' m' : '') : '']].filter(([, v]) => v));
+        if (f.notiz) Pp(f.notiz);
+        photos('hl:' + hlRoomDocId(r.id), roomTitle(r));
+      }
+    }
+  }
+  H1('Bestätigung der Aufnahme');
+  B.push({ t: 'sign', text: 'Die vorstehenden Angaben wurden bei der Ortsbesichtigung aufgenommen bzw. den genannten Unterlagen entnommen.', label: 'Unterschrift', name: person });
+  return { cover, blocks: B, photos: usedPhotos, footer: `${objName} – ${cover.title}`, ver };
+}
+
+function renderHlReport(inner) {
+  const o = hlReportOpts();
+  const status = h('div');
+  const statsBox = h('div');
+  const title = h('input', { type: 'text', value: o.title, placeholder: HL_DEFAULT_TITLE });
+  const chk = (key, label) => { const c = h('input', { type: 'checkbox', checked: !!o[key] }); c.addEventListener('change', () => { o[key] = c.checked; persist(); }); return h('label', { class: 'fld check' }, c, label); };
+  const perRow = h('select', null, h('option', { value: '2' }, '2 Fotos pro Zeile'), h('option', { value: '3' }, '3 Fotos pro Zeile'));
+  perRow.value = String(o.perRow);
+  const quality = h('select', null, h('option', { value: 'standard' }, 'Fotoqualität: Standard'), h('option', { value: 'compact' }, 'Fotoqualität: kompakt (kleinere Datei)'));
+  quality.value = o.quality;
+  const persist = () => { Object.assign(o, { title: title.value.trim(), perRow: +perRow.value, quality: quality.value }); hlSaveReportOpts(o); };
+  [title, perRow, quality].forEach((el) => el.addEventListener('change', persist));
+  const paint = () => {
+    const rooms = [...S.rooms.values()];
+    const done = rooms.filter((r) => hlRoomState(r.id) === 'voll').length;
+    const c = (v, l) => h('div', { class: 'card stat' }, h('div', { class: 'v' }, v), h('div', { class: 'l' }, l));
+    statsBox.replaceChildren(h('div', { class: 'stats' }, c(`${done}/${rooms.length}`, 'Räume erfasst'), c(HL_KAT.reduce((n, k) => n + eaItems(k).length, 0), 'Bauteile'),
+      c(hlItems('fl').length, 'Umschließungsflächen'), c(hlItems('hf').length, 'Heizflächen')));
+  };
+  let running = false;
+  const run = async (fmt) => {
+    if (running) return;
+    persist();
+    running = true;
+    const msg = h('span', null, 'Bericht wird vorbereitet …');
+    status.replaceChildren(h('div', { class: 'progress' }, h('div', { class: 'spinner' }), msg));
+    const progress = (t) => { msg.textContent = t; };
+    try {
+      const rep = buildHlReport(o, reportVersion(!!o.draft));
+      const img = await collectHeizImages(rep, o, progress);
+      const data = fmt === 'pdf' ? await buildHeizPdf(rep, o, img, progress) : await buildHeizDocx(rep, o, img, progress);
+      const size = data.byteLength ?? data.size;
+      const fname = `${safeName(project()?.name)} – ${safeName(o.title || HL_DEFAULT_TITLE)} ${rep.ver.file}.${fmt}`;
+      progress('Datei wird übergeben …');
+      const ok = await saveFile(fname, data instanceof Uint8Array ? new Blob([data], { type: 'application/pdf' }) : data);
+      status.replaceChildren(h('div', { class: 'progress' }, ok ? `✓ ${fname} (${fmtBytes(size)})` : 'Speichern abgebrochen.', img.missing ? h('span', { class: 'badge warn' }, `${img.missing} Bild(er) fehlten`) : null));
+    } catch (e) {
+      console.error(e);
+      status.replaceChildren(h('div', { class: 'progress' }, h('span', { class: 'badge warn' }, 'Fehler'), ' ' + (e?.message || e)));
+    } finally { running = false; }
+  };
+  inner.append(
+    h('div', { class: 'card section' }, h('h2', null, 'Aufnahme Heizlast'), statsBox,
+      h('div', { class: 'small muted' }, 'Eigener Bericht mit Randbedingungen, Bauteilkatalog, Räumen, Umschließungsflächen und Heizflächen aus dem Reiter „Heizlast“ – als Grundlage und Nachweis für die Berechnung in deiner Software.')),
+    h('div', { class: 'card section' }, h('h2', null, 'Inhalte'),
+      h('label', { class: 'fld' }, 'Titel', title),
+      h('div', { class: 'grid2' }, chk('cover', 'Deckblatt'), chk('rooms', 'Raumliste'), chk('surfaces', 'Umschließungsflächen je Raum'), chk('hf', 'Heizflächen'),
+        chk('ueb', 'Überschlag zur Kontrolle (gekennzeichnet)'), chk('details', 'Räume im Einzelnen (Bemerkungen, Fotos, Skizzen)'), chk('photos', 'Fotos und Skizzen'),
+        h('label', { class: 'fld' }, 'Fotos', perRow), h('label', { class: 'fld' }, 'Dateigröße', quality))),
+    h('div', { class: 'card section' }, h('h2', null, 'Erstellen'),
+      draftBox(o, persist),
+      h('div', { class: 'row' }, btn('PDF erstellen', { icon: 'file', kind: 'primary', onClick: () => run('pdf') }), btn('Word erstellen', { icon: 'file', onClick: () => run('docx') })),
+      status));
+  paint();
+  App.cleanup.push(onData((k) => { if (k.has('hl') || k.has('ea') || k.has('rooms') || k.has('photos') || k.has('pending')) paint(); }));
+}
+
 function photoFileExt(type) { return ({ 'image/png': '.png', 'image/webp': '.webp', 'image/heic': '.heic', 'image/heif': '.heif' })[String(type || '').toLowerCase()] || '.jpg'; }
 
 // ======================================================================
@@ -8859,7 +9994,7 @@ async function exportBackup() {
     if (p.logoAssetId) {
       try { zip.file('logo.png', await PLATFORM.fetchBlob(p.logoAssetId)); files[p.logoAssetId] = { path: 'logo.png', type: 'image/png' }; } catch { /* ignore */ }
     }
-    const data = { format: 'begehung-backup', version: 1, exportedAt: new Date().toISOString(), project: strip(p), plans: [...S.plans.values()].map(strip), rooms: [...S.rooms.values()].map(strip), heiz: [...S.heiz.values()].map(strip), ea: [...S.ea.values()].map(strip), photos, files };
+    const data = { format: 'begehung-backup', version: 1, exportedAt: new Date().toISOString(), project: strip(p), plans: [...S.plans.values()].map(strip), rooms: [...S.rooms.values()].map(strip), heiz: [...S.heiz.values()].map(strip), ea: [...S.ea.values()].map(strip), hl: [...S.hl.values()].map(strip), photos, files };
     zip.file('projekt.json', JSON.stringify(data, null, 1));
     bb.set('ZIP wird gepackt …');
     const blob = await zip.generateAsync({ type: 'blob', compression: 'STORE' });
@@ -8917,10 +10052,10 @@ async function importBackup(files) {
     }
     for (const r of data.rooms || []) {
       const { id, ...rest } = r;
-      if (!planIds.has(r.planId)) continue;
+      if (r.planId && !planIds.has(r.planId)) continue;
       const nid = uid('r');
       roomIds.set(id, nid);
-      rest.planId = planIds.get(r.planId);
+      rest.planId = r.planId ? planIds.get(r.planId) : null;
       docs.push([`projects/${pid}/rooms/${nid}`, rest]);
     }
     // heating checklist: document ids stay (photos and measures refer to them)
@@ -8939,14 +10074,31 @@ async function importBackup(files) {
       if (id.startsWith('room-')) { const nr = roomIds.get(id.slice(5)); if (!nr) continue; nid = 'room-' + nr; rest.room = nr; }
       docs.push([`projects/${pid}/ea/${nid}`, rest]);
     }
+    // heat load: room documents and items follow the new room ids
+    const hlKeyMap = (key) => {
+      const id = String(key || '').slice(3);
+      if (!id.startsWith('room-')) return key;
+      const nr = roomIds.get(id.slice(5));
+      return nr ? 'hl:room-' + nr : null;
+    };
+    for (const d of data.hl || []) {
+      const { id, ...rest } = d;
+      if (!id) continue;
+      let nid = id;
+      if (rest.room) { const nr = roomIds.get(rest.room); if (!nr) continue; rest.room = nr; }
+      if (id.startsWith('room-')) nid = 'room-' + rest.room;
+      if (rest.f?.nachbar) rest.f = { ...rest.f, nachbar: roomIds.get(rest.f.nachbar) || '' };
+      docs.push([`projects/${pid}/hl/${nid}`, rest]);
+    }
     i = 0;
     for (const ph of data.photos || []) {
       bb.set(`Foto ${++i}/${data.photos.length} wird hochgeladen …`);
       const hz = String(ph.roomId || '').startsWith('hz:');
       const eaK = String(ph.roomId || '').startsWith('ea:') ? eaKeyMap(ph.roomId) : null;
-      if (!roomIds.has(ph.roomId) && !hz && !eaK) continue;
+      const hlK = String(ph.roomId || '').startsWith('hl:') ? hlKeyMap(ph.roomId) : null;
+      if (!roomIds.has(ph.roomId) && !hz && !eaK && !hlK) continue;
       const { id, ...rest } = ph;
-      rest.roomId = hz ? ph.roomId : eaK || roomIds.get(ph.roomId);
+      rest.roomId = hz ? ph.roomId : eaK || hlK || roomIds.get(ph.roomId);
       rest.assetId = await up(ph.assetId);
       if (!rest.assetId) continue;
       if (rest.origAssetId) {
@@ -9429,9 +10581,10 @@ const Cloud = {
     for (const [roomId, list] of byRoom) {
       const hz = String(roomId || '').startsWith('hz:');
       const eaK = String(roomId || '').startsWith('ea:');
-      const room = hz || eaK ? null : docs['rooms/' + roomId]?.data;
+      const hlK = String(roomId || '').startsWith('hl:');
+      const room = hz || eaK || hlK ? null : docs['rooms/' + roomId]?.data;
       // energy certificate: own subfolder, e.g. Energieausweis/1.07 Büro - Foto 1, Energieausweis/WE1 Wärmeerzeuger - Foto 2
-      const rn = eaK ? EA_PHOTO_FOLDER + '/' + safeFile(eaPhotoBase(docs, roomId)) : safeFile([room?.raumnr, room?.raumname].filter(Boolean).join(' ') || 'Raum');
+      const rn = eaK ? EA_PHOTO_FOLDER + '/' + safeFile(eaPhotoBase(docs, roomId)) : hlK ? HL_PHOTO_FOLDER + '/' + safeFile(hlPhotoBase(docs, roomId)) : safeFile([room?.raumnr, room?.raumname].filter(Boolean).join(' ') || 'Raum');
       list.sort((a, b) => (a.ts || 0) - (b.ts || 0));
       // fixed numbers from the moment of taking; older ones without a number follow after the highest
       let nPhoto = Math.max(0, ...list.filter((x) => !x.sketch).map((x) => x.no || 0)), nSketch = Math.max(0, ...list.filter((x) => x.sketch).map((x) => x.no || 0));

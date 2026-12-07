@@ -111,6 +111,7 @@ Begehungs-App/
       Fotos/                     ← alle Einzelfotos in Originalqualität, benannt nach Raum
         Heizungsoptimierung/     ← Fotos der Heizungs-Checkliste, z. B. Objekt_HK01_20261201_F005_Vorlauftemperatur.jpg
         Energieausweis/          ← Fotos und Skizzen des Energieausweises, z. B. 0.01 Büro - Foto 1.jpg, WE1 Wärmeerzeuger - Foto 1.jpg
+        Heizlast/                ← Fotos und Skizzen der Heizlast, z. B. 0.01 Wohnen - Foto 1.jpg, HF3 0.01 Wohnen - Foto 1.jpg
         0.01 Büro - Foto 1.jpg
         0.01 Büro - Foto 1 (bearbeitet).jpg   ← mit Zeichnung, volle Größe
         0.01 Büro - Foto 2.jpg
@@ -156,6 +157,18 @@ Im Reiter **Energieausweis** (bei Projekten ohne Pläne über den Button „Ener
 - **Räume auf den Plänen:** dieselben Räume wie in der Begehung. Je Raum: Nutzungsprofil nach DIN V 18599-10, Lüftung, beheizt/gekühlt mit Art, Beleuchtung, lichte Raumhöhe, abgehängte Decke mit Abhanghöhe, Fenster (Fenstertyp aus den Stammdaten, „keine“ oder abweichend beschrieben), Bemerkung, Fotos und Skizzen. „Übernehmen“ kopiert die Angaben vom zuletzt erfassten Raum. Grau = offen, orange = teilweise, grün = erfasst.
 - Fotos und Skizzen des Energieausweises sind getrennt von denen der Begehung. Nutzung und Fläche kommen aus den Raumdaten und gelten für beide.
 - Im Reiter **Bericht** erzeugt **Energieausweis** den Aufnahmebericht (PDF oder Word) mit Aufnahmeprotokoll, Baubeschreibung und Ansichten, Unterlagen, Gebäudehülle, Anlagentechnik, Raumliste (Flächen je Nutzungsprofil, Höhe, Volumen, Konditionierung, Fenster), Fotos, Skizzen und Bestätigung der Aufnahme – so, wie es die Stichprobenkontrolle der Ingenieurkammer abfragt. Kennwerte wie U-Werte ermittelt die Berechnungssoftware.
+
+### Heizlast
+
+Der Reiter **Heizlast** sammelt die Daten für eine raumweise Heizlastberechnung nach DIN EN 12831-1 mit DIN/TS 12831-1. Gerechnet wird in deiner Software; die App schlägt keine Werte vor. Bei Projekten ohne Pläne erreichst du ihn über den Button „Heizlast“ im Reiter *Pläne*.
+
+- **Gebäude und Bauteile:** Zweck, Standort, Gebäudeart, Geschosse, Bauweise, Lage, Luftdichtheit (gemessen oder eingeschätzt), Wärmebrückenansatz, Lüftung, Absenkbetrieb, Erdreich, Systemtemperaturen, Nutzungseinheiten, Verbrauchsdaten und Unterlagen.
+- **Bauteilkatalog:** gemeinsam mit dem Energieausweis (AW, DA, BO, FE, AT) plus Innenbauteile nur für die Heizlast (Wände gegen Erdreich KW, Geschossdecken GD, Innenwände IW, Innentüren IT). Hier zusätzlich: Konstruktion, Dicke, Dämmstoff, U-Wert nur wenn belegt (mit Quelle) und bei Fenstern Rahmen, Verglasung, Rollladenkasten, Dichtheit. Der Energieausweis zeigt diese Zusatzfelder nicht.
+- **Räume:** mit Plan auf dem Plan antippen, ohne Plan in der **Raumliste** über „Raum hinzufügen“ anlegen. Je Raum: Raumart (Norm-Innentemperatur wird vorbelegt, änderbar), beheizt, Nutzungseinheit, lichte Höhe, Dachschräge, abgehängte Decke, Lüftung, gemessene Temperatur, Besonderheiten.
+- **Umschließungsflächen:** je Zeile Bauteil (auch „+ neu“ direkt aus der Zeile), grenzt an (Außenluft, Erdreich, unbeheizt, Nachbarraum, Nachbargebäude, andere Einheit), Orientierung, Länge × Höhe oder Fläche. Fenster und Türen werden von der gewählten Wand abgezogen.
+- **Heizflächen:** Art und Typ, Maße, Leistung vom Typenschild, Anschluss, Ventil und Voreinstellung, Thermostatkopf, Rücklaufverschraubung, Einbausituation, Fotos – mit fester Nummer (HF1, HF2 …).
+- **Überschlag zur Kontrolle:** je Raum aus den erfassten Werten und den unter „Werte für den Überschlag“ eingetragenen Größen (θe, θm,e, Luftwechsel, Wärmebrückenzuschlag). Fehlt etwas, steht der Raum auf „offen“ mit Liste der fehlenden Angaben. Keine Berechnung nach Norm.
+- Im Reiter **Bericht** erzeugt **Heizlast** den Aufnahmebericht (PDF oder Word); der Überschlag ist dort nur auf Wunsch und gekennzeichnet enthalten.
 
 ### Gut zu wissen
 
