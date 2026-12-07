@@ -168,6 +168,8 @@ svg .draft{fill:#0a4a8f;fill-opacity:.12;stroke:#0a4a8f;stroke-width:2;vector-ef
 svg .draft-line{fill:none;stroke:#0a4a8f;stroke-width:2;vector-effect:non-scaling-stroke}
 svg .vtx{r:calc(5px * var(--u,1));fill:#fff;stroke:#0a4a8f;stroke-width:2;vector-effect:non-scaling-stroke}
 svg .vtx.first{r:calc(8px * var(--u,1));fill:#0a4a8f}
+svg .draft-line.measure{stroke:#c2352b;stroke-width:2.5}
+svg .measure-tip{fill:#c2352b}
 svg .handle{r:calc(9px * var(--u,1));fill:#fff;stroke:#0a4a8f;stroke-width:2.5;vector-effect:non-scaling-stroke}
 svg .snap{r:calc(10px * var(--u,1));fill:none;stroke:#e0157a;stroke-width:2;vector-effect:non-scaling-stroke}
 
@@ -502,6 +504,13 @@ textarea.pen-edit{min-height:280px!important;font-size:22px!important}
 .ea-empty{margin:2px 0 10px}
 .ea-grid{margin-top:10px}
 .ea-free{margin-top:6px}
+.uv-box{border:1px solid var(--line);border-radius:var(--radius);background:var(--primary-soft);padding:10px;display:flex;flex-direction:column;gap:8px}
+.uv-box select{width:100%;background:#fff}
+.uv-top{align-items:center;gap:10px;flex-wrap:wrap}
+.uv-val{font-size:15px;color:var(--primary)}
+.uv-how,.uv-info{line-height:1.35;margin-top:4px}
+.uv-state.uv-ok{color:var(--primary);font-weight:600}
+.uv-state.uv-warn{color:var(--warn);background:var(--warn-soft);border-radius:6px;padding:6px 8px}
 .ea-panel{width:440px}
 .ea-panel .hz-grid{gap:10px 12px;margin-top:0}
 .ea-panel .psec>.h .ico{width:15px;height:15px}
@@ -596,13 +605,75 @@ body.tb-open{overflow:hidden}
 .hl-open{color:#9a5b0a;font-size:13.5px}
 .hl-nerow{gap:8px;margin-top:6px;align-items:center}
 .hl-nerow input{flex:1}
+/* ---------- heat load: room model ---------- */
+.hl-geo{margin-bottom:6px}
+.hl-geoh{display:flex;gap:10px;align-items:center;border:1px solid #b9ddd6;background:var(--primary-soft);border-radius:var(--radius-sm);padding:8px 10px}
+.hl-gfl{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:1px solid var(--line);border-radius:var(--radius-sm);padding:8px 10px;margin-top:6px;background:#fff;font-size:13px;cursor:pointer;color:inherit;min-height:42px}
+.hl-gfl:hover{border-color:var(--primary)}
+.hl-gfl b{min-width:58px}
+.hl-gfl .grow{color:var(--muted)}
+.hl-gfl .num{white-space:nowrap;font-weight:600}
+.hl-gfl.sub{margin-left:22px;width:calc(100% - 22px)}
+.hl-gfl.incomplete{border-color:#e9b46a;background:#fffaf2}
+.geo-ed{position:fixed;inset:0;height:100vh;height:100dvh;z-index:124;background:var(--bg);display:flex;flex-direction:column}
+.geo-top .geo-views{min-width:220px}
+.geo-top .geo-views button{padding:0 14px}
+.geo-main{flex:1;min-height:0;display:flex}
+.geo-view{flex:1;min-width:0;position:relative;display:flex;flex-direction:column;background:#fff;border-right:1px solid var(--line)}
+.geo-cv{flex:1;min-height:0;width:100%;touch-action:none;display:block}
+.geo-vfoot{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;justify-content:space-between;padding:6px 12px;border-top:1px solid var(--line)}
+.geo-legend{display:flex;flex-wrap:wrap;gap:4px 12px}
+.geo-legend span{display:inline-flex;align-items:center;gap:5px}
+.geo-legend i{width:12px;height:12px;border:1px solid #5b6670;border-radius:2px;display:inline-block}
+.geo-pick{position:absolute;background:#fff;border:1px solid var(--line-strong);border-radius:var(--radius-sm);box-shadow:var(--shadow);padding:8px 10px;max-width:240px;display:flex;flex-direction:column;gap:3px}
+.geo-side{width:480px;max-width:52%;overflow:auto;overscroll-behavior:contain;padding:12px 12px 80px}
+.geo-sec{margin-bottom:12px}
+.geo-sec h2{margin:0 0 8px}
+.geo-start{margin:10px 0 4px;flex-wrap:wrap}
+.geo-h{margin:12px 0 4px;font-weight:650;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.geo-wall{margin-top:8px;overflow:hidden}
+.geo-wall.sel{box-shadow:0 0 0 2px var(--primary)}
+.geo-whb{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;padding:10px 12px;cursor:pointer;text-align:left;min-height:48px;color:inherit}
+.geo-whb>.ico{transition:transform .15s ease;transform:rotate(-90deg);color:var(--muted);flex:0 0 auto}
+.geo-wall.open .geo-whb>.ico{transform:none}
+.geo-wh{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;font-size:14px}
+.geo-wb{padding:2px 12px 12px;border-top:1px solid var(--line)}
+.geo-wb>.hl-row{margin-top:8px}
+.geo-sub{border-left:3px solid #b9ddd6;padding:2px 0 4px 10px;margin-top:8px}
+.geo-op{border:1px solid var(--line);border-radius:var(--radius-sm);padding:6px 8px;margin-top:6px;background:#fff;align-items:flex-end}
+.geo-ni .hl-row{align-items:flex-end}
+.geo-uvrow{gap:8px;margin-top:4px;align-items:center}
+.geo-uv{flex:1;color:var(--muted)}
+.geo-ops>.row{margin-top:6px}
+.geo-area{margin-top:8px;color:var(--ink)}
+.geo-nbhint{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;background:#eef5ff;border:1px solid #c7dbf5;border-radius:var(--radius-sm);padding:6px 8px}
+.geo-wacts{margin-top:12px;gap:6px;flex-wrap:wrap}
+.geo-arow{gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.geo-arow.warn span{color:#9a5b0a}
+.geo-warn{color:#9a5b0a;margin-top:4px}
+.geo-err{color:var(--danger);margin-top:4px}
+.geo-miss{color:#9a5b0a}
+.geo-tbl{width:100%;font-size:12.5px}
+.geo-tbl td.num,.geo-tbl th.num{text-align:right;white-space:nowrap}
+.geo-tbl tr.sub td:first-child{padding-left:18px;color:var(--muted)}
+.geo-scale{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+@media (max-width:860px){
+  .geo-top{flex-wrap:wrap;gap:8px 12px}
+  .geo-top .t{font-size:15.5px}
+  .geo-top .geo-views{order:3;flex:1 1 100%}
+  .geo-main{flex-direction:column}
+  .geo-view{flex:0 0 46%;border-right:0;border-bottom:1px solid var(--line)}
+  .geo-side{width:auto;max-width:none;flex:1}
+  .geo-top .geo-views{min-width:0}
+}
+
 </style>
 </head>
 <body>
 <div id="app"></div>
 <div id="toasts" aria-live="polite"></div>
 <script type="module">
-const APP_VERSION = '07.12.2026 09:50';
+const APP_VERSION = '07.12.2026 11:48';
 // ======================================================================
 // Platform layer: installable offline app (data on the device, sync via OneDrive)
 // ======================================================================
@@ -2174,6 +2245,15 @@ class PlanViewer {
       if (line.length >= 2) g.append(s('polyline', { points: P(line), class: 'draft-line' }));
       pts.forEach((p, i) => g.append(s('circle', { cx: p[0], cy: p[1], class: 'vtx' + (i === 0 && pts.length >= 3 ? ' first' : '') })));
     }
+    if (d.type === 'line') {
+      const pts = [d.a, d.b || d.cursor].filter(Boolean);
+      if (pts.length === 2) g.append(s('polyline', { points: P(pts), class: 'draft-line measure' }));
+      if (pts.length === 2 && d.purpose === 'north') {
+        const [a, b] = pts, L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L, k = 16 / this.view.s;
+        g.append(s('polygon', { points: P([b, [b[0] - ux * k - uy * k * 0.5, b[1] - uy * k + ux * k * 0.5], [b[0] - ux * k + uy * k * 0.5, b[1] - uy * k - ux * k * 0.5]]), class: 'measure-tip' }));
+      }
+      pts.forEach((p) => g.append(s('circle', { cx: p[0], cy: p[1], class: 'vtx' })));
+    }
     if (d.type === 'edit') {
       g.append(s('polygon', { points: P(d.pts), class: 'draft' }));
       d.pts.forEach((p) => g.append(s('circle', { cx: p[0], cy: p[1], class: 'handle' })));
@@ -2186,6 +2266,7 @@ class PlanViewer {
     this.vp.className = 'pv-viewport m-' + mode;
     if (mode === 'rect') this.draft = { type: 'rect', target: opts.target || null };
     else if (mode === 'poly') this.draft = { type: 'poly', pts: [], target: opts.target || null };
+    else if (mode === 'line') this.draft = { type: 'line', a: null, b: null, purpose: opts.purpose || 'scale' };
     else if (mode === 'edit') {
       const room = opts.room;
       this.draft = { type: 'edit', roomId: room.id, pts: room.pts.map(([x, y]) => [x * this.W, y * this.H]) };
@@ -2296,6 +2377,11 @@ class PlanViewer {
     if (this.pointers.has(e.pointerId)) this.pointers.set(e.pointerId, { x: p[0], y: p[1] });
     const g = this.gesture;
     if (!g) {
+      if (e.pointerType === 'mouse' && this.mode === 'line' && this.draft?.a && !this.draft.b) {
+        this.vpRect = this.vp.getBoundingClientRect();
+        this.draft.cursor = this.toWorld(this.local(e));
+        this.drawDraft();
+      }
       if (e.pointerType === 'mouse' && this.mode === 'poly' && this.draft) {
         this.vpRect = this.vp.getBoundingClientRect();
         const w = this.toWorld(this.local(e));
@@ -2353,6 +2439,16 @@ class PlanViewer {
     if (g.type === 'tap') this.tap(this.toWorld(p));
   }
   tap(w) {
+    if (this.mode === 'line') {
+      const d = this.draft;
+      const p = [clamp(w[0], 0, this.W), clamp(w[1], 0, this.H)];
+      if (!d.a || d.b) { d.a = p; d.b = null; }
+      else { d.b = p; d.cursor = null; }
+      this.drawDraft();
+      this.cb.onDraftChange?.();
+      if (d.a && d.b) this.cb.onLine?.(this.norm([d.a])[0], this.norm([d.b])[0], d.purpose);
+      return;
+    }
     if (this.mode === 'poly') {
       const d = this.draft;
       if (d.pts.length >= 3) {
@@ -2993,6 +3089,7 @@ function renderPlanTab(main, cfg = {}) {
     h('div', { class: 'sep' }),
     modeBtns.view, modeBtns.rect, modeBtns.poly,
     h('div', { class: 'sep' }),
+    md?.key === 'hl' ? btn('Maßstab', { icon: 'fit', sm: true, title: 'Maßstab und Nordpfeil dieser Planseite (für das Raummodell)', onClick: () => scaleMenu() }) : null,
     btn('Pläne', { icon: 'layers', sm: true, title: 'Pläne verwalten', onClick: () => plansDialog() }),
     planUploadBtn('', { sm: true, alt: 'Plan hochladen' }));
   hScroll(toolbar);
@@ -3039,6 +3136,7 @@ function renderPlanTab(main, cfg = {}) {
       selectRoom(id);
     },
     onShape: (pts, target) => shapeDone(pts, target),
+    onLine: (a, b, purpose) => lineDone(a, b, purpose),
     onDraftChange: () => updateHint(),
     onView: () => saveView(),
     onZoomOutJump: (start) => pushHist({ planId: st.planId, page: st.page, roomId: st.roomId, view: start }),
@@ -3103,6 +3201,11 @@ function renderPlanTab(main, cfg = {}) {
         btn('', { icon: 'undo', sm: true, alt: 'Letzten Punkt entfernen', disabled: !n, onClick: () => viewer.undoPoint() }),
         n >= 3 ? btn('Fertig', { sm: true, kind: 'primary', onClick: () => viewer.finishPoly() }) : null,
         btn('Abbrechen', { sm: true, onClick: () => setMode('view') }));
+    }
+    if (m === 'line') {
+      const n = d?.a ? (d.b ? 2 : 1) : 0;
+      const what = d?.purpose === 'north' ? (n ? 'Spitze des Nordpfeils antippen' : 'Fuß des Nordpfeils antippen') : (n ? 'Zweiten Punkt antippen' : 'Ersten Punkt einer bekannten Länge antippen (z. B. bemaßte Wand)');
+      hint.append(h('span', null, what), btn('Abbrechen', { sm: true, onClick: () => setMode('view') }));
     }
     if (m === 'edit') {
       hint.append(h('span', null, 'Eckpunkte verschieben'),
@@ -3194,6 +3297,58 @@ function renderPlanTab(main, cfg = {}) {
       room: r, title: 'Raumdaten bearbeiten',
       onSave: (vals) => patchDoc(`projects/${S.pid}/rooms/${id}`, { ...vals, updatedAt: Date.now() }),
       onDelete: () => { deleteRoomData(r); selectRoom(null); },
+    });
+  }
+  // scale and north of the page (heat load: room model)
+  function savePageGeo(key, val) {
+    const plan = curPlan();
+    const pages = clone(plan.pages || []);
+    while (pages.length <= st.page) pages.push({});
+    if (val) pages[st.page][key] = val; else delete pages[st.page][key];
+    patchDoc(`projects/${S.pid}/plans/${plan.id}`, { pages });
+  }
+  function scaleMenu() {
+    const pm = pageMeta(curPlan(), st.page);
+    const k = pm.scale ? geoPlanK(pm.scale) : null;
+    const nd = geoPlanNorth(pm);
+    modal({
+      title: 'Maßstab und Nordpfeil',
+      body: [
+        h('div', { class: 'muted small' }, 'Damit übernimmt das Raummodell die Wandlängen und Himmelsrichtungen aus den gezeichneten Räumen dieser Planseite.'),
+        h('div', { class: 'geo-scale' },
+          h('div', null, h('b', null, 'Maßstab: '), pm.scale ? `festgelegt (${eaFmt(pm.scale.m, 2)} m Bezugslänge${k ? `, 1 m ≙ ${eaFmt(1 / k, 1)} Planeinheiten` : ''})` : 'noch nicht festgelegt'),
+          h('div', null, h('b', null, 'Nordpfeil: '), nd != null ? 'festgelegt' : 'noch nicht festgelegt')),
+      ],
+      actions: [
+        { label: 'Schließen' },
+        pm.north ? { label: 'Nordpfeil entfernen', onClick: (close) => { savePageGeo('north', null); close(); toast('Nordpfeil entfernt.'); } } : null,
+        { label: 'Nordpfeil festlegen', onClick: (close) => { close(); setMode('line', { purpose: 'north' }); return false; } },
+        { label: 'Maßstab festlegen', primary: true, onClick: () => { setMode('line', { purpose: 'scale' }); } },
+      ].filter(Boolean),
+    });
+  }
+  function lineDone(a, b, purpose) {
+    if (purpose === 'north') {
+      savePageGeo('north', { a, b, W: viewer.W, H: viewer.H });
+      setMode('view');
+      toast('Nordpfeil gespeichert.', 'ok');
+      return;
+    }
+    const inp = h('input', { type: 'text', inputmode: 'decimal', placeholder: 'm', autofocus: true });
+    modal({
+      title: 'Maßstab festlegen',
+      body: [h('div', { class: 'muted small' }, 'Wie lang ist die Strecke zwischen den beiden Punkten in Wirklichkeit?'), h('label', { class: 'fld' }, 'Länge in Metern', inp)],
+      actions: [{ label: 'Abbrechen', onClick: (close) => { close(); setMode('view'); } }, {
+        label: 'Speichern', primary: true, onClick: () => {
+          const len = eaNum(inp.value);
+          if (!(len > 0)) { toast('Bitte eine Länge in Metern eingeben.', 'error'); return false; }
+          savePageGeo('scale', { a, b, m: len, W: viewer.W, H: viewer.H });
+          setMode('view');
+          toast('Maßstab gespeichert.', 'ok');
+          return undefined;
+        },
+      }],
+      onClose: () => { if (viewer.mode === 'line') setMode('view'); },
     });
   }
   function shapeDone(pts, target) {
@@ -6318,7 +6473,8 @@ const HL_O = {
   ventil: ['voreinstellbar', 'nicht voreinstellbar', 'unbekannt'],
   rlv: ['absperrbar', 'voreinstellbar', 'unbekannt'],
   einbau: ['unter Fenster', 'an Innenwand', 'in Nische', 'verkleidet / zugestellt'],
-  uQuelle: ['Bauakte / Planunterlagen', 'Datenblatt / Produktnachweis', 'bisheriger Energieausweis', 'eigene Berechnung'],
+  uQuelle: ['Bauakte / Planunterlagen', 'Datenblatt / Produktnachweis', 'bisheriger Energieausweis', 'eigene Berechnung', 'Pauschalwert Datenaufnahmeregeln (BAnz AT 04.12.2020)'],
+  daemmLam: ['pauschal 0,04 – Mineralfaser, Kunststoffschaum', 'pauschal 0,05 – nachwachsende Rohstoffe, Einblasdämmung', 'bekannt (z. B. Datenblatt)'],
   konstr: ['Mauerwerk massiv', 'Mauerwerk zweischalig mit Luftschicht', 'Mauerwerk mit WDVS', 'Fachwerk', 'Holzständer / Holzrahmen', 'Stahlbeton', 'Holzbalkendecke', 'Sparrendach', 'Leichtbauwand'],
   daemmLage: ['außen', 'innen', 'Kern', 'zwischen Sparren / Balken', 'auf / unter der Decke'],
   rahmen: ['Holz', 'Kunststoff', 'Aluminium', 'Holz-Alu', 'Stahl'],
@@ -6330,24 +6486,33 @@ const HL_O = {
   itArt: ['Kellertür', 'Tür zum Treppenhaus', 'Tür zum Dachboden', 'Wohnungseingangstür', 'Sonstige'],
 };
 // fields only the heat load tab shows (hl: 1); the energy certificate keeps its fields as before
-const HL_U = [
-  { k: 'u', t: 'num', l: 'U-Wert (nur wenn belegt)', u: 'W/(m²K)', hl: 1 },
+// source text of a U-value taken over from the flat-rate tables (06e1-uwert.js)
+const UV_QUELLE = HL_O.uQuelle[4];
+// kinds with flat-rate values in the tables of the Datenaufnahmeregeln (inner walls, inner doors: none)
+const HL_UV_KINDS = ['aw', 'kw', 'dach', 'boden', 'gd', 'fen', 'tuer'];
+const hlU = (kind) => [
+  ...(HL_UV_KINDS.includes(kind) ? [{ k: 'uTab', t: 'uvor', l: 'Pauschalwert nach Datenaufnahmeregeln', hl: 1, wide: true,
+    show: (f) => f.ausf === 'baujahrestypisch' && uvRows(kind, f).length > 0,
+    hint: 'Nur ein Vorschlag aus der amtlichen Tabelle (BAnz AT 04.12.2020 B1/B2). Übernimm ihn, wenn kein belegter Wert vorliegt.' }] : []),
+  { k: 'u', t: 'num', l: 'U-Wert (belegt oder Pauschalwert)', u: 'W/(m²K)', hl: 1 },
   { k: 'uQuelle', t: 'sel', l: 'Quelle U-Wert', o: HL_O.uQuelle, hl: 1, show: (f) => !!f.u },
 ];
-const HL_OPAQUE = [
+const hlOpaque = (kind) => [
   { k: 'konstr', t: 'selx', l: 'Konstruktion', o: HL_O.konstr, hl: 1 },
   { k: 'dicke', t: 'num', l: 'Gesamtdicke', u: 'cm', hl: 1 },
   { k: 'daemmMat', t: 'text', l: 'Dämmstoff', ph: 'z. B. Mineralwolle, EPS', hl: 1, show: (f) => f.daemm === 'Ja' },
   { k: 'daemmLage', t: 'sel', l: 'Lage der Dämmung', o: HL_O.daemmLage, hl: 1, show: (f) => f.daemm === 'Ja' },
-  ...HL_U,
+  { k: 'daemmLam', t: 'sel', l: 'Wärmeleitfähigkeit der Dämmung', o: HL_O.daemmLam, hl: 1, show: (f) => f.daemm === 'Ja' },
+  { k: 'daemmLamW', t: 'num', l: 'Wärmeleitfähigkeit λ', u: 'W/(mK)', hl: 1, show: (f) => f.daemm === 'Ja' && String(f.daemmLam || '').startsWith('bekannt') },
+  ...hlU(kind),
   { k: 'zustand', t: 'text', l: 'Zustand / Besonderheiten', ph: 'z. B. Feuchte, dünnere Heizkörpernischen', hl: 1, wide: true },
 ];
-const HL_OPENING = [
-  ...HL_U,
+const hlOpening = (kind) => [
+  ...hlU(kind),
   { k: 'dichtZ', t: 'seg', l: 'Dichtheit', o: HL_O.dichtZ, hl: 1 },
 ];
 // opaque envelope components: same fields, the position list differs
-const eaOpaque = (lage, ph) => [
+const eaOpaque = (kind, lage, ph) => [
   { k: 'name', t: 'text', l: 'Bezeichnung', ph },
   ...(lage ? [{ k: 'lage', t: 'selx', l: 'Lage / Bauteil', o: lage }] : []),
   { k: 'ausf', t: 'seg', l: 'Ausführung', o: EA_AUSF },
@@ -6355,7 +6520,7 @@ const eaOpaque = (lage, ph) => [
   { k: 'baujahr', t: 'year', l: 'Baujahr, falls abweichend vom Gebäude' },
   { k: 'daemm', t: 'yn', l: 'Nachträglich gedämmt' },
   { k: 'daemmCm', t: 'num', l: 'Dämmstärke', u: 'cm', show: eaIsJa('daemm') },
-  ...HL_OPAQUE,
+  ...hlOpaque(kind),
   EA_QUELLE,
   { k: 'notiz', t: 'long', l: 'Bemerkung' },
 ];
@@ -6398,18 +6563,18 @@ const EA_F = {
     { k: 'verbrauch', t: 'doc', l: 'Verbrauchsdaten (3 Jahre)' },
     { k: 'altEA', t: 'doc', l: 'Bisheriger Energieausweis' },
   ],
-  aw: eaOpaque(null, 'z. B. Außenwand Bestand, Anbau 1995'),
-  dach: eaOpaque(EA_O.dachLage, 'z. B. Flachdach Hauptgebäude'),
-  boden: eaOpaque(EA_O.bodenLage, 'z. B. Kellerdecke Altbau'),
+  aw: eaOpaque('aw', null, 'z. B. Außenwand Bestand, Anbau 1995'),
+  dach: eaOpaque('dach', EA_O.dachLage, 'z. B. Flachdach Hauptgebäude'),
+  boden: eaOpaque('boden', EA_O.bodenLage, 'z. B. Kellerdecke Altbau'),
   // only in the heat load tab
-  kw: eaOpaque(null, 'z. B. Kelleraußenwand'),
-  gd: eaOpaque(HL_O.gdLage, 'z. B. Decke zwischen EG und 1. OG'),
-  iw: eaOpaque(HL_O.iwLage, 'z. B. Wand zum Treppenhaus'),
+  kw: eaOpaque('kw', null, 'z. B. Kelleraußenwand'),
+  gd: eaOpaque('gd', HL_O.gdLage, 'z. B. Decke zwischen EG und 1. OG'),
+  iw: eaOpaque('iw', HL_O.iwLage, 'z. B. Wand zum Treppenhaus'),
   it: [
     { k: 'name', t: 'text', l: 'Bezeichnung', ph: 'z. B. Kellertür Holz' },
     { k: 'art', t: 'selx', l: 'Art', o: HL_O.itArt },
     { k: 'text', t: 'long', l: 'Beschreibung', ph: 'Material, Dichtung …' },
-    ...HL_OPENING,
+    ...hlOpening('it'),
     { k: 'notiz', t: 'long', l: 'Bemerkung' },
   ],
   fen: [
@@ -6422,7 +6587,7 @@ const EA_F = {
     { k: 'verglasung', t: 'sel', l: 'Verglasung', o: HL_O.verglasung, hl: 1 },
     { k: 'rollladen', t: 'sel', l: 'Rollladenkasten', o: HL_O.rollladen, hl: 1 },
     { k: 'rollGed', t: 'yn', l: 'Rollladenkasten gedämmt', hl: 1, show: (f) => !!f.rollladen && f.rollladen !== 'kein Rollladenkasten' },
-    ...HL_OPENING,
+    ...hlOpening('fen'),
     EA_QUELLE,
     { k: 'notiz', t: 'long', l: 'Bemerkung' },
   ],
@@ -6432,7 +6597,7 @@ const EA_F = {
     { k: 'ausf', t: 'seg', l: 'Ausführung', o: EA_AUSF },
     { k: 'text', t: 'long', l: 'Beschreibung', ph: 'Material, Verglasungsanteil …', show: (f) => f.ausf === 'Freitext' },
     { k: 'baujahr', t: 'year', l: 'Baujahr, falls abweichend vom Gebäude' },
-    ...HL_OPENING,
+    ...hlOpening('tuer'),
     EA_QUELLE,
     { k: 'notiz', t: 'long', l: 'Bemerkung' },
   ],
@@ -6610,6 +6775,7 @@ const eaNum = (v) => { const n = parseFloat(String(v ?? '').replace(',', '.')); 
 const eaFmt = (n, d = 2) => (n == null ? '' : n.toLocaleString('de-DE', { maximumFractionDigits: d }));
 // text of one field (report, summaries)
 function eaFieldText(f, vals, store = EA_STORE) {
+  if (f.t === 'uvor') return uvReportText(vals);
   const v = vals[f.k];
   if (f.show && !f.show(vals)) return '';
   if (f.t === 'pick') {
@@ -6686,6 +6852,10 @@ function eaForm(id, defs, { title = () => '', store = EA_STORE } = {}) {
       } }, o)));
       wrap.append(label, seg);
       upd = () => { const cur = eaMulti(vals()[f.k]); for (const b of seg.children) b.classList.toggle('active', cur.includes(b.dataset.v)); };
+    } else if (f.t === 'uvor') {
+      const b = uvBox(id, f, store, ro);
+      wrap.append(label, b.el);
+      upd = b.update;
     } else if (f.t === 'long') {
       const ta = h('textarea', { class: 'hz-long', readonly: true, rows: 2, placeholder: f.ph ? f.ph + ' (antippen)' : 'Antippen zum Schreiben …' });
       const open = () => {
@@ -6990,9 +7160,254 @@ class EaRoomPanel {
 }
 
 // ======================================================================
+// Heizlast: U-value suggestions from the official flat-rate tables ("Pauschalwerte") of the
+// Bekanntmachungen der Regeln zur Datenaufnahme und Datenverwendung vom 8. Oktober 2020
+// (BAnz AT 04.12.2020 B1 Wohngebäudebestand, B2 Nichtwohngebäudebestand), Tabelle 2 (opaque
+// components) and Tabelle 3 (windows), plus the correction for added insulation.
+// Values are transcribed 1:1 from the published PDFs; null = "keine Angabe" (or an empty cell).
+// A suggestion is only shown – it is written to the component only when the user taps "Übernehmen".
+// Stored per catalogue item (collection ea, heat load fields): uTab (table row), daemmLam/daemmLamW
+// (thermal conductivity of added insulation), and on taking a suggestion u, uQuelle = UV_QUELLE,
+// uVorWert and uVorText (snapshot of the derivation for the report). UV_QUELLE and the field definitions
+// live in 06e-ea.js because the catalogue definitions there are built when the script loads.
+// ======================================================================
+const UV_SRC = {
+  B1: { ref: 'BAnz AT 04.12.2020 B1', name: 'Datenaufnahmeregeln Wohngebäudebestand' },
+  B2: { ref: 'BAnz AT 04.12.2020 B2', name: 'Datenaufnahmeregeln Nichtwohngebäudebestand' },
+};
+// building age classes: Tabelle 2 (opaque) and Tabelle 3 (windows)
+const UV_BAK = [[1918, 'bis 1918'], [1948, '1919 bis 1948'], [1957, '1949 bis 1957'], [1968, '1958 bis 1968'], [1978, '1969 bis 1978'],
+  [1983, '1979 bis 1983'], [1994, '1984 bis 1994'], [2001, '1995 bis 2001'], [Infinity, 'ab 2002']];
+const UV_BAK_F = [[1978, 'bis 1978'], [1983, '1979 bis 1983'], [1994, '1984 bis 1994'], [2001, '1995 bis 2001'], [Infinity, 'ab 2002']];
+const UV_GRP = {
+  dach: 'Dach (auch Wände zwischen beheiztem und unbeheiztem Dachgeschoss)',
+  ogd: 'Oberste Geschossdecke (auch Geschossdecke nach unten gegen Außenluft, z. B. über Durchfahrten)',
+  awm: 'Außenwand massive Konstruktion (auch Wände zum Erdreich oder zu unbeheizten (Keller-)Räumen)',
+  awh: 'Außenwand Holzkonstruktion (Fachwerk, Fertighaus oder ähnlich)',
+  ku: 'Sonstige Bauteile gegen Erdreich oder zu unbeheizten (Keller-)Räumen',
+  rk: 'Rollladenkasten',
+  tuer: 'Türen',
+  fe: 'Fenster, Fenstertüren',
+};
+// Tabelle 2 – g: group, sub: part of the group, s: short text for the selection, l: text of the table,
+// v: values per age class (B1 and B2 equal unless vB2 is given), only: row exists only in that table, all: one value for all classes
+const UV_OPAK = [
+  { id: 'dach-m', g: 'dach', s: 'massive Konstruktion', l: 'Massive Konstruktion', v: [2.1, 2.1, 2.1, 1.3, 1.3, 0.60, 0.40, 0.30, 0.20] },
+  { id: 'dach-h', g: 'dach', s: 'Holzkonstruktion', l: 'Holzkonstruktion', v: [2.6, 1.4, 1.4, 1.4, 0.80, 0.70, 0.50, 0.30, 0.20] },
+  { id: 'ogd-m', g: 'ogd', s: 'massive Decke', l: 'Massive Decke', v: [2.1, 2.1, 2.1, 2.1, 0.60, 0.60, 0.30, 0.30, 0.20] },
+  { id: 'ogd-h', g: 'ogd', s: 'Holzbalkendecke', l: 'Holzbalkendecke', v: [1.0, 1.0, 0.80, 0.70, 0.60, 0.40, 0.30, 0.30, 0.20] },
+  { id: 'awm-2o', g: 'awm', s: 'zweischalig ohne Dämmschicht', l: 'Zweischalige Wandaufbauten ohne Dämmschicht', v: [1.3, 1.3, 1.3, 1.4, 1.0, 0.80, 0.60, 0.50, 0.40] },
+  { id: 'awm-2m', g: 'awm', s: 'zweischalig mit Dämmschicht', l: 'Zweischalige Wandaufbauten mit Dämmschicht', v: [null, null, 1.0, 0.90, 0.90, 0.70, 0.50, 0.50, 0.40] },
+  { id: 'awm-v20', g: 'awm', s: 'Vollziegel, dichter Naturstein, Kalksandstein, Bimsbetonvollstein o. ä. – bis 20 cm',
+    l: 'Massivwand aus Vollziegeln, wenig oder nicht porösem Naturstein, Kalksandstein, Bimsbetonvollsteinen oder vergleichbaren Materialien bis 20 cm Wandstärke (gegebenenfalls einschließlich Putz)', v: [2.8, 2.8, 2.8, null, null, null, null, null, null] },
+  { id: 'awm-v30', g: 'awm', s: 'Vollziegel, dichter Naturstein, Kalksandstein, Bimsbetonvollstein o. ä. – 20 bis 30 cm',
+    l: 'Massivwand aus Vollziegeln, wenig oder nicht porösem Naturstein, Kalksandstein, Bimsbetonvollsteinen oder vergleichbaren Materialien, 20 bis 30 cm Wandstärke (gegebenenfalls einschließlich Putz)', v: [1.8, 1.8, 1.8, null, null, null, null, null, null] },
+  { id: 'awm-v99', g: 'awm', s: 'Vollziegel, dichter Naturstein, Kalksandstein, Bimsbetonvollstein o. ä. – über 30 cm',
+    l: 'Massivwand aus Vollziegeln, wenig oder nicht porösem Naturstein, Kalksandstein, Bimsbetonvollsteinen oder vergleichbaren Materialien, über 30 cm Wandstärke (gegebenenfalls einschließlich Putz)', v: [1.5, 1.5, 1.5, null, null, null, null, null, null] },
+  { id: 'awm-hlz', g: 'awm', s: 'Hochlochziegel, Bimsbeton-Hohlstein o. ä. (porös, stark gelocht)',
+    l: 'Massivwand aus Hochlochziegeln, Bimsbeton-Hohlsteinen oder vergleichbaren porösen oder stark gelochten Materialien', v: [1.4, 1.4, 1.4, 1.4, 1.0, 0.80, 0.60, 0.50, 0.40] },
+  { id: 'awm-s20', g: 'awm', s: 'sonstige massive Wand – bis 20 cm über alle Schichten', l: 'Sonstige massive Wandaufbauten bis 20 cm Wandstärke über alle Schichten', v: [3.0, 3.0, 3.0, 1.4, 1.0, 0.80, 0.70, 0.70, 0.40] },
+  { id: 'awm-s99', g: 'awm', s: 'sonstige Wand – über 20 cm über alle Schichten', l: 'Sonstige Wandaufbauten über 20 cm Wandstärke über alle Schichten, gegebenenfalls mit ursprünglicher Dämmung', v: [2.2, 2.2, 2.2, 1.4, 1.0, 0.80, 0.60, 0.50, 0.40] },
+  { id: 'awh-holz', g: 'awh', s: 'Massivholz, Holzrahmen oder Holztafel mit dämmender Füllung', l: 'Massivholzwand (z. B. Blockhaus), Holzrahmen oder Holztafelwand mit dämmender Füllung', v: [0.50, 0.50, 0.50, 0.50, 0.50, 0.50, 0.40, 0.40, 0.30] },
+  { id: 'awh-fwl', g: 'awh', s: 'Fachwerk mit Lehm-/Lehmziegelausfachung – bis 25 cm', l: 'Fachwerkwand mit Lehm-/Lehmziegelausfachung bis 25 cm Wandstärke einschließlich Putz', v: [1.5, 1.5, 1.5, null, null, null, null, null, null] },
+  { id: 'awh-fwz', g: 'awh', s: 'Fachwerk mit Vollziegel- oder Natursteinausfachung – bis 25 cm', l: 'Fachwerkwand mit Vollziegel oder massiver Natursteinausfachung bis 25 cm Wandstärke einschließlich Putz', v: [2.0, 2.0, 2.0, null, null, null, null, null, null] },
+  { id: 'awh-s', g: 'awh', s: 'sonstige Holzkonstruktion', l: 'Sonstige Holzkonstruktion', v: [2.0, 2.0, 1.5, 1.4, 0.60, 0.50, 0.40, 0.40, 0.30] },
+  { id: 'ku-kdb', g: 'ku', sub: 'kd', s: 'Kellerdecke Stahlbeton massiv', l: 'Kellerdecke Stahlbeton massiv', v: [1.6, 1.6, 2.3, 1.0, 1.0, 0.80, 0.60, 0.60, 0.50] },
+  { id: 'ku-kdh', g: 'ku', sub: 'kd', s: 'Kellerdecke als Holzbalkendecke', l: 'Kellerdecke als Holzbalkendecke', v: [1.0, 1.0, 1.0, 0.80, 0.60, 0.60, 0.40, 0.40, 0.40] },
+  { id: 'ku-kdz', g: 'ku', sub: 'kd', s: 'Kellerdecke als Ziegel- oder Hohlsteinkonstruktion', l: 'Kellerdecke als Ziegel- oder Hohlsteinkonstruktion', v: [1.2, 1.2, 1.5, 1.0, 1.0, 0.80, 0.60, 0.60, 0.50] },
+  { id: 'ku-bpb', g: 'ku', sub: 'bp', s: 'Boden gegen Erdreich, Stahlbeton massiv', l: 'Boden gegen Erdreich, Stahlbeton massiv', v: [1.6, 1.6, 2.3, 1.2, 1.2, 0.80, 0.60, 0.60, 0.50] },
+  { id: 'ku-bpz', g: 'ku', sub: 'bp', s: 'Boden gegen Erdreich als Ziegel- oder Holzkonstruktion', l: 'Boden gegen Erdreich als Ziegel- oder Holzkonstruktion', lB2: 'Boden gegen Erdreich als Ziegel- oder Hohlsteinkonstruktion',
+    v: [1.2, 1.2, 1.5, 1.0, 1.0, 0.80, 0.60, 0.60, null], vB2: [1.2, 1.2, 1.5, 1.0, 1.0, 0.80, 0.60, 0.60, 0.50] },
+  { id: 'ku-bph', g: 'ku', sub: 'bp', s: 'Boden gegen Erdreich/Hohlraum als Holzkonstruktion', l: 'Boden gegen Erdreich/Hohlraum als Holzkonstruktion',
+    v: [1.8, 1.8, 1.0, 0.80, 0.60, 0.60, 0.40, 0.40, null], vB2: [1.8, 1.8, 1.0, 0.80, 0.60, 0.60, 0.40, 0.40, 0.50] },
+  { id: 'ku-tg', g: 'ku', sub: 'kd', only: 'B2', s: 'Decke gegen Tiefgarage massiv', l: 'Decke gegen Tiefgarage massiv', v: [null, null, 4.1, 4.1, 4.1, 1.4, 1.2, 0.40, 0.40] },
+  { id: 'rk-o', g: 'rk', s: 'ungedämmt', l: 'Ungedämmt', v: [3.6, 3.6, 3.6, 3.6, 3.6, 3.6, 3.6, null, null] },
+  { id: 'rk-m', g: 'rk', s: 'gedämmt', l: 'Gedämmt', v: [2.2, 2.2, 2.2, 1.8, 1.8, 1.8, 1.5, 1.4, 0.85] },
+  { id: 'tuer-m', g: 'tuer', s: 'im Wesentlichen aus Metall', l: 'Im Wesentlichen aus Metall', all: 4.0 },
+  { id: 'tuer-h', g: 'tuer', s: 'im Wesentlichen aus Holz, Holzwerkstoffen oder Kunststoff', l: 'Im Wesentlichen aus Holz, Holzwerkstoffen oder Kunststoff', all: 2.9 },
+];
+// Tabelle 3 – UW, Ug and glazing per age class (equal in B1 and B2)
+const UV_FEN = [
+  { id: 'fe-h1', g: 'fe', s: 'Holzfenster, einfach verglast', l: 'Holzfenster, einfach verglast', v: [5.0, null, null, null, null], ug: [5.8, null, null, null, null], glas: ['einfach', null, null, null, null] },
+  { id: 'fe-h2', g: 'fe', s: 'Holzfenster, zwei Scheiben (Isolierverglasung, Kasten- oder Verbundfenster)', l: 'Holzfenster, zwei Scheiben (Isolierverglasung, Kastenfenster oder Verbundfenster)',
+    v: [2.7, 2.7, 2.7, 1.6, 1.5], ug: [2.9, 2.9, 2.9, 1.4, 1.2], glas: ['zweifach', 'zweifach', 'zweifach', 'MSIV 2', 'MSIV 2'] },
+  { id: 'fe-k', g: 'fe', s: 'Kunststofffenster, Isolierverglasung', l: 'Kunststofffenster, Isolierverglasung',
+    v: [3.0, 3.0, 3.0, 1.9, 1.5], ug: [2.9, 2.9, 2.9, 1.4, 1.2], glas: ['zweifach', 'zweifach', 'zweifach', 'MSIV 2', 'MSIV 2'] },
+  { id: 'fe-a', g: 'fe', s: 'Aluminium- oder Stahlfenster, Isolierverglasung', l: 'Aluminium- oder Stahlfenster, Isolierverglasung',
+    v: [4.3, 4.3, 3.2, 1.9, 1.5], ug: [2.9, 2.9, 2.9, 1.4, 1.2], glas: ['zweifach', 'zweifach', 'zweifach', 'MSIV 2', 'MSIV 2'] },
+];
+const UV_ROWS = new Map([...UV_OPAK, ...UV_FEN].map((r) => [r.id, r]));
+// which table rows fit a catalogue item (kind and position); [] = no flat-rate values (inner components)
+const UV_KIND = {
+  aw: () => ['awm', 'awh'],
+  kw: () => ['awm', 'awh'],
+  dach: (f) => ({ 'Steildach / Dachschräge': ['dach'], Flachdach: ['dach'], 'Oberste Geschossdecke': ['ogd'], 'Decke gegen unbeheizten Dachraum': ['ogd'] })[f.lage] || ['dach', 'ogd'],
+  boden: (f) => ({ Kellerdecke: ['ku:kd'], 'Bodenplatte gegen Erdreich': ['ku:bp'], 'Decke gegen Außenluft (Durchfahrt)': ['ogd'], 'Wand gegen Erdreich': ['awm', 'awh'],
+    'Wand / Decke gegen unbeheizten Raum': ['ku:kd', 'awm', 'awh'] })[f.lage] || ['ku', 'ogd', 'awm', 'awh'],
+  gd: (f) => (f.lage === 'zu unbeheiztem Raum' ? ['ku:kd', 'ogd'] : []),
+  fen: () => ['fe'],
+  tuer: () => ['tuer'],
+};
+function uvRows(kind, f, tab) {
+  const spec = (UV_KIND[kind] || (() => []))(f || {});
+  const out = [];
+  for (const s of spec) {
+    const [g, sub] = s.split(':');
+    for (const r of [...UV_OPAK, ...UV_FEN]) if (r.g === g && (!sub || r.sub === sub) && (!r.only || !tab || r.only === tab) && !out.includes(r)) out.push(r);
+  }
+  return out;
+}
+// table by building type (Heizlast: Gebäudeart)
+function uvTable() {
+  const a = hlVals('geb').gebArt || '';
+  if (a === 'Nichtwohngebäude') return { tab: 'B2' };
+  if (['Einfamilienhaus', 'Zweifamilienhaus', 'Mehrfamilienhaus'].includes(a)) return { tab: 'B1' };
+  return { err: a ? `Die Gebäudeart „${a}“ lässt sich keiner Tabelle zuordnen. Wähle unter „Gebäude und Randbedingungen“ Ein-, Zwei-, Mehrfamilienhaus oder Nichtwohngebäude.`
+    : 'Gebäudeart fehlt: Gib sie unter „Gebäude und Randbedingungen“ an (Wohn- oder Nichtwohngebäude), damit die passende Tabelle gewählt wird.' };
+}
+// building age: component year if given, else building year (heat load, else energy certificate)
+function uvYear(f) {
+  const ok = (v) => { const n = parseInt(String(v || '').trim(), 10); return n >= 1000 && n <= new Date().getFullYear() + 1 ? n : null; };
+  if (ok(f.baujahr)) return { y: ok(f.baujahr), from: 'Baujahr Bauteil' };
+  const g = ok(hlVals('geb').baujahr) || ok(eaVals('stamm').baujahr);
+  return g ? { y: g, from: 'Baujahr Gebäude' } : null;
+}
+const uvClass = (classes, y) => classes.findIndex(([to]) => y <= to);
+// official notation: values from 1 with one decimal, below 1 with two; corrected values always two decimals
+const uvFmt = (n, two) => n.toLocaleString('de-DE', { minimumFractionDigits: two || n < 1 ? 2 : 1, maximumFractionDigits: two || n < 1 ? 2 : 1 });
+const uvLam = (f) => {
+  const s = String(f.daemmLam || '');
+  if (s.startsWith('pauschal 0,04')) return { l: 0.04, how: 'pauschal' };
+  if (s.startsWith('pauschal 0,05')) return { l: 0.05, how: 'pauschal' };
+  if (s.startsWith('bekannt')) { const n = eaNum(f.daemmLamW); return n > 0 && n < 1 ? { l: n, how: 'bekannt' } : null; }
+  return null;
+};
+// suggestion for a catalogue item: { u, uStr, text, info[] } or { msg } (why there is none)
+function uvSuggest(kind, f) {
+  f = f || {};
+  const row = UV_ROWS.get(f.uTab);
+  if (!row) return { msg: 'Wähle die Konstruktion aus der Tabelle.' };
+  const t = uvTable();
+  if (t.err) return { msg: t.err };
+  if (row.only && row.only !== t.tab) return { msg: `Diese Zeile gibt es nur in der Tabelle für ${row.only === 'B2' ? 'Nichtwohngebäude' : 'Wohngebäude'}.` };
+  const src = UV_SRC[t.tab];
+  const label = (t.tab === 'B2' && row.lB2) || row.l;
+  const isFen = row.g === 'fe';
+  const head = `${src.ref} (${src.name}), Tabelle ${isFen ? 3 : 2}: ${UV_GRP[row.g]} – ${label}`;
+  const info = [];
+  let u0, bakText = '', yText = '';
+  if (row.all != null) u0 = row.all;
+  else {
+    const yr = uvYear(f);
+    if (!yr) return { msg: 'Baujahr fehlt: Gib das Baujahr des Gebäudes an (oder beim Bauteil, wenn es später eingebaut wurde).' };
+    const classes = isFen ? UV_BAK_F : UV_BAK;
+    const i = uvClass(classes, yr.y);
+    const vals = (t.tab === 'B2' && row.vB2) || row.v;
+    bakText = classes[i][1];
+    yText = `${yr.from} ${yr.y}`;
+    u0 = vals[i];
+    if (u0 == null) return { msg: `Für diese Konstruktion nennt die Tabelle in der Baualtersklasse ${bakText} (${yText}) keinen Wert.` };
+    if (isFen && row.ug[i] != null) info.push(`Laut Tabelle: Ug = ${uvFmt(row.ug[i])} W/(m²K), Verglasung ${row.glas[i]}.`);
+    if (kind === 'fen' && f.rollladen && f.rollladen !== 'kein Rollladenkasten' && f.rollGed) {
+      const rk = UV_ROWS.get(f.rollGed === 'Ja' ? 'rk-m' : 'rk-o');
+      const ri = uvClass(UV_BAK, yr.y);
+      const rv = rk.v[ri];
+      info.push(rv != null ? `Rollladenkasten ${f.rollGed === 'Ja' ? 'gedämmt' : 'ungedämmt'} (Tabelle 2, ${UV_BAK[ri][1]}): U = ${uvFmt(rv)} W/(m²K) – gilt für die Fläche des Kastens, nicht für das Fenster.`
+        : `Für den Rollladenkasten (${f.rollGed === 'Ja' ? 'gedämmt' : 'ungedämmt'}) nennt Tabelle 2 in der Baualtersklasse ${UV_BAK[ri][1]} keinen Wert.`);
+    }
+  }
+  let text = `${head}; ${row.all != null ? 'ohne Staffelung nach Baualter' : `Baualtersklasse ${bakText} (${yText})`}: ${isFen ? 'UW' : 'U'} = ${uvFmt(u0)} W/(m²K)`;
+  let u = u0, two = false;
+  // correction for insulation added later (opaque components of Tabelle 2 only, not doors or roller shutter boxes)
+  const insul = !isFen && row.g !== 'tuer' && row.g !== 'rk' && f.daemm === 'Ja';
+  if (insul) {
+    const d = eaNum(f.daemmCm);
+    if (!(d > 0)) return { msg: 'Das Bauteil ist nachträglich gedämmt: Gib die Dämmstärke an, damit der Pauschalwert korrigiert werden kann.' };
+    const lam = uvLam(f);
+    if (!lam) return { msg: 'Das Bauteil ist nachträglich gedämmt: Wähle die Wärmeleitfähigkeit der Dämmung (pauschal 0,04 oder 0,05, oder den bekannten Wert).' };
+    u = 1 / (1 / u0 + d / 100 / lam.l);
+    two = true;
+    text += `; nachträgliche Dämmung ${eaFmt(d, 1)} cm, Wärmeleitfähigkeit ${eaFmt(lam.l, 3)} W/(mK)${lam.how === 'pauschal' ? ' (pauschaler Ansatz der Bekanntmachung)' : ''}: U = 1 / (1/${uvFmt(u0)} + ${eaFmt(d / 100, 3)}/${eaFmt(lam.l, 3)}) = ${uvFmt(u, true)} W/(m²K)`;
+  }
+  const uStr = uvFmt(u, two);
+  return { u: eaNum(uStr), uStr, text: text + '.', info };
+}
+// text for the report: the derivation saved when the value was taken over
+function uvReportText(vals) {
+  if (vals.uQuelle !== UV_QUELLE || !vals.uVorText) return '';
+  const dev = vals.uVorWert && eaNum(vals.u) !== eaNum(vals.uVorWert) ? ` Abweichend davon ist U = ${vals.u || '–'} W/(m²K) eingetragen.` : '';
+  return vals.uVorText + dev;
+}
+// box in the catalogue item (heat load only): table row, suggestion with derivation, take-over button
+function uvBox(id, f, store, ro) {
+  const kind = () => eaDoc(id)?.kind;
+  const vals = () => store.vals(id);
+  const sel = h('select', { disabled: ro });
+  let sig = '';
+  sel.addEventListener('change', () => store.set(id, 'uTab', sel.value));
+  const val = h('b', { class: 'uv-val' });
+  const take = btn('Übernehmen', { sm: true, kind: 'primary', disabled: ro, onClick: async () => {
+    const v = vals();
+    const s = uvSuggest(kind(), v);
+    if (!s.uStr) return;
+    if (v.u && eaNum(v.u) !== s.u && v.uQuelle !== UV_QUELLE
+      && !(await confirmBox('Vorhandenen U-Wert ersetzen?', `Eingetragen ist U = ${v.u} W/(m²K)${v.uQuelle ? ` (Quelle: ${v.uQuelle})` : ''}. Der Pauschalwert ${s.uStr} ersetzt ihn.`, 'Ersetzen'))) return;
+    eaSet(id, { f: { u: s.uStr, uQuelle: UV_QUELLE, uVorWert: s.uStr, uVorText: s.text } });
+    toast('Pauschalwert übernommen.', 'ok');
+  } });
+  const how = h('div', { class: 'small muted uv-how' });
+  const extra = h('div', { class: 'small muted uv-info' });
+  const state = h('div', { class: 'small uv-state' });
+  const msg = h('div', { class: 'small muted uv-msg' });
+  const res = h('div', { class: 'uv-res' }, h('div', { class: 'row uv-top' }, val, take), how, extra);
+  const el = h('div', { class: 'uv-box' }, sel, msg, res, state);
+  const update = () => {
+    const v = vals();
+    const t = uvTable();
+    const rows = uvRows(kind(), v, t.tab);
+    const cur = UV_ROWS.get(v.uTab);
+    const list = [...rows];
+    if (cur && !list.includes(cur)) list.push(cur);
+    const s2 = list.map((r) => r.id).join('|') + '#' + (t.tab || '');
+    if (s2 !== sig) {
+      sig = s2;
+      const groups = [];
+      for (const r of list) { let gr = groups.find((x) => x.g === r.g); if (!gr) groups.push(gr = { g: r.g, rows: [] }); gr.rows.push(r); }
+      sel.replaceChildren(h('option', { value: '' }, '– Konstruktion laut Tabelle –'),
+        ...groups.map((gr) => h('optgroup', { label: UV_GRP[gr.g] }, gr.rows.map((r) => h('option', { value: r.id }, (t.tab === 'B2' && r.lB2 ? r.lB2 : r.s) + (rows.includes(r) ? '' : ' (passt nicht zur Lage)'))))));
+    }
+    if (document.activeElement !== sel && sel.value !== (v.uTab || '')) sel.value = v.uTab || '';
+    const s = uvSuggest(kind(), v);
+    msg.textContent = s.msg || '';
+    msg.classList.toggle('hidden', !s.msg);
+    res.classList.toggle('hidden', !s.uStr);
+    if (s.uStr) {
+      val.textContent = `Vorschlag: ${kind() === 'fen' ? 'UW' : 'U'} = ${s.uStr} W/(m²K)`;
+      how.textContent = s.text;
+      extra.replaceChildren(...s.info.map((x) => h('div', null, x)));
+    }
+    // state of a value taken over earlier
+    let st = '', warn = false;
+    if (v.uQuelle === UV_QUELLE) {
+      if (v.uVorWert && eaNum(v.u) !== eaNum(v.uVorWert)) { st = `Eingetragen ist U = ${v.u || '–'}, übernommen war ${v.uVorWert}. Passe die Quelle an oder übernimm den Vorschlag erneut.`; warn = true; }
+      else if (s.uStr && s.u !== eaNum(v.u)) { st = `Die Angaben haben sich geändert: Der Vorschlag ist jetzt ${s.uStr} statt ${v.u}. Erneut übernehmen?`; warn = true; }
+      else if (s.uStr) st = 'Übernommen.';
+      else { st = `Übernommen war ${v.uVorWert || v.u}; zu den jetzigen Angaben gibt es keinen Vorschlag.`; warn = true; }
+    }
+    state.textContent = st;
+    state.classList.toggle('hidden', !st);
+    state.classList.toggle('uv-warn', warn);
+    state.classList.toggle('uv-ok', !!st && !warn);
+    take.classList.toggle('hidden', !!st && !warn);
+  };
+  return { el, update };
+}
+
+// ======================================================================
 // Heizlast: data for a room-by-room heat load calculation (DIN EN 12831-1 with DIN/TS 12831-1).
 // The calculation itself runs in the user's software; the app records the data and adds a rough
-// estimate per room as a check (only from entered values, nothing is suggested).
+// estimate per room as a check (only from entered values). The only suggestions are flat-rate U-values
+// from the official Datenaufnahmeregeln (06e1-uwert.js), written to a component only on request.
 // Data: projects/{pid}/hl/{id} – 'geb' (building, boundary conditions, documents), 'cfg' (counters),
 // items kind 'ne' (Nutzungseinheit), 'fl' (Umschließungsfläche of a room), 'hf' (Heizfläche of a room,
 // fixed number) and one document per room ('room-' + roomId). The component catalogue is shared with
@@ -7069,10 +7484,10 @@ const HL_F = {
     { k: 'tint', t: 'num', l: 'Norm-Innentemperatur θint', u: '°C', hint: 'wird nach Raumart vorbelegt, änderbar' },
     { k: 'beheizt', t: 'yn', l: 'Beheizt' },
     { k: 'ne', t: 'pick', kind: 'ne', l: 'Nutzungseinheit', show: () => hlItems('ne').length > 0 },
-    { k: 'hoehe', t: 'num', l: 'Lichte Raumhöhe', u: 'm', hint: 'bei Dachschräge die mittlere lichte Höhe' },
-    { k: 'schraege', t: 'yn', l: 'Dachschräge' },
-    { k: 'knie', t: 'num', l: 'Kniestockhöhe', u: 'm', show: (f) => f.schraege === 'Ja' },
-    { k: 'first', t: 'num', l: 'Höhe am höchsten Punkt', u: 'm', show: (f) => f.schraege === 'Ja' },
+    { k: 'hoehe', t: 'num', l: 'Lichte Raumhöhe', u: 'm', hint: 'bei Dachschräge die mittlere lichte Höhe', show: (f) => !f.geo },
+    { k: 'schraege', t: 'yn', l: 'Dachschräge', show: (f) => !f.geo },
+    { k: 'knie', t: 'num', l: 'Kniestockhöhe', u: 'm', show: (f) => !f.geo && f.schraege === 'Ja' },
+    { k: 'first', t: 'num', l: 'Höhe am höchsten Punkt', u: 'm', show: (f) => !f.geo && f.schraege === 'Ja' },
     { k: 'decke', t: 'yn', l: 'Abgehängte Decke' },
     { k: 'abhang', t: 'num', l: 'Abhanghöhe', u: 'm', show: (f) => f.decke === 'Ja' },
     { k: 'lueft', t: 'sel', l: 'Lüftung', o: HL_O.lueftRaum },
@@ -7249,8 +7664,8 @@ function hlCalc(roomId) {
     const lab = eaLabel(it);
     const A = hlNetArea(row);
     if (A == null) { miss.push(lab + ': Maße'); continue; }
-    const U = eaNum(it.f?.u);
-    if (U == null) { miss.push(lab + ': U-Wert'); continue; }
+    const U = eaNum(x.u) ?? eaNum(it.f?.u);
+    if (U == null) { miss.push(lab + (x.gk?.startsWith('n:') ? ' Nische' : '') + ': U-Wert'); continue; }
     if (ti == null || te == null || ti <= te) continue;
     let fk = null, wb = false;
     if (x.grenzt === 'aussen') { fk = 1; wb = true; }
@@ -7268,9 +7683,10 @@ function hlCalc(roomId) {
     ht += A * (U + (wb ? dU : 0)) * fk;
   }
   const area = eaNum(r?.flaeche), hh = eaNum(f.hoehe);
-  const V = area != null && hh != null ? area * hh : null;
+  const gc = f.geo ? geoCompute(f.geo) : null;
+  const V = gc?.ok ? gc.vol : area != null && hh != null ? area * hh : null;
   const n = eaNum(f.n) ?? eaNum(g.n);
-  if (V == null) miss.push(area == null ? 'Fläche (Raumdaten)' : 'Raumhöhe');
+  if (V == null) miss.push(f.geo ? 'Raummodell unvollständig' : area == null ? 'Fläche (Raumdaten)' : 'Raumhöhe');
   if (n == null) miss.push('Luftwechsel n');
   const hfs = hlItems('hf', roomId);
   const hfW = hfs.length && hfs.every((x) => eaNum(x.f?.leistung) != null) ? hfs.reduce((s, x) => s + eaNum(x.f.leistung), 0) : null;
@@ -7294,7 +7710,7 @@ function hlRoomState(roomId) {
   const has = (k) => f[k] != null && f[k] !== '';
   const fl = hlItems('fl', roomId), hf = hlItems('hf', roomId);
   const main = ['raumart', 'tint', 'beheizt', 'hoehe'];
-  const n = main.filter(has).length;
+  const n = main.filter((k) => has(k) || (k === 'hoehe' && !!f.geo)).length;
   if (!n && !fl.length && !hf.length) return 'offen';
   if (f.beheizt === 'Nein' && has('raumart') && has('tint')) return 'voll';
   const ok = n === main.length && fl.length > 0 && fl.every((x) => x.f?.bt && x.f?.grenzt && hlGross(x.f || {}) != null) && (f.beheizt !== 'Ja' || hf.length > 0);
@@ -7343,7 +7759,7 @@ function renderHlGeb(host) {
   const nav = hScroll(h('div', { class: 'hz-nav ea-nav' }));
   inner.append(h('h1', null, 'Heizlast – Gebäude und Bauteile'),
     h('div', { class: 'muted', style: { margin: '6px 0 4px' } }, [proj.name, proj.objekt].filter(Boolean).join(' · ')),
-    h('div', { class: 'small muted' }, 'Grundlagen für die raumweise Heizlastberechnung nach DIN EN 12831-1 mit DIN/TS 12831-1. Gerechnet wird in deiner Software. Die App schlägt keine Werte vor und rechnet je Raum nur einen Überschlag zur Kontrolle.'),
+    h('div', { class: 'small muted' }, 'Grundlagen für die raumweise Heizlastberechnung nach DIN EN 12831-1 mit DIN/TS 12831-1. Gerechnet wird in deiner Software. Die App rechnet je Raum nur einen Überschlag zur Kontrolle. Werte schlägt sie nur auf Wunsch vor: Pauschal-U-Werte aus den amtlichen Datenaufnahmeregeln, beim Bauteil zum Übernehmen.'),
     nav);
   const st = { store: HL_STORE };
   const fg = eaForm('geb', HL_F.geb, { ...st, title: () => 'Gebäude' });
@@ -7548,13 +7964,15 @@ class HlRoomPanel {
     const actions = h('div', { class: 'panel-actions' },
       btn('Raumdaten', { icon: 'edit', sm: true, onClick: () => this.a.editMeta() }),
       this.a.noShape ? null : btn('Form', { icon: 'shape', sm: true, onClick: () => RoomPanel.prototype.shapeMenu.call(this) }),
+      btn('Raummodell', { icon: 'box', sm: true, title: 'Grundriss, Höhe, Dachschrägen, Fenster und Türen – Flächen und 3D', onClick: () => geoOpen(this.roomId) }),
       h('div', { class: 'grow' }),
       btn('Übernehmen', { icon: 'copy', sm: true, title: 'Raumangaben vom zuletzt erfassten Raum übernehmen', onClick: () => this.copyLast() }),
       btn('Nächster', { icon: 'next', sm: true, title: 'Nächster nicht vollständig erfasster Raum', onClick: () => this.a.next() }));
     this.info = h('div', { class: 'ea-rinfo' });
     this.form = eaForm(this.docId, HL_F.room, { store: HL_STORE, title: () => { const x = this.room(); return x ? roomTitle(x) : ''; } });
     this.flList = h('div');
-    this.flEmpty = h('div', { class: 'small muted' }, 'Noch keine Flächen. Je Außenwand, Fenster, Decke, Boden und Wand zu kälteren Räumen eine Zeile anlegen.');
+    this.flEmpty = h('div', { class: 'small muted' }, 'Noch keine Flächen. Lege ein Raummodell an – dann rechnet die App die Flächen – oder je Außenwand, Fenster, Decke, Boden und Wand zu kälteren Räumen eine Zeile.');
+    this.geoBox = h('div', { class: 'hl-geo' });
     this.hfList = h('div', { class: 'hz-items' });
     this.hfEmpty = h('div', { class: 'small muted' }, 'Noch keine Heizfläche erfasst.');
     this.calcBox = h('div', { class: 'hl-calc' });
@@ -7565,7 +7983,7 @@ class HlRoomPanel {
     const body = h('div', { class: 'panel-body' },
       h('div', { class: 'psec' }, this.info),
       h('div', { class: 'psec' }, h('div', { class: 'h' }, icon('thermo'), 'Raum', h('span', { class: 'grow' }), this.state), this.form.el),
-      sec('layers', 'Umschließungsflächen', this.flEmpty, this.flList,
+      sec('layers', 'Umschließungsflächen', this.geoBox, this.flEmpty, this.flList,
         h('div', { class: 'row', style: { marginTop: '8px' } }, btn('Fläche hinzufügen', { icon: 'plus', sm: true, disabled: ro, onClick: () => { hlAddItem('fl', { room: this.roomId }, {}); this.refresh(); } }))),
       sec('flame', 'Heizflächen', this.hfEmpty, this.hfList,
         h('div', { class: 'row', style: { marginTop: '8px' } }, btn('Heizfläche hinzufügen', { icon: 'plus', sm: true, disabled: ro, onClick: () => { const id = hlAddItem('hf', { room: this.roomId, no: hlNextItemNo('hf') }, {}); if (id) { this.open.add(id); this.refresh(); } } }))),
@@ -7599,21 +8017,33 @@ class HlRoomPanel {
     this.sub.textContent = roomSub(r) || (r.planId ? 'Gebäudeteil / Stockwerk über „Raumdaten“ ergänzen' : 'Raum ohne Plan – Angaben über „Raumdaten“');
     const f = hlVals(this.docId);
     const a = eaNum(r.flaeche), hh = eaNum(f.hoehe);
+    const gc = f.geo ? geoCompute(f.geo) : null;
     this.info.replaceChildren(
       h('div', { class: 'ea-kv' }, h('span', null, 'Fläche'), h('b', null, a ? eaFmt(a) + ' m²' : '–')),
-      h('div', { class: 'ea-kv' }, h('span', null, 'Volumen (lichte Höhe)'), h('b', null, a && hh ? eaFmt(a * hh, 1) + ' m³' : '–')),
+      gc ? h('div', { class: 'ea-kv' }, h('span', null, 'Volumen (Raummodell)'), h('b', null, gc.ok ? eaFmt(gc.vol, 1) + ' m³' : 'unvollständig'))
+        : h('div', { class: 'ea-kv' }, h('span', null, 'Volumen (lichte Höhe)'), h('b', null, a && hh ? eaFmt(a * hh, 1) + ' m³' : '–')),
       h('div', { class: 'small muted', style: { gridColumn: '1/-1' } }, 'Raum-Nr. und Fläche gelten für alle Reiter – ändern über „Raumdaten“.'));
     const stt = hlRoomState(this.roomId);
     this.state.textContent = { offen: 'offen', teil: 'teilweise', voll: 'erfasst' }[stt];
     this.state.className = 'badge ea-st-' + stt;
     this.form.update();
+    // room model
+    const ro = RT.canWrite === false;
+    if (f.geo) {
+      this.geoBox.replaceChildren(h('div', { class: 'hl-geoh' }, h('div', { class: 'grow' }, h('b', null, 'Raummodell'),
+        h('div', { class: 'small muted' }, gc.ok ? `${eaFmt(gc.floor.area)} m² · ${eaFmt(gc.vol, 1)} m³ · ${(gc.warn.length ? gc.warn[0] : 'Flächen werden aus dem Modell gerechnet.')}` : gc.err[0] + ' Die Flächen bleiben auf dem letzten vollständigen Stand.')),
+        btn('Öffnen', { icon: 'box', sm: true, kind: 'primary', onClick: () => geoOpen(this.roomId) })));
+    } else {
+      this.geoBox.replaceChildren(h('div', { class: 'hl-geoh' }, h('div', { class: 'grow small muted' }, 'Grundriss, Höhe, Dachschrägen, Fenster und Türen eingeben – die App rechnet die Flächen und zeigt den Raum in 3D.'),
+        btn('Raummodell anlegen', { icon: 'box', sm: true, disabled: ro, onClick: () => geoOpen(this.roomId) })));
+    }
     // surfaces
     const fls = hlItems('fl', this.roomId);
     const s1 = fls.map((x) => x.id).join('|');
     if (s1 !== this.flSig) {
       this.flSig = s1;
       for (const id of [...this.flRows.keys()]) if (!fls.some((x) => x.id === id)) this.flRows.delete(id);
-      this.flList.replaceChildren(...fls.map((x) => { if (!this.flRows.has(x.id)) this.flRows.set(x.id, hlFlRow(x.id, this.roomId)); return this.flRows.get(x.id).el; }));
+      this.flList.replaceChildren(...fls.map((x) => { if (!this.flRows.has(x.id)) this.flRows.set(x.id, x.src === 'geo' ? hlGeoFlRow(x.id, this.roomId) : hlFlRow(x.id, this.roomId)); return this.flRows.get(x.id).el; }));
     }
     this.flEmpty.classList.toggle('hidden', fls.length > 0);
     for (const row of this.flRows.values()) row.update();
@@ -7645,6 +8075,31 @@ class HlRoomPanel {
     const d = hlDoc(this.docId);
     this.meta.textContent = d?.updatedAt ? 'Heizlast-Daten zuletzt geändert ' + fmtDateTime(d.updatedAt) : '';
   }
+}
+// a surface generated by the room model: shown, changed only in the model
+function hlGeoFlRow(id, roomId) {
+  const el = h('button', { type: 'button', class: 'hl-gfl', onclick: (e) => {
+    if (!tapBegan(e, e.currentTarget)) return;
+    const x = hlDoc(id);
+    const k = String(x?.gk || '');
+    const geo = hlVals(hlRoomDocId(roomId)).geo;
+    const w = (geo?.walls || []).find((w2) => k.slice(2) === w2.id || [...(w2.ops || []), ...(w2.ni || []), ...(w2.sl?.ops || [])].some((o) => o.id === k.slice(2)));
+    geoOpen(roomId, w ? { sel: w.id, view: 'wall' } : {});
+  } });
+  const update = () => {
+    const x = hlDoc(id);
+    if (!x) return;
+    const f = x.f || {}, it = eaDoc(f.bt);
+    const na = hlNetArea(x);
+    const sub = !!f.wand;
+    el.classList.toggle('sub', sub);
+    el.classList.toggle('incomplete', !f.bt || !f.grenzt);
+    el.replaceChildren(h('b', null, geoFlLabel(x)),
+      h('span', { class: 'grow' }, [it ? eaLabel(it) + (eaSum(it) ? ' – ' + eaSum(it).split(' · ')[0] : '') : 'Bauteil fehlt', f.grenzt ? (HL_O.grenzt.find(([k2]) => k2 === f.grenzt) || [])[1] : 'grenzt an fehlt', f.ori && f.ori !== 'horizontal' ? f.ori : ''].filter(Boolean).join(' · ')),
+      h('span', { class: 'num' }, na != null ? eaFmt(na) + ' m²' : '–'));
+  };
+  update();
+  return { el, update };
 }
 // one surface of a room: component, where it borders, orientation and size
 function hlFlRow(id, roomId) {
@@ -7766,6 +8221,1452 @@ function hlHfCard(id, open) {
   };
   update();
   return { el: card, update };
+}
+
+// ======================================================================
+// Heizlast: room model (Raummodell). A room is a chain of straight walls (length and direction), a
+// room height and roof slopes over single walls; openings and radiator niches sit in their wall.
+// From this the app computes every enclosing surface, the floor area and the volume, and writes the
+// surfaces of the room ("aus Raummodell") so the rough estimate and the report use them.
+// Interior dimensions (Innenmaße). Model coordinates: metres, x to the right, y up (plan y flipped).
+// Stored in the heat load room document as f.geo (geoNorm keeps the key set stable, because document
+// updates merge objects key by key); generated surfaces are 'fl' items with src 'geo' and a key gk.
+// Roof: at every point of the floor the ceiling is the lowest of the slope planes and the flat ceiling
+// (or the ridge height) – the same rule gives mono-pitch, gable and hipped roofs with hips and valleys.
+// ======================================================================
+const GEO_DEG = Math.PI / 180;
+const geoN = (v) => eaNum(v);
+const geoFix = (n, d = 2) => (n == null || !Number.isFinite(n) ? '' : n.toFixed(d).replace('.', ','));
+const geoNormDeg = (d) => { let x = ((d % 360) + 360) % 360; if (x > 180) x -= 360; return Math.abs(x) < 1e-9 ? 0 : x; };
+const geoSide = (x) => ({ bt: x?.bt || '', gr: x?.gr || '', nb: x?.nb || '', tn: x?.tn || '' });
+const geoOp = (o) => ({ id: o?.id || uid('o'), bt: o?.bt || '', w: o?.w || '', h: o?.h || '', n: o?.n || '' });
+const geoNi = (o) => ({ id: o?.id || uid('n'), w: o?.w || '', h: o?.h || '', n: o?.n || '', u: o?.u || '', uq: o?.uq || '' });
+function geoNorm(m) {
+  m = m || {};
+  return {
+    v: 1, src: m.src === 'plan' ? 'plan' : 'hand', h: m.h || '', top: m.top === 'ridge' ? 'ridge' : 'flat',
+    north: Number.isFinite(m.north) ? m.north : null,
+    pl: m.pl && m.pl.planId ? { planId: m.pl.planId, page: m.pl.page || 0, u0: +m.pl.u0 || 0, v0: +m.pl.v0 || 0, k: +m.pl.k || 0 } : null,
+    walls: (m.walls || []).map((w) => ({
+      id: w.id || uid('w'), len: w.len || '', dir: Number.isFinite(w.dir) ? w.dir : 0, ...geoSide(w),
+      sl: w.sl ? { kh: w.sl.kh || '', mode: w.sl.mode === 'depth' ? 'depth' : 'deg', deg: w.sl.deg || '', t: w.sl.t || '', ...geoSide(w.sl), ops: (w.sl.ops || []).map(geoOp) } : null,
+      ops: (w.ops || []).map(geoOp), ni: (w.ni || []).map(geoNi),
+    })),
+    floor: geoSide(m.floor), ceil: geoSide(m.ceil),
+  };
+}
+const geoLabel = (i) => 'W' + (i + 1);
+// corner points of the chain; gap = how far the last wall ends from the start
+function geoVerts(m) {
+  const pts = [[0, 0]], lens = [];
+  for (const w of m.walls) {
+    const L = geoN(w.len), p = pts[pts.length - 1], a = w.dir * GEO_DEG;
+    lens.push(L);
+    pts.push([p[0] + (L || 0) * Math.cos(a), p[1] + (L || 0) * Math.sin(a)]);
+  }
+  const end = pts.pop();
+  return { pts, lens, gap: Math.hypot(end[0], end[1]) };
+}
+// keep the part of a polygon where a·x + b·y + c <= 0
+function geoClip(poly, a, b, c) {
+  const out = [];
+  const f = (p) => a * p[0] + b * p[1] + c;
+  for (let i = 0; i < poly.length; i++) {
+    const p = poly[i], q = poly[(i + 1) % poly.length];
+    const fp = f(p), fq = f(q), pin = fp <= 1e-9, qin = fq <= 1e-9;
+    if (pin) out.push(p);
+    if (pin !== qin) { const t = fp / (fp - fq); out.push([p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])]); }
+  }
+  return out.length >= 3 ? out : [];
+}
+// signed area and centroid
+function geoStats(poly) {
+  let A = 0, cx = 0, cy = 0;
+  for (let i = 0; i < poly.length; i++) {
+    const [x0, y0] = poly[i], [x1, y1] = poly[(i + 1) % poly.length], cr = x0 * y1 - x1 * y0;
+    A += cr; cx += (x0 + x1) * cr; cy += (y0 + y1) * cr;
+  }
+  A /= 2;
+  return { A, cx: Math.abs(A) > 1e-12 ? cx / (6 * A) : 0, cy: Math.abs(A) > 1e-12 ? cy / (6 * A) : 0 };
+}
+// slope of one wall: knee height and tan of the pitch (from degrees or from the depth)
+function geoSlopeOf(sl, H) {
+  if (!sl) return null;
+  const kh = geoN(sl.kh);
+  let tan = null;
+  if (sl.mode === 'depth') { const t = geoN(sl.t); if (t > 0 && kh != null && H > kh) tan = (H - kh) / t; }
+  else { const d = geoN(sl.deg); if (d > 0 && d < 90) tan = Math.tan(d * GEO_DEG); }
+  return kh != null && kh >= 0 && tan != null ? { kh, tan, deg: Math.atan(tan) / GEO_DEG, depth: H > kh ? (H - kh) / tan : 0 } : { bad: true };
+}
+// everything the app needs from a model: surfaces with areas, faces for drawing, volume
+function geoCompute(model) {
+  const m = geoNorm(model);
+  const res = { ok: false, err: [], warn: [], m, segs: [], planes: [], ceil: null, floor: null, vol: 0, gap: 0 };
+  const n = m.walls.length;
+  if (n < 3) { res.err.push('Der Grundriss braucht mindestens drei Wände.'); return res; }
+  const { pts, lens, gap } = geoVerts(m);
+  const missing = m.walls.map((w, i) => (lens[i] > 0 ? null : geoLabel(i))).filter(Boolean);
+  if (missing.length) { res.err.push('Länge fehlt: ' + missing.join(', ')); return res; }
+  const H = geoN(m.h);
+  if (!(H > 0)) { res.err.push(m.top === 'ridge' ? 'Firsthöhe fehlt.' : 'Raumhöhe fehlt.'); return res; }
+  res.gap = gap;
+  if (gap > 0.01) res.warn.push(`Der Grundriss schließt nicht – es fehlen ${eaFmt(gap * 100, 0)} cm bis zum Anfang von W1.`);
+  let A2 = 0;
+  for (let i = 0; i < n; i++) { const [x0, y0] = pts[i], [x1, y1] = pts[(i + 1) % n]; A2 += x0 * y1 - x1 * y0; }
+  if (Math.abs(A2) < 1e-6) { res.err.push('Der Grundriss hat keine Fläche.'); return res; }
+  const ccw = A2 > 0;
+  const poly = ccw ? pts.slice() : pts.slice().reverse();
+  res.ccw = ccw; res.pts = pts; res.H = H;
+  // walls as segments with the room on the left (for a clockwise chain the segment runs backwards)
+  res.segs = m.walls.map((w, i) => {
+    const P = pts[i], Q = pts[(i + 1) % n], a = ccw ? P : Q, b = ccw ? Q : P;
+    const L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const u = L > 0 ? [(b[0] - a[0]) / L, (b[1] - a[1]) / L] : [1, 0];
+    return { w, i, label: geoLabel(i), a, b, L, u, mi: [-u[1], u[0]], no: [u[1], -u[0]], len: lens[i] };
+  });
+  // slope planes z = A·x + B·y + C
+  for (const s of res.segs) {
+    if (!s.w.sl) continue;
+    const so = geoSlopeOf(s.w.sl, H);
+    if (so.bad) { res.err.push(`${s.label}: Dachschräge unvollständig (Kniestock und Neigung oder Tiefe).`); continue; }
+    const A = so.tan * s.mi[0], B = so.tan * s.mi[1], C = so.kh - so.tan * (s.a[0] * s.mi[0] + s.a[1] * s.mi[1]);
+    res.planes.push({ s, ...so, A, B, C });
+  }
+  if (res.err.length) return res;
+  const zf = (pl, x, y) => pl.A * x + pl.B * y + pl.C;
+  const P = res.planes;
+  P.forEach((pj, j) => {
+    let r = poly;
+    for (let k = 0; k < P.length && r.length; k++) {
+      if (k === j) continue;
+      const a = pj.A - P[k].A, b = pj.B - P[k].B, c = pj.C - P[k].C;
+      if (Math.abs(a) < 1e-9 && Math.abs(b) < 1e-9 && Math.abs(c) < 1e-9) { if (k < j) r = []; continue; } // same plane: counted once
+      r = geoClip(r, a, b, c);
+    }
+    if (r.length) r = geoClip(r, pj.A, pj.B, pj.C - H);
+    const st = r.length ? geoStats(r) : { A: 0, cx: 0, cy: 0 };
+    pj.region = r;
+    pj.proj = Math.max(0, st.A);
+    pj.area = pj.proj * Math.sqrt(1 + pj.tan * pj.tan);
+    res.vol += st.A * zf(pj, st.cx, st.cy);
+  });
+  let fr = poly;
+  for (const pl of P) { if (!fr.length) break; fr = geoClip(fr, -pl.A, -pl.B, H - pl.C); }
+  const fst = fr.length ? geoStats(fr) : { A: 0 };
+  res.ceil = { area: Math.max(0, fst.A), region: fr };
+  res.vol += Math.max(0, fst.A) * H;
+  res.floor = { area: Math.abs(A2) / 2, poly };
+  // wall profiles: height of the ceiling along each wall
+  for (const s of res.segs) {
+    const lines = [{ al: H, be: 0 }, ...P.map((pl) => ({ al: zf(pl, s.a[0], s.a[1]), be: pl.A * s.u[0] + pl.B * s.u[1] }))];
+    const ts = [0, s.L];
+    for (let i = 0; i < lines.length; i++) {
+      for (let k = i + 1; k < lines.length; k++) {
+        const db = lines[i].be - lines[k].be;
+        if (Math.abs(db) < 1e-12) continue;
+        const t = (lines[k].al - lines[i].al) / db;
+        if (t > 1e-7 && t < s.L - 1e-7) ts.push(t);
+      }
+    }
+    ts.sort((x, y) => x - y);
+    const prof = [];
+    for (const t of ts) {
+      if (prof.length && t - prof[prof.length - 1][0] < 1e-7) continue;
+      prof.push([t, Math.max(0, Math.min(...lines.map((l) => l.al + l.be * t)))]);
+    }
+    let area = 0;
+    for (let i = 0; i + 1 < prof.length; i++) area += (prof[i + 1][0] - prof[i][0]) * (prof[i][1] + prof[i + 1][1]) / 2;
+    s.prof = prof;
+    s.scale = s.L > 0 ? s.len / s.L : 1;
+    s.area = area * s.scale;
+    s.topAt = (t) => Math.max(0, Math.min(...lines.map((l) => l.al + l.be * t)));
+    s.plane = P.find((pl) => pl.s === s) || null;
+  }
+  // openings and niches: sizes and an even layout along the wall (positions only matter for drawings)
+  for (const s of res.segs) {
+    s.items = geoLayout(s, s.w.ops, s.w.ni, H);
+    const sub = s.items.reduce((x, it) => x + it.wd * it.ht, 0);
+    if (sub > s.area + 0.005) res.warn.push(`${s.label}: Öffnungen und Nischen sind größer als die Wand.`);
+    if (s.plane) {
+      s.plane.items = geoLayoutSlope(s.plane, s.w.sl.ops);
+      const subS = s.plane.items.reduce((x, it) => x + it.wd * it.ht, 0);
+      if (subS > s.plane.area + 0.005) res.warn.push(`Schräge über ${s.label}: Dachfenster sind größer als die Schräge.`);
+    }
+  }
+  res.ok = true;
+  return res;
+}
+const geoOpKind = (bt) => eaDoc(bt)?.kind || '';
+// openings evenly along the wall; windows with a sill, doors on the floor, niches under the windows
+function geoLayout(s, ops, nis, H) {
+  const list = [];
+  for (const o of ops || []) {
+    const wd = geoN(o.w), ht = geoN(o.h), cnt = Math.max(1, Math.round(geoN(o.n) || 1));
+    if (!(wd > 0 && ht > 0)) continue;
+    for (let k = 0; k < cnt; k++) list.push({ type: 'op', o, k, wd, ht, door: ['tuer', 'it'].includes(geoOpKind(o.bt)) });
+  }
+  const L = s.L;
+  const total = list.reduce((x, it) => x + it.wd, 0);
+  const gap = Math.max(0.05, (L - total) / (list.length + 1));
+  let x = list.length && total + gap * (list.length + 1) > L ? Math.max(0, (L - total) / 2) : gap;
+  for (const it of list) {
+    it.x0 = x; it.x1 = x + it.wd; x = it.x1 + gap;
+    const top = Math.min(s.topAt(Math.min(L, it.x0)), s.topAt(Math.min(L, it.x1)), s.topAt(Math.min(L, (it.x0 + it.x1) / 2)));
+    it.z0 = it.door ? 0 : Math.max(0, Math.min(0.9, top - it.ht - 0.05));
+    it.z1 = it.z0 + it.ht;
+  }
+  const wins = list.filter((it) => !it.door);
+  let wi = 0;
+  for (const nv of nis || []) {
+    const wd = geoN(nv.w), ht = geoN(nv.h), cnt = Math.max(1, Math.round(geoN(nv.n) || 1));
+    if (!(wd > 0 && ht > 0)) continue;
+    for (let k = 0; k < cnt; k++) {
+      const w = wins[wi++];
+      const cx = w ? (w.x0 + w.x1) / 2 : L / 2;
+      const z1 = w ? Math.max(ht, w.z0 - 0.02) : Math.min(H, ht + 0.1);
+      list.push({ type: 'ni', o: nv, k, wd, ht, x0: cx - wd / 2, x1: cx + wd / 2, z0: Math.max(0, z1 - ht), z1 });
+    }
+  }
+  return list;
+}
+// roof windows in a slope: (x along the eaves wall, y up the slope in true length)
+function geoLayoutSlope(pl, ops) {
+  const s = pl.s, cos = 1 / Math.sqrt(1 + pl.tan * pl.tan);
+  const loc = pl.region.map(([x, y]) => [(x - s.a[0]) * s.u[0] + (y - s.a[1]) * s.u[1], ((x - s.a[0]) * s.mi[0] + (y - s.a[1]) * s.mi[1]) / cos]);
+  pl.loc = loc;
+  const list = [];
+  for (const o of ops || []) {
+    const wd = geoN(o.w), ht = geoN(o.h), cnt = Math.max(1, Math.round(geoN(o.n) || 1));
+    if (!(wd > 0 && ht > 0)) continue;
+    for (let k = 0; k < cnt; k++) list.push({ type: 'op', o, k, wd, ht });
+  }
+  if (!loc.length) return list;
+  const xs = loc.map((p) => p[0]), ys = loc.map((p) => p[1]);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const total = list.reduce((x, it) => x + it.wd, 0);
+  const gap = Math.max(0.05, (x1 - x0 - total) / (list.length + 1));
+  let x = x0 + gap;
+  for (const it of list) {
+    it.x0 = x; it.x1 = x + it.wd; x = it.x1 + gap;
+    it.y0 = Math.max(y0, (y0 + y1) / 2 - it.ht / 2); it.y1 = it.y0 + it.ht;
+  }
+  return list;
+}
+// compass direction of a horizontal outward normal (north: direction of north in model degrees)
+function geoCompass(m, v) {
+  if (m.north == null || !Number.isFinite(m.north)) return '';
+  const an = Math.atan2(v[1], v[0]) / GEO_DEG;
+  const b = (((m.north - an) % 360) + 360) % 360;
+  return HL_O.ori[Math.round(b / 45) % 8];
+}
+// north for a model entered by hand: the direction wall 1 faces
+function geoNorthFromW1(m, compass) {
+  const c = geoCompute({ ...m, h: m.h || '1' });
+  const s = c.segs?.[0];
+  const i = HL_O.ori.indexOf(compass);
+  if (!s || i < 0 || i > 7) return null;
+  return geoNormDeg(Math.atan2(s.no[1], s.no[0]) / GEO_DEG + i * 45);
+}
+// the surfaces of the room as rows for the surface list (parents before their openings)
+const GEO_FL_KEYS = ['bt', 'grenzt', 'nachbar', 'tn', 'ori', 'a', 'l', 'b', 'n', 'u', 'uq', 'wand'];
+function geoSurfaces(m, comp) {
+  const out = [];
+  const row = (gk, parent, label, f) => out.push({ gk, parent, label, f: Object.fromEntries(GEO_FL_KEYS.map((k) => [k, f[k] ?? ''])) });
+  const side = (x) => ({ bt: x.bt, grenzt: x.gr, nachbar: x.gr === 'raum' ? x.nb : '', tn: ['unbeheizt', 'nachbargeb', 'ne'].includes(x.gr) ? x.tn : '' });
+  const areaStr = (a) => geoFix(Math.round(a * 100) / 100, 2);
+  for (const s of comp.segs) {
+    const w = s.w, ori = geoCompass(m, s.no);
+    if (s.area >= 0.005) {
+      row('w:' + w.id, null, s.label, { ...side(w), ori, a: areaStr(s.area) });
+      for (const o of w.ops) if (geoN(o.w) > 0 && geoN(o.h) > 0) row('o:' + o.id, 'w:' + w.id, s.label + ' Öffnung', { ...side(w), bt: o.bt, ori, l: o.w, b: o.h, n: o.n || '1' });
+      for (const x of w.ni) if (geoN(x.w) > 0 && geoN(x.h) > 0) row('n:' + x.id, 'w:' + w.id, s.label + ' Heizkörpernische', { ...side(w), ori, l: x.w, b: x.h, n: x.n || '1', u: x.u, uq: x.u ? x.uq : '' });
+    }
+    if (s.plane && s.plane.area >= 0.005) {
+      const sl = w.sl;
+      row('s:' + w.id, null, 'Schräge ' + s.label, { ...side(sl), ori, a: areaStr(s.plane.area) });
+      for (const o of sl.ops) if (geoN(o.w) > 0 && geoN(o.h) > 0) row('o:' + o.id, 's:' + w.id, 'Schräge ' + s.label + ' Dachfenster', { ...side(sl), bt: o.bt, ori, l: o.w, b: o.h, n: o.n || '1' });
+    }
+  }
+  if (comp.ceil.area >= 0.005) row('c', null, 'Decke', { ...side(m.ceil), ori: 'horizontal', a: areaStr(comp.ceil.area) });
+  row('f', null, 'Boden', { ...side(m.floor), ori: 'horizontal', a: areaStr(comp.floor.area) });
+  return out;
+}
+// label of a generated surface row (W1, Schräge W2, Decke …)
+function geoFlLabel(x) {
+  const k = String(x.gk || ''), id = k.slice(2), geo = hlVals(hlRoomDocId(x.room)).geo;
+  const i = (geo?.walls || []).findIndex((w) => w.id === id || (w.ops || []).some((o) => o.id === id) || (w.ni || []).some((o) => o.id === id) || (w.sl?.ops || []).some((o) => o.id === id));
+  const wl = i >= 0 ? geoLabel(i) : '';
+  if (k === 'c') return 'Decke';
+  if (k === 'f') return 'Boden';
+  if (k.startsWith('w:')) return wl;
+  if (k.startsWith('s:')) return 'Schräge ' + wl;
+  if (k.startsWith('n:')) return wl + ' Nische';
+  if (k.startsWith('o:')) return (geo?.walls || [])[i]?.sl?.ops?.some((o) => o.id === id) ? 'Schräge ' + wl + ' Fenster' : wl + ' Öffnung';
+  return '';
+}
+// save the model and bring the generated surfaces of the room up to date
+function geoSave(roomId, model) {
+  if (RT.canWrite === false) return;
+  const m = geoNorm(model);
+  hlSet(hlRoomDocId(roomId), { f: { geo: m } });
+  geoSyncFl(roomId, m);
+}
+function geoSyncFl(roomId, m) {
+  const comp = geoCompute(m);
+  if (!comp.ok) return false; // an incomplete model keeps the last complete surfaces
+  const want = geoSurfaces(comp.m, comp);
+  const have = new Map(hlItems('fl', roomId).filter((x) => x.src === 'geo').map((x) => [x.gk, x]));
+  const ids = new Map();
+  want.forEach((s, i) => {
+    const f = { ...s.f, wand: s.parent ? ids.get(s.parent) || '' : '' };
+    const ex = have.get(s.gk);
+    if (ex) {
+      ids.set(s.gk, ex.id);
+      have.delete(s.gk);
+      if (GEO_FL_KEYS.some((k) => String(ex.f?.[k] ?? '') !== String(f[k])) || ex.order !== i + 1) hlSet(ex.id, { f, order: i + 1 });
+    } else {
+      const id = uid('hl');
+      saveDoc(hlPath(id), { kind: 'fl', room: roomId, src: 'geo', gk: s.gk, order: i + 1, f, createdAt: Date.now(), updatedAt: Date.now() });
+      ids.set(s.gk, id);
+    }
+  });
+  for (const x of have.values()) removeDoc(hlPath(x.id));
+  return true;
+}
+function geoRemove(roomId) {
+  if (RT.canWrite === false) return;
+  for (const x of hlItems('fl', roomId).filter((y) => y.src === 'geo')) removeDoc(hlPath(x.id));
+  hlSet(hlRoomDocId(roomId), { f: { geo: null } });
+}
+// ---------- plans: scale and north ----------
+const geoPageMeta = (planId, page) => (S.plans.get(planId)?.pages || [])[page || 0] || {};
+function geoPlanK(sc) {
+  const d = Math.hypot((sc.b[0] - sc.a[0]) * sc.W, (sc.b[1] - sc.a[1]) * sc.H);
+  return d > 0 && sc.m > 0 ? sc.m / d : null;
+}
+function geoPlanNorth(pm) {
+  const nv = pm?.north;
+  if (!nv) return null;
+  const dx = (nv.b[0] - nv.a[0]) * nv.W, dy = (nv.b[1] - nv.a[1]) * nv.H;
+  return dx || dy ? geoNormDeg(Math.atan2(-dy, dx) / GEO_DEG) : null;
+}
+// a model from the room outline on its plan (needs the scale of the page)
+function geoFromPlan(room) {
+  if (!room?.planId || !room.pts || room.pts.length < 3) return null;
+  const pm = geoPageMeta(room.planId, room.page);
+  const sc = pm.scale, k = sc ? geoPlanK(sc) : null;
+  if (!k) return null;
+  const P = room.pts.map(([x, y]) => [x * sc.W, y * sc.H]);
+  const u0 = P[0][0], v0 = P[0][1];
+  const pts = P.map(([u, v]) => [(u - u0) * k, -(v - v0) * k]);
+  const walls = pts.map((p, i) => {
+    const q = pts[(i + 1) % pts.length];
+    return { len: geoFix(Math.hypot(q[0] - p[0], q[1] - p[1]), 2), dir: geoNormDeg(Math.atan2(q[1] - p[1], q[0] - p[0]) / GEO_DEG) };
+  });
+  // nearly right angles become right angles (relative to wall 1)
+  const d0 = walls[0].dir;
+  for (const w of walls) {
+    const rel = w.dir - d0, r = Math.round(rel / 90) * 90;
+    if (Math.abs(rel - r) < 3) w.dir = geoNormDeg(d0 + r);
+  }
+  return geoNorm({ src: 'plan', walls, north: geoPlanNorth(pm), pl: { planId: room.planId, page: room.page || 0, u0, v0, k } });
+}
+// walls that lie along a wall of another room on the same plan page (wall thickness up to 0.6 m)
+function geoNeighbors(roomId, model) {
+  const m = geoNorm(model);
+  if (!m.pl) return {};
+  const sc = geoPageMeta(m.pl.planId, m.pl.page).scale;
+  if (!sc || !(m.pl.k > 0)) return {};
+  const { pts } = geoVerts(m);
+  const toModel = ([x, y]) => [(x * sc.W - m.pl.u0) * m.pl.k, -(y * sc.H - m.pl.v0) * m.pl.k];
+  const others = [...S.rooms.values()].filter((o) => o.id !== roomId && o.planId === m.pl.planId && (o.page || 0) === m.pl.page && o.pts?.length >= 3);
+  const out = {};
+  m.walls.forEach((w, i) => {
+    const A = pts[i], B = pts[(i + 1) % pts.length];
+    for (const o of others) {
+      const op = o.pts.map(toModel);
+      if (op.some((C, j) => geoAdjacent(A, B, C, op[(j + 1) % op.length]))) (out[w.id] = out[w.id] || []).push(o.id);
+    }
+  });
+  return out;
+}
+function geoAdjacent(A, B, C, D) {
+  const L1 = Math.hypot(B[0] - A[0], B[1] - A[1]), L2 = Math.hypot(D[0] - C[0], D[1] - C[1]);
+  if (L1 < 0.3 || L2 < 0.3) return false;
+  const u = [(B[0] - A[0]) / L1, (B[1] - A[1]) / L1], v = [(D[0] - C[0]) / L2, (D[1] - C[1]) / L2];
+  if (Math.abs(u[0] * v[1] - u[1] * v[0]) > Math.sin(5 * GEO_DEG)) return false;
+  const off = (P) => Math.abs((P[0] - A[0]) * u[1] - (P[1] - A[1]) * u[0]);
+  if (Math.max(off(C), off(D)) > 0.6) return false;
+  const tC = (C[0] - A[0]) * u[0] + (C[1] - A[1]) * u[1], tD = (D[0] - A[0]) * u[0] + (D[1] - A[1]) * u[1];
+  return Math.min(L1, Math.max(tC, tD)) - Math.max(0, Math.min(tC, tD)) >= 0.3;
+}
+// templates for rooms without a plan
+function geoRect(L, B) {
+  return [{ len: L, dir: 0 }, { len: B, dir: 90 }, { len: L, dir: 180 }, { len: B, dir: -90 }];
+}
+function geoLShape(L, B, Lc, Bc) {
+  const n = (v) => geoN(v) || 0, f = (v) => geoFix(v, 2);
+  return [{ len: L, dir: 0 }, { len: f(n(B) - n(Bc)), dir: 90 }, { len: Lc, dir: 180 }, { len: Bc, dir: 90 }, { len: f(n(L) - n(Lc)), dir: 180 }, { len: B, dir: -90 }];
+}
+// 3D faces of the room (floor, walls, flat ceiling, slopes) with the openings drawn on them
+function geoFaces(comp) {
+  const faces = [];
+  if (!comp?.ok) return faces;
+  const m = comp.m, H = comp.H;
+  const col = (x) => x?.gr || '';
+  faces.push({ key: 'f', kind: 'floor', gr: col(m.floor), pts: comp.floor.poly.map(([x, y]) => [x, y, 0]).reverse(), label: 'Boden' });
+  for (const s of comp.segs) {
+    const P = (t, z) => [s.a[0] + s.u[0] * t, s.a[1] + s.u[1] * t, z];
+    const pts = [P(0, 0), P(s.L, 0), ...s.prof.slice().reverse().map(([t, z]) => P(t, z))];
+    faces.push({ key: 'w:' + s.w.id, kind: 'wall', gr: col(s.w), pts, label: s.label, seg: s });
+    for (const it of s.items) {
+      const e = 0.004; // just inside the wall
+      const Q = (t, z) => [s.a[0] + s.u[0] * t + s.mi[0] * e, s.a[1] + s.u[1] * t + s.mi[1] * e, z];
+      faces.push({ key: (it.type === 'ni' ? 'n:' : 'o:') + it.o.id, kind: it.type === 'ni' ? 'niche' : it.door ? 'door' : 'window', pts: [Q(it.x0, it.z0), Q(it.x1, it.z0), Q(it.x1, it.z1), Q(it.x0, it.z1)], label: s.label, over: true, seg: s });
+    }
+  }
+  if (comp.ceil.region.length) faces.push({ key: 'c', kind: 'ceil', gr: col(m.ceil), pts: comp.ceil.region.map(([x, y]) => [x, y, H]), label: 'Decke' });
+  for (const pl of comp.planes) {
+    if (!pl.region.length) continue;
+    const z = (x, y) => pl.A * x + pl.B * y + pl.C;
+    faces.push({ key: 's:' + pl.s.w.id, kind: 'slope', gr: col(pl.s.w.sl), pts: pl.region.map(([x, y]) => [x, y, z(x, y)]), label: 'Schräge ' + pl.s.label, plane: pl });
+    const cos = 1 / Math.sqrt(1 + pl.tan * pl.tan), s = pl.s;
+    for (const it of pl.items || []) {
+      const Q = (lx, ly) => { const d = ly * cos, x = s.a[0] + s.u[0] * lx + s.mi[0] * d, y = s.a[1] + s.u[1] * lx + s.mi[1] * d; return [x, y, z(x, y) - 0.004]; };
+      faces.push({ key: 'o:' + it.o.id, kind: 'window', pts: [Q(it.x0, it.y0), Q(it.x1, it.y0), Q(it.x1, it.y1), Q(it.x0, it.y1)], label: 'Schräge ' + s.label, over: true, plane: pl });
+    }
+  }
+  return faces;
+}
+
+// ======================================================================
+// Heizlast: drawings of the room model on a canvas – floor plan, wall views (from inside) with
+// openings and niches, roof slopes with roof windows, and a 3D view. The same functions draw the
+// editor views and the images of the report.
+// ======================================================================
+const GEO_COL = { aussen: '#8fb8de', erdreich: '#c9a77d', unbeheizt: '#c3c8cf', raum: '#a3d39e', ne: '#d6b9ea', nachbargeb: '#efcf8e', '': '#e4e7eb' };
+const GEO_ACC = '#0b6b61';
+const geoGrText = (g) => (HL_O.grenzt.find(([k]) => k === g) || [])[1] || '';
+const geoM = (v) => geoFix(v, 2) + ' m';
+function geoFont(ctx, px, bold) { ctx.font = `${bold ? 600 : 400} ${px}px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`; }
+function geoText(ctx, t, x, y, { px = 13, bold = false, color = '#1f2933', align = 'left', base = 'middle', halo = false } = {}) {
+  geoFont(ctx, px, bold);
+  ctx.textAlign = align; ctx.textBaseline = base;
+  if (halo) { ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.miterLimit = 2; ctx.strokeStyle = 'rgba(255,255,255,.92)'; ctx.strokeText(t, x, y); }
+  ctx.fillStyle = color;
+  ctx.fillText(t, x, y);
+}
+function geoPath(ctx, pts) { ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath(); }
+function geoHex(hex, a) { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; }
+function geoShade(hex, f) {
+  const n = parseInt(hex.slice(1), 16);
+  const c = [n >> 16, (n >> 8) & 255, n & 255].map((v) => Math.round(Math.max(0, Math.min(255, f >= 1 ? v + (255 - v) * (f - 1) : v * f))));
+  return `rgb(${c[0]},${c[1]},${c[2]})`;
+}
+const geoOpColor = (it) => (it.type === 'ni' ? '#9aa3ad' : it.door ? '#8b5a2b' : '#2f6fbf');
+function geoItemText(it) {
+  const name = it.type === 'ni' ? 'Nische' : eaLabel(eaDoc(it.o.bt)) || (it.door ? 'Tür' : 'Fenster');
+  return `${name} ${geoFix(it.wd, 2)} × ${geoFix(it.ht, 2)}`;
+}
+
+// ---------- floor plan ----------
+// o.sel: selected wall id; o.px: base font size. Returns a hit test (x, y) → wall id.
+function geoDrawPlan(ctx, W, H, m, comp, o = {}) {
+  const px = o.px || 13;
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+  const { pts } = geoVerts(m);
+  const n = m.walls.length;
+  if (n < 2) { geoText(ctx, 'Noch kein Grundriss', W / 2, H / 2, { px: px + 2, color: '#6b7684', align: 'center' }); return () => null; }
+  // chain end points (the last wall may not reach the start)
+  const ends = m.walls.map((w, i) => { const L = geoN(w.len) || 0, a = w.dir * GEO_DEG, p = pts[i]; return [p[0] + L * Math.cos(a), p[1] + L * Math.sin(a)]; });
+  const all = [...pts, ...ends];
+  const xs = all.map((p) => p[0]), ys = all.map((p) => p[1]);
+  const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+  const pad = px * 5;
+  const sc = Math.min((W - 2 * pad) / Math.max(0.5, maxX - minX), (H - 2 * pad) / Math.max(0.5, maxY - minY));
+  const ox = (W - (maxX - minX) * sc) / 2, oy = (H - (maxY - minY) * sc) / 2;
+  const T = ([x, y]) => [ox + (x - minX) * sc, H - (oy + (y - minY) * sc)];
+  // floor and roof zones
+  if (pts.length >= 3) { geoPath(ctx, pts.map(T)); ctx.fillStyle = '#f5f7f9'; ctx.fill(); }
+  if (comp?.ok) {
+    for (const pl of comp.planes) {
+      if (!pl.region.length) continue;
+      geoPath(ctx, pl.region.map(T));
+      ctx.fillStyle = geoHex(GEO_ACC, pl.s.w.id === o.sel ? 0.2 : 0.1); ctx.fill();
+      ctx.strokeStyle = geoHex(GEO_ACC, 0.45); ctx.lineWidth = 1; ctx.setLineDash([5, 4]); ctx.stroke(); ctx.setLineDash([]);
+      const st = geoStats(pl.region), [cx, cy] = T([st.cx, st.cy]);
+      geoText(ctx, `Schräge ${eaFmt(pl.deg, 1)}°`, cx, cy, { px: px - 1, color: GEO_ACC, align: 'center', halo: true });
+    }
+    if (comp.planes.length && comp.ceil.region.length) {
+      const st = geoStats(comp.ceil.region), [cx, cy] = T([st.cx, st.cy]);
+      geoText(ctx, m.top === 'ridge' ? 'First' : `Decke ${geoM(comp.H)}`, cx, cy, { px: px - 1, color: '#5b6676', align: 'center', halo: true });
+    }
+  }
+  // walls
+  const segs = [];
+  m.walls.forEach((w, i) => {
+    const A = T(pts[i]), B = T(ends[i]);
+    const sel = w.id === o.sel;
+    ctx.lineCap = 'round';
+    if (sel) { ctx.strokeStyle = geoHex(GEO_ACC, 0.35); ctx.lineWidth = px * 1.3; ctx.beginPath(); ctx.moveTo(...A); ctx.lineTo(...B); ctx.stroke(); }
+    ctx.strokeStyle = geoShade(GEO_COL[w.gr || ''] || GEO_COL[''], 0.82); ctx.lineWidth = px * 0.62;
+    ctx.beginPath(); ctx.moveTo(...A); ctx.lineTo(...B); ctx.stroke();
+    segs.push([A, B, w.id]);
+    // openings as marks on the wall
+    const s = comp?.ok ? comp.segs[i] : null;
+    if (s) {
+      for (const it of s.items.filter((x) => x.type === 'op')) {
+        const P = (t) => T([s.a[0] + s.u[0] * t, s.a[1] + s.u[1] * t]);
+        const p0 = P(it.x0), p1 = P(it.x1);
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = px * 0.34; ctx.lineCap = 'butt';
+        ctx.beginPath(); ctx.moveTo(...p0); ctx.lineTo(...p1); ctx.stroke();
+        ctx.strokeStyle = geoOpColor(it); ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(...p0); ctx.lineTo(...p1); ctx.stroke();
+      }
+    }
+    // label outside the wall
+    const dx = B[0] - A[0], dy = B[1] - A[1], L = Math.hypot(dx, dy) || 1;
+    let nx = dy / L, ny = -dx / L; // screen normal; flip to the outside
+    if (s) { const no = s.no; nx = no[0]; ny = -no[1]; }
+    const mx = (A[0] + B[0]) / 2 + nx * px * 1.9, my = (A[1] + B[1]) / 2 + ny * px * 1.9;
+    geoText(ctx, geoLabel(i), mx, my - px * 0.62, { px, bold: true, color: sel ? GEO_ACC : '#1f2933', align: 'center', halo: true });
+    geoText(ctx, w.len ? geoFix(geoN(w.len), 2) + ' m' : '?', mx, my + px * 0.62, { px: px - 1.5, color: '#5b6676', align: 'center', halo: true });
+  });
+  // gap of an open chain
+  if (n >= 3 && comp?.gap > 0.01) {
+    const A = T(ends[n - 1]), B = T(pts[0]);
+    ctx.strokeStyle = '#c2352b'; ctx.lineWidth = 2; ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(...A); ctx.lineTo(...B); ctx.stroke(); ctx.setLineDash([]);
+  }
+  // start of W1 and north arrow
+  const S0 = T(pts[0]);
+  ctx.fillStyle = GEO_ACC; ctx.beginPath(); ctx.arc(S0[0], S0[1], px * 0.32, 0, Math.PI * 2); ctx.fill();
+  if (m.north != null) {
+    const cx = W - px * 3, cy = px * 3.2, r = px * 1.8, a = m.north * GEO_DEG;
+    const dx = Math.cos(a), dy = -Math.sin(a);
+    ctx.strokeStyle = '#1f2933'; ctx.fillStyle = '#1f2933'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(cx - dx * r, cy - dy * r); ctx.lineTo(cx + dx * r, cy + dy * r); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx + dx * r, cy + dy * r); ctx.lineTo(cx + dx * r * 0.45 - dy * r * 0.3, cy + dy * r * 0.45 + dx * r * 0.3); ctx.lineTo(cx + dx * r * 0.45 + dy * r * 0.3, cy + dy * r * 0.45 - dx * r * 0.3); ctx.closePath(); ctx.fill();
+    geoText(ctx, 'N', cx + dx * (r + px * 0.9), cy + dy * (r + px * 0.9), { px, bold: true, align: 'center' });
+  }
+  return (x, y) => {
+    let best = null, bd = px * 1.8;
+    for (const [A, B, id] of segs) {
+      const dx = B[0] - A[0], dy = B[1] - A[1], l2 = dx * dx + dy * dy || 1;
+      const t = Math.max(0, Math.min(1, ((x - A[0]) * dx + (y - A[1]) * dy) / l2));
+      const d = Math.hypot(x - A[0] - t * dx, y - A[1] - t * dy);
+      if (d < bd) { bd = d; best = id; }
+    }
+    return best;
+  };
+}
+
+// ---------- wall view (from inside) and slope view ----------
+function geoDrawWallBox(ctx, x0, y0, W, H, s, o = {}) {
+  const px = o.px || 13;
+  const L = s.L, top = Math.max(...s.prof.map((p) => p[1]), 0.1);
+  const padL = px * 4.2, padR = px * 4.2, padT = px * 3.2, padB = px * 3.4;
+  const sc = Math.min((W - padL - padR) / Math.max(0.3, L), (H - padT - padB) / top);
+  const bx = x0 + (W - L * sc) / 2, by = y0 + H - padB;
+  const X = (t) => bx + (L - t) * sc, Y = (z) => by - z * sc; // seen from inside: mirrored
+  const w = s.w;
+  geoText(ctx, `${s.label}${w.bt ? ' · ' + eaLabel(eaDoc(w.bt)) : ''}${w.gr ? ' · ' + geoGrText(w.gr) : ''}`, x0 + px * 0.6, y0 + px * 1.2, { px, bold: true });
+  geoText(ctx, `Ansicht von innen · ${geoFix(s.area, 2)} m² brutto`, x0 + W - px * 0.6, y0 + px * 1.2, { px: px - 1.5, color: '#5b6676', align: 'right' });
+  const poly = [[X(0), Y(0)], [X(L), Y(0)], ...s.prof.slice().reverse().map(([t, z]) => [X(t), Y(z)])];
+  geoPath(ctx, poly);
+  ctx.fillStyle = geoHex(GEO_COL[w.gr || ''] || GEO_COL[''], 0.45); ctx.fill();
+  ctx.strokeStyle = '#4a5560'; ctx.lineWidth = 1.5; ctx.stroke();
+  for (const it of s.items) {
+    const r = [X(it.x1), Y(it.z1), (it.x1 - it.x0) * sc, (it.z1 - it.z0) * sc];
+    ctx.fillStyle = it.type === 'ni' ? '#e9ecef' : '#fff'; ctx.fillRect(...r);
+    ctx.strokeStyle = geoOpColor(it); ctx.lineWidth = 1.6; ctx.strokeRect(...r);
+    if (it.type === 'ni') { ctx.save(); ctx.beginPath(); ctx.rect(...r); ctx.clip(); ctx.strokeStyle = '#b5bcc4'; ctx.lineWidth = 1; for (let k = -r[3]; k < r[2]; k += 7) { ctx.beginPath(); ctx.moveTo(r[0] + k, r[1] + r[3]); ctx.lineTo(r[0] + k + r[3], r[1]); ctx.stroke(); } ctx.restore(); }
+    if (r[2] > px * 3.2 && r[3] > px * 1.4) geoText(ctx, geoItemText(it), r[0] + r[2] / 2, r[1] + r[3] / 2, { px: Math.max(9, px - 3), color: '#1f2933', align: 'center', halo: true });
+  }
+  // dimensions
+  ctx.strokeStyle = '#6b7684'; ctx.lineWidth = 1;
+  const dimY = by + px * 1.4;
+  ctx.beginPath(); ctx.moveTo(X(L), dimY); ctx.lineTo(X(0), dimY); ctx.moveTo(X(L), dimY - 4); ctx.lineTo(X(L), dimY + 4); ctx.moveTo(X(0), dimY - 4); ctx.lineTo(X(0), dimY + 4); ctx.stroke();
+  geoText(ctx, geoM(s.len), (X(0) + X(L)) / 2, dimY + px * 0.95, { px: px - 1, align: 'center', color: '#3d4852' });
+  const h0 = s.prof[0][1], h1 = s.prof[s.prof.length - 1][1];
+  geoText(ctx, geoM(h1), X(L) - px * 0.5, Y(h1 / 2), { px: px - 1.5, align: 'right', color: '#3d4852' });
+  geoText(ctx, geoM(h0), X(0) + px * 0.5, Y(h0 / 2), { px: px - 1.5, align: 'left', color: '#3d4852' });
+  if (top > Math.max(h0, h1) + 0.005) {
+    const tp = s.prof.find((p) => Math.abs(p[1] - top) < 1e-6);
+    geoText(ctx, geoM(top), X(tp[0]), Y(top) - px * 0.8, { px: px - 1.5, align: 'center', color: '#3d4852', halo: true });
+  }
+}
+function geoDrawSlopeBox(ctx, x0, y0, W, H, pl, o = {}) {
+  const px = o.px || 13;
+  const loc = pl.loc || [];
+  const sl = pl.s.w.sl;
+  geoText(ctx, `Schräge über ${pl.s.label}${sl.bt ? ' · ' + eaLabel(eaDoc(sl.bt)) : ''}${sl.gr ? ' · ' + geoGrText(sl.gr) : ''}`, x0 + px * 0.6, y0 + px * 1.2, { px, bold: true });
+  geoText(ctx, `${eaFmt(pl.deg, 1)}° · ${geoFix(pl.area, 2)} m² wahre Fläche`, x0 + W - px * 0.6, y0 + px * 1.2, { px: px - 1.5, color: '#5b6676', align: 'right' });
+  if (loc.length < 3) { geoText(ctx, 'Die Schräge liegt über der Decke und zählt nicht.', x0 + W / 2, y0 + H / 2, { px, color: '#6b7684', align: 'center' }); return; }
+  const xs = loc.map((p) => p[0]), ys = loc.map((p) => p[1]);
+  const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+  const padX = px * 3, padT = px * 3, padB = px * 3.2;
+  const sc = Math.min((W - 2 * padX) / Math.max(0.3, maxX - minX), (H - padT - padB) / Math.max(0.3, maxY - minY));
+  const bx = x0 + (W - (maxX - minX) * sc) / 2, by = y0 + H - padB;
+  const X = (x) => bx + (maxX - x) * sc, Y = (y) => by - (y - minY) * sc; // seen from inside: mirrored like the wall
+  geoPath(ctx, loc.map(([x, y]) => [X(x), Y(y)]));
+  ctx.fillStyle = geoHex(GEO_COL[sl.gr || ''] || GEO_COL[''], 0.45); ctx.fill();
+  ctx.strokeStyle = '#4a5560'; ctx.lineWidth = 1.5; ctx.stroke();
+  for (const it of pl.items || []) {
+    const r = [X(it.x1), Y(it.y1), (it.x1 - it.x0) * sc, (it.y1 - it.y0) * sc];
+    ctx.fillStyle = '#fff'; ctx.fillRect(...r);
+    ctx.strokeStyle = geoOpColor(it); ctx.lineWidth = 1.6; ctx.strokeRect(...r);
+    if (r[2] > px * 3.2 && r[3] > px * 1.4) geoText(ctx, geoItemText(it), r[0] + r[2] / 2, r[1] + r[3] / 2, { px: Math.max(9, px - 3), align: 'center', halo: true });
+  }
+  geoText(ctx, `Traufseite ${geoM(maxX - minX)} · Länge in der Schräge ${geoM(maxY - minY)}`, x0 + W / 2, by + px * 1.5, { px: px - 1.5, color: '#3d4852', align: 'center' });
+}
+function geoDrawWallView(ctx, W, H, comp, wallId, o = {}) {
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+  const px = o.px || 13;
+  const s = comp?.ok ? comp.segs.find((x) => x.w.id === wallId) : null;
+  if (!s) { geoText(ctx, comp?.ok ? 'Wand antippen, um sie hier zu sehen.' : (comp?.err?.[0] || 'Das Modell ist noch unvollständig.'), W / 2, H / 2, { px: px + 1, color: '#6b7684', align: 'center' }); return; }
+  if (s.plane) {
+    const h1 = Math.round(H * 0.48);
+    geoDrawWallBox(ctx, 0, 0, W, h1, s, o);
+    ctx.strokeStyle = '#e1e5ea'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(px, h1 + 0.5); ctx.lineTo(W - px, h1 + 0.5); ctx.stroke();
+    geoDrawSlopeBox(ctx, 0, h1, W, H - h1, s.plane, o);
+  } else geoDrawWallBox(ctx, 0, 0, W, H, s, o);
+}
+
+// ---------- 3D ----------
+function geoNormal3(pts) {
+  let nx = 0, ny = 0, nz = 0;
+  for (let i = 0; i < pts.length; i++) {
+    const [x0, y0, z0] = pts[i], [x1, y1, z1] = pts[(i + 1) % pts.length];
+    nx += (y0 - y1) * (z0 + z1); ny += (z0 - z1) * (x0 + x1); nz += (x0 - x1) * (y0 + y1);
+  }
+  const l = Math.hypot(nx, ny, nz) || 1;
+  return [nx / l, ny / l, nz / l];
+}
+// cam: { yaw, pitch, zoom }; returns the drawn faces (screen polygons, last on top) for picking
+function geoDraw3D(ctx, W, H, comp, cam, o = {}) {
+  const px = o.px || 13;
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+  if (!comp?.ok) { geoText(ctx, comp?.err?.[0] || 'Das Modell ist noch unvollständig.', W / 2, H / 2, { px: px + 1, color: '#6b7684', align: 'center' }); return []; }
+  const faces = geoFaces(comp);
+  const allP = faces.flatMap((f) => f.pts);
+  const c = [0, 1, 2].map((k) => (Math.min(...allP.map((p) => p[k])) + Math.max(...allP.map((p) => p[k]))) / 2);
+  const R = Math.max(0.5, ...allP.map((p) => Math.hypot(p[0] - c[0], p[1] - c[1], p[2] - c[2])));
+  const sc = (Math.min(W, H) * 0.46 / R) * (cam.zoom || 1);
+  const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw), cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+  const proj = ([x, y, z]) => {
+    const X = x - c[0], Y = y - c[1], Z = z - c[2];
+    const x1 = X * cy - Y * sy, y1 = X * sy + Y * cy;
+    return [W / 2 + x1 * sc, H / 2 + (o.dy || 0) - (Z * cp + y1 * sp) * sc, y1 * cp - Z * sp];
+  };
+  const dir = [sy * cp, cy * cp, -sp];
+  const light = [-0.35, -0.55, 0.76];
+  const main = faces.filter((f) => !f.over), over = faces.filter((f) => f.over);
+  for (const f of faces) {
+    f.n = geoNormal3(f.pts);
+    f.sp = f.pts.map(proj);
+    f.depth = f.sp.reduce((s, p) => s + p[2], 0) / f.sp.length;
+  }
+  const parentOf = (f) => main.find((g) => (f.seg && g.seg === f.seg) || (f.plane && g.plane === f.plane));
+  const far = main.filter((f) => f.n[0] * dir[0] + f.n[1] * dir[1] + f.n[2] * dir[2] > 1e-6).sort((a, b) => b.depth - a.depth);
+  const near = main.filter((f) => !far.includes(f));
+  const drawn = [];
+  for (const f of far) {
+    const base = f.kind === 'floor' ? '#eef1f4' : GEO_COL[f.gr || ''] || GEO_COL[''];
+    const lit = 0.78 + 0.32 * Math.abs(f.n[0] * light[0] + f.n[1] * light[1] + f.n[2] * light[2]);
+    geoPath(ctx, f.sp);
+    ctx.fillStyle = geoShade(base, lit); ctx.fill();
+    ctx.strokeStyle = f.key === o.sel ? GEO_ACC : '#5b6670'; ctx.lineWidth = f.key === o.sel ? 3 : 1.1; ctx.stroke();
+    drawn.push(f);
+    for (const g of over.filter((x) => parentOf(x) === f)) {
+      geoPath(ctx, g.sp);
+      ctx.fillStyle = g.kind === 'niche' ? '#dfe3e8' : g.kind === 'door' ? '#c9a27a' : '#cfe3f7'; ctx.fill();
+      ctx.strokeStyle = g.kind === 'niche' ? '#8a939c' : g.kind === 'door' ? '#8b5a2b' : '#2f6fbf'; ctx.lineWidth = 1.4; ctx.stroke();
+      drawn.push(g);
+    }
+  }
+  // near side: outlines only, so the room stays visible
+  for (const f of near) {
+    geoPath(ctx, f.sp);
+    ctx.strokeStyle = f.key === o.sel ? GEO_ACC : 'rgba(80,90,100,.42)'; ctx.lineWidth = f.key === o.sel ? 2.4 : 1; ctx.setLineDash([5, 4]); ctx.stroke(); ctx.setLineDash([]);
+  }
+  // labels of the walls in view
+  for (const f of far) {
+    if (f.kind !== 'wall' && f.kind !== 'slope') continue;
+    const cx = f.sp.reduce((s, p) => s + p[0], 0) / f.sp.length, cyy = f.sp.reduce((s, p) => s + p[1], 0) / f.sp.length;
+    geoText(ctx, f.kind === 'slope' ? 'S' + f.label.replace('Schräge W', '') : f.label, cx, cyy, { px: px - 1, bold: true, align: 'center', color: '#1f2933', halo: true });
+  }
+  return drawn;
+}
+function geoPick3D(drawn, x, y) {
+  for (let i = drawn.length - 1; i >= 0; i--) if (geoInPoly(x, y, drawn[i].sp)) return drawn[i];
+  return null;
+}
+function geoInPoly(x, y, pts) {
+  let inside = false;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const [xi, yi] = pts[i], [xj, yj] = pts[j];
+    if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+function geoLegend(ctx, x, y, px) {
+  let cx = x;
+  for (const [k, l] of HL_O.grenzt) {
+    ctx.fillStyle = GEO_COL[k]; ctx.fillRect(cx, y - px * 0.45, px * 0.9, px * 0.9);
+    ctx.strokeStyle = '#5b6670'; ctx.lineWidth = 0.8; ctx.strokeRect(cx, y - px * 0.45, px * 0.9, px * 0.9);
+    geoText(ctx, l, cx + px * 1.25, y, { px: px - 2, color: '#3d4852' });
+    geoFont(ctx, px - 2);
+    cx += px * 2 + ctx.measureText(l).width;
+  }
+}
+
+// ---------- images for the report ----------
+function geoReportImagesSync(roomId, comp) {
+  if (!comp?.ok) return [];
+  const mk = (w, hh, draw) => async () => {
+    const c = document.createElement('canvas');
+    c.width = w; c.height = hh;
+    const ctx = c.getContext('2d');
+    draw(ctx, w, hh);
+    return { bytes: await canvasJpeg(c, 0.88), w, h: hh };
+  };
+  const out = [];
+  out.push({ key: 'plan', caption: 'Grundriss des Raummodells (Innenmaße)', make: mk(1400, 1000, (ctx, w, hh) => geoDrawPlan(ctx, w, hh, comp.m, comp, { px: 24 })) });
+  out.push({ key: '3d', caption: 'Raummodell in 3D, Flächen nach Angrenzung eingefärbt', make: mk(1400, 1060, (ctx, w, hh) => { geoDraw3D(ctx, w, hh - 70, comp, { yaw: -0.65, pitch: 0.62, zoom: 1 }, { px: 24 }); ctx.fillStyle = '#fff'; ctx.fillRect(0, hh - 70, w, 70); geoLegend(ctx, 30, hh - 36, 24); }) });
+  const segs = comp.segs;
+  for (let i = 0; i < segs.length; i += 4) {
+    const part = segs.slice(i, i + 4);
+    const rows = Math.ceil(part.length / 2), cw = 700, ch = 560;
+    out.push({ key: 'w' + i, caption: `Wandansichten von innen (${part.map((s) => s.label).join(', ')})`, make: mk(cw * 2, ch * rows, (ctx, w, hh) => {
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, hh);
+      part.forEach((s, k) => {
+        ctx.save(); ctx.translate((k % 2) * cw, Math.floor(k / 2) * ch);
+        ctx.beginPath(); ctx.rect(0, 0, cw, ch); ctx.clip();
+        geoDrawWallView(ctx, cw, ch, comp, s.w.id, { px: 17 });
+        ctx.strokeStyle = '#d5dbe1'; ctx.lineWidth = 2; ctx.strokeRect(1, 1, cw - 2, ch - 2);
+        ctx.restore();
+      });
+    }) });
+  }
+  return out;
+}
+
+// ======================================================================
+// Heizlast: room model editor (full screen). Left: floor plan, wall view or 3D; right: floor plan,
+// height and roof, walls with openings, niches and slopes, floor and ceiling, resulting surfaces.
+// The working copy is saved shortly after each change (geoSave writes the model and the surfaces).
+// ======================================================================
+const GEO_WALL_KINDS = ['aw', 'kw', 'iw', 'dach', 'gd', 'boden'];
+const GEO_TOP_KINDS = ['dach', 'gd', 'boden'];
+const GEO_OPEN_KINDS = ['fen', 'tuer', 'it'];
+const GEO_NI_SRC = 'Datenaufnahmeregeln (BAnz AT 04.12.2020 B1/B2, Nr. 3.2): U Heizkörpernische = 2 × U Außenwand';
+function geoBtSelect(kinds, get, set, ro) {
+  const sel = h('select', { disabled: ro });
+  const fill = () => {
+    const cur = get();
+    sel.replaceChildren(h('option', { value: '' }, '– Bauteil wählen –'),
+      ...kinds.map((k) => h('optgroup', { label: EA_KINDS[k].t }, ...eaItems(k).map((x) => h('option', { value: x.id }, [eaLabel(x), eaSum(x)].filter(Boolean).join(' – '))), h('option', { value: 'new:' + k }, '+ neu: ' + EA_KINDS[k].one))),
+      cur && !eaDoc(cur) ? h('option', { value: cur }, '(nicht mehr vorhanden)') : null);
+    sel.value = cur || '';
+  };
+  sel.addEventListener('change', () => {
+    let v = sel.value;
+    if (v.startsWith('new:')) {
+      const nid = eaAddItem(v.slice(4), { ausf: 'baujahrestypisch' }, { src: 'hl' });
+      if (!nid) { fill(); return; }
+      toast(`${eaLabel(eaDoc(nid))} angelegt – Details unter „Gebäude und Bauteile“.`, 'ok', 4000);
+      v = nid;
+    }
+    set(v);
+    fill();
+  });
+  fill();
+  return sel;
+}
+// open the editor of a room; opts.sel: wall id to show, opts.view: 'plan' | 'wall' | '3d'
+function geoOpen(roomId, opts = {}) {
+  if (!S.rooms.get(roomId)) return;
+  const ro = RT.canWrite === false;
+  const docId = hlRoomDocId(roomId);
+  const stored = hlVals(docId).geo;
+  let m = stored ? geoNorm(clone(stored)) : null;
+  let comp = m ? geoCompute(m) : null;
+  let view = opts.view || 'plan';
+  let sel = opts.sel || m?.walls[0]?.id || null;
+  const open = new Set(sel ? [sel] : []);
+  const cam = { yaw: -0.65, pitch: 0.62, zoom: 1 };
+  let nbs = m ? geoNeighbors(roomId, m) : {};
+  const dyn = [];
+  const room = () => S.rooms.get(roomId);
+  // ---------- frame ----------
+  const ed = h('div', { class: 'geo-ed' });
+  const title = h('div', { class: 't' }, icon('box'), 'Raummodell');
+  const sub = h('div', { class: 's' });
+  const seg = h('div', { class: 'seg geo-views' }, [['plan', 'Grundriss'], ['wall', 'Wand'], ['3d', '3D']].map(([k, l]) => h('button', { type: 'button', 'data-v': k, onclick: () => { view = k; paintSeg(); draw(); } }, l)));
+  const paintSeg = () => { for (const b of seg.children) b.classList.toggle('active', b.dataset.v === view); };
+  const top = h('div', { class: 'tb-top geo-top' }, h('div', { class: 'grow' }, title, sub), seg, btn('Fertig', { icon: 'check', kind: 'primary', onClick: () => close() }));
+  const canvas = h('canvas', { class: 'geo-cv' });
+  const legend = h('div', { class: 'geo-legend small' }, ...HL_O.grenzt.map(([k, l]) => h('span', null, h('i', { style: { background: GEO_COL[k] } }), l)));
+  const pick = h('div', { class: 'geo-pick small hidden' });
+  const vhint = h('div', { class: 'geo-vhint small muted' });
+  const vbox = h('div', { class: 'geo-view' }, canvas, pick, h('div', { class: 'geo-vfoot' }, vhint, legend));
+  const side = h('div', { class: 'geo-side' });
+  ed.append(top, h('div', { class: 'geo-main' }, vbox, side));
+  eaTapGuard(side);
+  // ---------- drawing ----------
+  let hit = () => null, drawn3 = [];
+  const draw = () => {
+    const r = canvas.getBoundingClientRect();
+    if (!r.width) return;
+    const dpr = Math.min(2.5, window.devicePixelRatio || 1);
+    canvas.width = Math.round(r.width * dpr); canvas.height = Math.round(r.height * dpr);
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const W = r.width, H = r.height, px = W < 520 ? 12 : 13.5;
+    legend.classList.toggle('hidden', view !== '3d');
+    pick.classList.add('hidden');
+    if (!m) { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H); geoText(ctx, 'Lege rechts den Grundriss an.', W / 2, H / 2, { px: px + 2, color: '#6b7684', align: 'center' }); vhint.textContent = ''; return; }
+    if (view === 'plan') { hit = geoDrawPlan(ctx, W, H, m, comp, { sel, px }); vhint.textContent = 'Wand antippen, um sie auszuwählen. Punkt: Anfang von W1.'; }
+    else if (view === 'wall') { geoDrawWallView(ctx, W, H, comp, sel, { px }); vhint.textContent = 'Ansicht von innen. Die Lage der Fenster ist nur angedeutet – es zählen Breite und Höhe.'; }
+    else { drawn3 = geoDraw3D(ctx, W, H, comp, cam, { sel: selFaceKey, px }); vhint.textContent = 'Ziehen zum Drehen, zwei Finger oder Mausrad zum Zoomen, Fläche antippen für Details.'; }
+  };
+  let selFaceKey = null;
+  const ro2 = new ResizeObserver(() => draw());
+  ro2.observe(canvas);
+  // pointer: tap selects, drag turns the 3D view
+  const ptrs = new Map();
+  let g = null;
+  canvas.addEventListener('pointerdown', (e) => {
+    canvas.setPointerCapture?.(e.pointerId);
+    ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+    if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; g = { t: 'pinch', d0: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, z0: cam.zoom }; return; }
+    g = { t: 'tap', x: e.clientX, y: e.clientY, yaw: cam.yaw, pitch: cam.pitch };
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!ptrs.has(e.pointerId)) return;
+    ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+    if (!g) return;
+    if (g.t === 'pinch' && ptrs.size === 2) { const [a, b] = [...ptrs.values()]; cam.zoom = Math.max(0.4, Math.min(4, g.z0 * Math.hypot(a[0] - b[0], a[1] - b[1]) / g.d0)); draw(); return; }
+    const dx = e.clientX - g.x, dy = e.clientY - g.y;
+    if (g.t === 'tap' && Math.hypot(dx, dy) > 6) g.t = 'drag';
+    if (g.t === 'drag' && view === '3d') { cam.yaw = g.yaw + dx * 0.01; cam.pitch = Math.max(-0.2, Math.min(1.5, g.pitch + dy * 0.008)); draw(); }
+  });
+  const up = (e) => {
+    const had = ptrs.delete(e.pointerId);
+    if (!had || !g) return;
+    if (g.t === 'tap' && !ptrs.size) {
+      const r = canvas.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+      if (view === 'plan') { const id = hit(x, y); if (id) selectWall(id, true); }
+      else if (view === '3d') pick3(geoPick3D(drawn3, x, y), x, y);
+    }
+    if (!ptrs.size) g = null;
+  };
+  canvas.addEventListener('pointerup', up);
+  canvas.addEventListener('pointercancel', up);
+  canvas.addEventListener('wheel', (e) => { if (view !== '3d') return; e.preventDefault(); cam.zoom = Math.max(0.4, Math.min(4, cam.zoom * Math.exp(-e.deltaY * 0.0015))); draw(); }, { passive: false });
+  canvas.addEventListener('dblclick', () => { if (view === '3d' && selFaceKey && /^[ws]:/.test(selFaceKey)) { sel = selFaceKey.slice(2); view = 'wall'; paintSeg(); draw(); } });
+  const pick3 = (f, x, y) => {
+    selFaceKey = f ? f.key : null;
+    draw();
+    if (!f) return;
+    const surf = comp?.ok ? geoSurfaces(comp.m, comp).find((s) => s.gk === f.key) : null;
+    const it = surf ? eaDoc(surf.f.bt) : null;
+    const u = surf?.f.u || it?.f?.u;
+    const area = surf ? (eaNum(surf.f.a) ?? (eaNum(surf.f.l) || 0) * (eaNum(surf.f.b) || 0) * (eaNum(surf.f.n) || 1)) : null;
+    pick.replaceChildren(h('b', null, f.label + (f.kind === 'window' ? ' Fenster' : f.kind === 'door' ? ' Tür' : f.kind === 'niche' ? ' Nische' : '')),
+      h('div', null, [it ? eaLabel(it) + (eaSum(it) ? ' – ' + eaSum(it).split(' · ')[0] : '') : 'Bauteil fehlt', surf?.f.grenzt ? geoGrText(surf.f.grenzt) : ''].filter(Boolean).join(' · ')),
+      h('div', null, [area != null ? geoFix(area, 2) + ' m² brutto' : '', u ? 'U ' + u : 'U fehlt', surf?.f.ori || ''].filter(Boolean).join(' · ')),
+      /^[ws]:/.test(f.key) ? btn('Wandansicht', { sm: true, onClick: () => { sel = f.key.slice(2); view = 'wall'; paintSeg(); draw(); } }) : null);
+    pick.classList.remove('hidden');
+    pick.style.left = Math.min(x + 12, canvas.clientWidth - 230) + 'px';
+    pick.style.top = Math.max(8, y - 20) + 'px';
+    if (/^[ws]:/.test(f.key)) selectWall(f.key.slice(2), false, true);
+  };
+  // ---------- changes and saving ----------
+  let dirty = false;
+  const save = debounce(() => { if (dirty && m && !ro) geoSave(roomId, m); dirty = false; }, 700);
+  const updDyn = () => { for (const f of dyn) f(); };
+  const changed = () => { comp = geoCompute(m); dirty = true; draw(); updDyn(); save(); };
+  const structural = () => { comp = geoCompute(m); nbs = geoNeighbors(roomId, m); dirty = true; renderSide(); draw(); save(); };
+  function selectWall(id, scroll, quiet) {
+    sel = id;
+    open.add(id);
+    if (!quiet) draw();
+    renderSide();
+    if (scroll) requestAnimationFrame(() => side.querySelector(`[data-wall="${id}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
+  }
+  // ---------- small input helpers ----------
+  const numIn = (obj, key, ph, after) => {
+    const inp = h('input', { type: 'text', inputmode: 'decimal', value: obj[key] || '', placeholder: ph || '', disabled: ro });
+    inp.addEventListener('input', () => { obj[key] = inp.value.trim(); after?.(); changed(); });
+    return inp;
+  };
+  const fld = (label, el, cls) => h('label', { class: 'hl-f' + (cls ? ' ' + cls : '') }, h('span', null, label), el);
+  const sideFields = (x, kinds, label) => {
+    const nb = h('select', { disabled: ro });
+    const others = roomsSorted().filter((r) => r.id !== roomId);
+    nb.replaceChildren(h('option', { value: '' }, '– Raum wählen –'), ...others.map((r) => { const t = hlVals(hlRoomDocId(r.id)).tint; return h('option', { value: r.id }, roomTitle(r) + (t ? ` (${t} °C)` : '')); }),
+      x.nb && !S.rooms.has(x.nb) ? h('option', { value: x.nb }, '(nicht mehr vorhanden)') : null);
+    nb.value = x.nb || '';
+    nb.addEventListener('change', () => { x.nb = nb.value; changed(); });
+    const gr = h('select', { disabled: ro }, h('option', { value: '' }, '–'), ...HL_O.grenzt.map(([k, l]) => h('option', { value: k }, l)));
+    gr.value = x.gr || '';
+    const nbF = fld('Nachbarraum', nb, 'hl-wide'), tnF = fld('θ angrenzend °C', numIn(x, 'tn', '°C'));
+    const vis = () => { nbF.classList.toggle('hidden', x.gr !== 'raum'); tnF.classList.toggle('hidden', !['unbeheizt', 'nachbargeb', 'ne'].includes(x.gr)); };
+    gr.addEventListener('change', () => { x.gr = gr.value; vis(); changed(); });
+    const bt = geoBtSelect(kinds, () => x.bt, (v) => {
+      x.bt = v;
+      if (!x.gr && eaDoc(v)) { x.gr = hlDefaultGrenzt(eaDoc(v)); gr.value = x.gr; vis(); }
+      changed();
+    }, ro);
+    vis();
+    return h('div', null, h('div', { class: 'hl-row' }, fld(label || 'Bauteil', bt, 'hl-wide'), fld('grenzt an', gr, 'hl-wide')), h('div', { class: 'hl-row' }, nbF, tnF));
+  };
+  const opRows = (list, kinds, addLabel, withNiche, w) => {
+    const box = h('div', { class: 'geo-ops' });
+    const paint = () => {
+      box.replaceChildren(...list.map((o, i) => h('div', { class: 'hl-row geo-op' },
+        fld('Bauteil', geoBtSelect(kinds, () => o.bt, (v) => { o.bt = v; changed(); }, ro), 'hl-wide'),
+        fld('Breite m', numIn(o, 'w', 'm')), fld('Höhe m', numIn(o, 'h', 'm')), fld('Anzahl', numIn(o, 'n', '1'), 'hl-cnt'),
+        withNiche ? btn('Nische', { sm: true, title: 'Heizkörpernische unter diesem Fenster (halbe Fensterfläche)', disabled: ro, onClick: () => {
+          const ow = geoN(o.w), oh = geoN(o.h);
+          w.ni.push(geoNi({ w: o.w, h: oh ? geoFix(oh / 2, 2) : '', n: o.n || '1' }));
+          if (!(ow && oh)) toast('Breite und Höhe des Fensters fehlen – bitte bei der Nische eintragen.');
+          structural();
+        } }) : null,
+        btn('', { icon: 'trash', sm: true, kind: 'ghost', alt: 'Entfernen', disabled: ro, onClick: () => { list.splice(i, 1); structural(); } }))),
+      list.length ? null : h('div', { class: 'small muted' }, 'Keine.'),
+      h('div', { class: 'row' }, btn(addLabel, { icon: 'plus', sm: true, disabled: ro, onClick: () => { list.push(geoOp({ n: '1' })); structural(); } })));
+    };
+    paint();
+    return box;
+  };
+  const nicheRows = (w) => {
+    const box = h('div', { class: 'geo-ops' });
+    const uw = () => eaNum(eaDoc(w.bt)?.f?.u);
+    box.append(...w.ni.map((x, i) => {
+      const hint = h('div', { class: 'small geo-uv' });
+      const uIn = h('input', { type: 'text', inputmode: 'decimal', value: x.u || '', placeholder: 'W/(m²K)', disabled: ro });
+      uIn.addEventListener('input', () => { x.u = uIn.value.trim(); x.uq = ''; changed(); });
+      const take = btn('Übernehmen', { sm: true, kind: 'primary', disabled: ro, onClick: () => { const u = uw(); if (!u) return; x.u = geoFix(2 * u, 2); x.uq = 'P'; uIn.value = x.u; changed(); toast('U-Wert der Nische übernommen.', 'ok'); } });
+      const upd = () => {
+        const u = uw();
+        if (!u) { hint.replaceChildren('U der Wand fehlt – erst beim Bauteil eintragen, dann schlägt die App 2 × U vor.'); take.classList.add('hidden'); return; }
+        const v = geoFix(2 * u, 2);
+        const same = x.u && eaNum(x.u) === eaNum(v);
+        hint.replaceChildren(`Vorschlag nach den Datenaufnahmeregeln: 2 × ${geoFix(u, 2)} = ${v} W/(m²K)` + (x.uq === 'P' && !same ? ' – der eingetragene Wert weicht ab.' : same && x.uq === 'P' ? ' – übernommen.' : ''));
+        take.classList.toggle('hidden', !!same && x.uq === 'P');
+      };
+      dyn.push(upd);
+      upd();
+      return h('div', { class: 'geo-op geo-ni' },
+        h('div', { class: 'hl-row' }, fld('Breite m', numIn(x, 'w', 'm')), fld('Höhe m', numIn(x, 'h', 'm')), fld('Anzahl', numIn(x, 'n', '1'), 'hl-cnt'), fld('U W/(m²K)', uIn),
+          btn('', { icon: 'trash', sm: true, kind: 'ghost', alt: 'Entfernen', disabled: ro, onClick: () => { w.ni.splice(i, 1); structural(); } })),
+        h('div', { class: 'row geo-uvrow' }, hint, take));
+    }), w.ni.length ? '' : h('div', { class: 'small muted' }, 'Keine.'),
+    h('div', { class: 'row' }, btn('Nische hinzufügen', { icon: 'plus', sm: true, disabled: ro, onClick: () => { w.ni.push(geoNi({ n: '1' })); structural(); } })));
+    return box;
+  };
+  // ---------- one wall ----------
+  const wallCard = (w, i) => {
+    const isOpen = open.has(w.id);
+    const head = h('div', { class: 'geo-wh' });
+    const area = h('div', { class: 'small geo-area' });
+    const updHead = () => {
+      const s = comp?.ok ? comp.segs[i] : null;
+      head.replaceChildren(h('b', null, geoLabel(i)), h('span', null, w.len ? geoFix(geoN(w.len), 2) + ' m' : 'Länge fehlt'),
+        h('span', { class: 'muted' }, [w.bt ? eaLabel(eaDoc(w.bt)) : 'Bauteil fehlt', w.gr ? geoGrText(w.gr) : '', s ? geoCompass(comp.m, s.no) : '', w.sl ? 'Schräge' : ''].filter(Boolean).join(' · ')));
+      if (!s) { area.textContent = ''; return; }
+      const sub = s.items.reduce((x, it) => x + it.wd * it.ht, 0);
+      area.textContent = `Wand ${geoFix(s.area, 2)} m² brutto, ${geoFix(Math.max(0, s.area - sub), 2)} m² netto` + (s.plane ? ` · Schräge ${geoFix(s.plane.area, 2)} m² (${eaFmt(s.plane.deg, 1)}°)` : '');
+    };
+    dyn.push(updHead);
+    updHead();
+    const card = h('div', { class: 'card geo-wall' + (isOpen ? ' open' : '') + (w.id === sel ? ' sel' : ''), 'data-wall': w.id });
+    const hb = h('button', { type: 'button', class: 'geo-whb', onclick: (e) => { if (!tapBegan(e, e.currentTarget)) return; if (open.has(w.id)) open.delete(w.id); else open.add(w.id); sel = w.id; draw(); renderSide(); } }, icon('down'), head);
+    card.append(hb);
+    if (!isOpen) return card;
+    // length and turn
+    const prev = m.walls[i - 1];
+    const turn = prev ? geoNormDeg(w.dir - prev.dir) : 0;
+    const tSel = h('select', { disabled: ro }, ...[['90', 'links 90°'], ['-90', 'rechts 90°'], ['0', 'gerade weiter'], ['x', 'anderer Winkel']].map(([v, l]) => h('option', { value: v }, l)));
+    const tIn = h('input', { type: 'text', inputmode: 'decimal', placeholder: '° (+ links)', disabled: ro, value: ['90', '-90', '0'].includes(String(Math.round(turn * 1000) / 1000)) ? '' : eaFmt(turn, 2) });
+    tSel.value = [90, -90, 0].includes(Math.round(turn * 1000) / 1000) ? String(Math.round(turn)) : 'x';
+    const tF = fld('Grad (+ = links)', tIn);
+    tF.classList.toggle('hidden', tSel.value !== 'x');
+    const setTurn = (nt) => {
+      if (!Number.isFinite(nt)) return;
+      const cur = geoNormDeg(m.walls[i].dir - m.walls[i - 1].dir), d = nt - cur;
+      for (let k = i; k < m.walls.length; k++) m.walls[k].dir = geoNormDeg(m.walls[k].dir + d);
+      changed();
+    };
+    tSel.addEventListener('change', () => { tF.classList.toggle('hidden', tSel.value !== 'x'); if (tSel.value !== 'x') setTurn(+tSel.value); });
+    tIn.addEventListener('input', () => { const v = eaNum(tIn.value); if (v != null && v > -180 && v <= 180) setTurn(v); });
+    const geomRow = h('div', { class: 'hl-row' }, fld('Länge m', numIn(w, 'len', 'm')), prev ? fld('Knick gegenüber ' + geoLabel(i - 1), tSel, 'hl-wide') : null, prev ? tF : null);
+    // neighbour suggestion
+    const nbHint = h('div');
+    const cand = (nbs[w.id] || []).filter((id) => S.rooms.has(id) && !(w.gr === 'raum' && w.nb === id));
+    if (cand.length && !ro) {
+      nbHint.append(...cand.map((id) => h('div', { class: 'geo-nbhint small' }, `Liegt am Raum ${roomTitle(S.rooms.get(id))}.`,
+        btn('grenzt an diesen Raum', { sm: true, onClick: () => { w.gr = 'raum'; w.nb = id; structural(); } }))));
+    }
+    // slope
+    const slSeg = h('div', { class: 'seg hz-seg' }, ['Ja', 'Nein'].map((v) => h('button', { type: 'button', class: (!!w.sl === (v === 'Ja')) ? 'active' : '', disabled: ro, onclick: () => {
+      if (v === 'Ja' && !w.sl) w.sl = { kh: '', mode: 'deg', deg: '', t: '', ...geoSide({}), ops: [] };
+      if (v === 'Nein') w.sl = null;
+      structural();
+    } }, v)));
+    let slBox = null;
+    if (w.sl) {
+      const sl = w.sl;
+      const modeSeg = h('div', { class: 'seg hz-seg' }, [['deg', 'Neigung °'], ['depth', 'Tiefe m']].map(([k, l]) => h('button', { type: 'button', class: sl.mode === k ? 'active' : '', disabled: ro, onclick: () => {
+        const so = geoSlopeOf(sl, geoN(m.h));
+        if (k !== sl.mode && so && !so.bad) { if (k === 'depth') sl.t = geoFix(so.depth, 2); else sl.deg = geoFix(so.deg, 1); }
+        sl.mode = k;
+        structural();
+      } }, l)));
+      const calc = h('div', { class: 'small muted' });
+      const updCalc = () => {
+        const so = geoSlopeOf(sl, geoN(m.h));
+        calc.textContent = !so || so.bad ? 'Kniestock und ' + (sl.mode === 'deg' ? 'Neigung' : 'Tiefe') + ' eintragen.' : sl.mode === 'deg' ? `Entspricht einer Tiefe von ${geoFix(so.depth, 2)} m bis zur Decke.` : `Entspricht einer Neigung von ${eaFmt(so.deg, 1)}°.`;
+      };
+      dyn.push(updCalc);
+      updCalc();
+      slBox = h('div', { class: 'geo-sub' },
+        h('div', { class: 'hl-row' }, fld('Kniestockhöhe m', numIn(sl, 'kh', 'm')), fld('Eingabe', modeSeg, 'hl-wide'), sl.mode === 'deg' ? fld('Neigung °', numIn(sl, 'deg', '°')) : fld('Tiefe m', numIn(sl, 't', 'm'))),
+        calc,
+        h('div', { class: 'geo-h small' }, 'Schrägfläche'), sideFields(sl, GEO_TOP_KINDS, 'Bauteil der Schräge'),
+        h('div', { class: 'geo-h small' }, 'Dachflächenfenster'), opRows(sl.ops, ['fen'], 'Dachfenster hinzufügen', false, w));
+    }
+    // actions
+    const acts = h('div', { class: 'row geo-wacts' },
+      btn('Wandansicht', { icon: 'full', sm: true, onClick: () => { sel = w.id; view = 'wall'; paintSeg(); draw(); } }),
+      btn('Wand teilen', { icon: 'layers', sm: true, disabled: ro, onClick: () => splitWall(i) }),
+      btn('Bauteil auf leere Wände', { icon: 'copy', sm: true, disabled: ro || !w.bt, title: 'Bauteil und Angrenzung auf alle Wände ohne Bauteil übertragen', onClick: () => {
+        let n = 0;
+        for (const x of m.walls) if (x !== w && !x.bt) { x.bt = w.bt; x.gr = x.gr || w.gr; x.nb = x.nb || w.nb; x.tn = x.tn || w.tn; n++; }
+        toast(n ? `Auf ${n} Wand/Wände übertragen.` : 'Alle Wände haben schon ein Bauteil.', n ? 'ok' : '');
+        structural();
+      } }),
+      h('div', { class: 'grow' }),
+      btn('', { icon: 'trash', sm: true, kind: 'ghost', alt: 'Wand löschen', disabled: ro || m.walls.length <= 3, onClick: async () => {
+        if (!(await confirmBox(`${geoLabel(i)} löschen?`, 'Die Wand wird mit ihren Öffnungen, Nischen und der Schräge entfernt. Die folgenden Wände behalten ihre Richtung.', 'Löschen', true))) return;
+        m.walls.splice(i, 1); open.delete(w.id); if (sel === w.id) sel = m.walls[0]?.id || null; structural();
+      } }));
+    card.append(h('div', { class: 'geo-wb' }, geomRow, sideFields(w, GEO_WALL_KINDS), nbHint, area,
+      h('div', { class: 'geo-h small' }, 'Fenster und Türen'), opRows(w.ops, GEO_OPEN_KINDS, 'Fenster oder Tür hinzufügen', true, w),
+      h('div', { class: 'geo-h small' }, 'Heizkörpernischen'), nicheRows(w),
+      h('div', { class: 'hl-row' }, fld('Dachschräge über dieser Wand', slSeg, 'hl-wide')), slBox, acts));
+    return card;
+  };
+  const splitWall = (i) => {
+    const w = m.walls[i], L = geoN(w.len);
+    if (!(L > 0.2)) { toast('Erst die Länge der Wand eintragen.'); return; }
+    const inp = h('input', { type: 'text', inputmode: 'decimal', placeholder: 'm', autofocus: true });
+    modal({ title: `${geoLabel(i)} teilen`, body: [h('div', { class: 'muted small' }, `Die Wand ist ${geoFix(L, 2)} m lang. Der zweite Teil bekommt dieselbe Richtung, dasselbe Bauteil und dieselbe Schräge; Öffnungen und Nischen bleiben beim ersten Teil.`),
+      h('label', { class: 'fld' }, 'Teilen nach (m ab Wandanfang)', inp)],
+    actions: [{ label: 'Abbrechen' }, { label: 'Teilen', primary: true, onClick: () => {
+      const a = eaNum(inp.value);
+      if (!(a > 0.05 && a < L - 0.05)) { toast('Bitte eine Länge zwischen Anfang und Ende der Wand eingeben.', 'error'); return false; }
+      const w2 = geoNorm({ walls: [{ ...clone(w), id: null, len: geoFix(L - a, 2), ops: [], ni: [], sl: w.sl ? { ...clone(w.sl), ops: [] } : null }] }).walls[0];
+      w.len = geoFix(a, 2);
+      m.walls.splice(i + 1, 0, w2);
+      open.add(w2.id);
+      structural();
+      return undefined;
+    } }] });
+  };
+  // ---------- create a model ----------
+  const plan = () => { const r = room(); return r?.planId ? geoFromPlan(r) : null; };
+  const create = async (walls, extra = {}) => {
+    const manual = hlItems('fl', roomId).filter((x) => x.src !== 'geo');
+    if (!m && manual.length && await confirmBox('Vorhandene Flächen löschen?', `Der Raum hat schon ${manual.length} von Hand erfasste Fläche(n). Das Raummodell erzeugt die Flächen neu. Mit „Löschen“ werden die von Hand erfassten entfernt, mit „Abbrechen“ bleiben sie zusätzlich bestehen.`, 'Löschen', true)) {
+      for (const x of manual) removeDoc(hlPath(x.id));
+    }
+    const keep = m ? { h: m.h, top: m.top, floor: m.floor, ceil: m.ceil, north: m.north } : { h: hlVals(docId).hoehe || '' };
+    m = geoNorm({ ...keep, ...extra, walls });
+    sel = m.walls[0]?.id || null;
+    open.clear(); if (sel) open.add(sel);
+    structural();
+  };
+  const sizeDialog = (kind) => {
+    const f = { L: h('input', { type: 'text', inputmode: 'decimal', placeholder: 'm', autofocus: true }), B: h('input', { type: 'text', inputmode: 'decimal', placeholder: 'm' }),
+      Lc: h('input', { type: 'text', inputmode: 'decimal', placeholder: 'm' }), Bc: h('input', { type: 'text', inputmode: 'decimal', placeholder: 'm' }) };
+    const ok = async () => {
+      const v = Object.fromEntries(Object.entries(f).map(([k, el]) => [k, eaNum(el.value)]));
+      if (!(v.L > 0 && v.B > 0) || (kind === 'L' && !(v.Lc > 0 && v.Lc < v.L && v.Bc > 0 && v.Bc < v.B))) { toast('Bitte alle Maße eingeben (Aussparung kleiner als der Raum).', 'error'); return false; }
+      if (m && !(await confirmBox('Grundriss ersetzen?', 'Die Wände werden neu angelegt; Bauteile, Öffnungen und Schrägen der bisherigen Wände entfallen. Höhe, Boden und Decke bleiben.', 'Ersetzen', true))) return false;
+      const s = (x) => geoFix(x, 2);
+      create(kind === 'L' ? geoLShape(s(v.L), s(v.B), s(v.Lc), s(v.Bc)) : geoRect(s(v.L), s(v.B)), { src: 'hand', pl: null });
+      return undefined;
+    };
+    modal({ title: kind === 'L' ? 'L-förmiger Raum' : 'Rechteckiger Raum', body: [
+      h('div', { class: 'muted small' }, kind === 'L' ? 'Innenmaße. W1 ist die untere Wand, es geht gegen den Uhrzeigersinn weiter; die Aussparung liegt oben rechts.' : 'Innenmaße. W1 ist die untere Wand, es geht gegen den Uhrzeigersinn weiter.'),
+      h('div', { class: 'grid2' }, h('label', { class: 'fld' }, 'Länge (W1) m', f.L), h('label', { class: 'fld' }, 'Breite (W2) m', f.B),
+        kind === 'L' ? h('label', { class: 'fld' }, 'Aussparung Länge m', f.Lc) : null, kind === 'L' ? h('label', { class: 'fld' }, 'Aussparung Breite m', f.Bc) : null)],
+    actions: [{ label: 'Abbrechen' }, { label: 'Anlegen', primary: true, onClick: ok }] });
+  };
+  const fromPlan = async () => {
+    const p = plan();
+    if (!p) return;
+    if (m && !(await confirmBox('Grundriss neu aus dem Plan übernehmen?', 'Die Wände werden aus dem Umriss auf dem Plan neu angelegt; Bauteile, Öffnungen und Schrägen der bisherigen Wände entfallen. Höhe, Boden und Decke bleiben.', 'Übernehmen', true))) return;
+    create(p.walls, { src: 'plan', pl: p.pl, north: p.north ?? m?.north ?? null });
+  };
+  // ---------- side panel ----------
+  const sec = (t, ...c) => h('div', { class: 'card section geo-sec' }, h('h2', null, t), ...c);
+  function renderSide() {
+    dyn.length = 0;
+    const r = room();
+    if (!r) { close(); return; }
+    title.replaceChildren(icon('box'), 'Raummodell – ' + roomTitle(r));
+    const p = r.planId ? plan() : null;
+    const pmScale = r.planId ? geoPageMeta(r.planId, r.page).scale : null;
+    const planInfo = r.planId ? (p ? null : h('div', { class: 'small muted' }, pmScale ? 'Der Raum hat auf dem Plan keinen Umriss.' : 'Für die Planseite ist noch kein Maßstab festgelegt. Lege ihn in der Planansicht über „Maßstab“ fest – oder lege den Grundriss hier von Hand an.')) : null;
+    const startBtns = h('div', { class: 'row geo-start' },
+      p ? btn('Aus dem Plan übernehmen', { icon: 'map', kind: m ? '' : 'primary', disabled: ro, onClick: () => fromPlan() }) : null,
+      btn('Rechteck', { icon: 'rect', disabled: ro, onClick: () => sizeDialog('rect') }),
+      btn('L-Form', { icon: 'poly', disabled: ro, onClick: () => sizeDialog('L') }),
+      btn('Wand für Wand', { icon: 'pen', disabled: ro, onClick: async () => {
+        if (m && !(await confirmBox('Grundriss neu anlegen?', 'Die Wände werden entfernt; du legst sie einzeln an. Höhe, Boden und Decke bleiben.', 'Neu anlegen', true))) return;
+        create([{ len: '', dir: 0 }, { len: '', dir: 90 }, { len: '', dir: 180 }], { src: 'hand', pl: null });
+      } }));
+    if (!m) {
+      side.replaceChildren(sec('Grundriss anlegen',
+        h('div', { class: 'muted small' }, 'Das Raummodell rechnet aus Grundriss, Höhe und Dachschrägen alle Umschließungsflächen des Raums. Alle Maße sind Innenmaße.'),
+        planInfo, startBtns));
+      return;
+    }
+    // floor plan
+    const areaBox = h('div', { class: 'small' });
+    const updArea = () => {
+      const fa = comp?.floor?.area, ra = eaNum(r.flaeche);
+      const parts = [];
+      if (comp?.ok) parts.push(`Grundfläche ${geoFix(fa, 2)} m² · Volumen ${geoFix(comp.vol, 2)} m³`);
+      areaBox.replaceChildren(h('div', null, parts.join('')));
+      if (comp?.ok && fa) {
+        const dev = ra ? Math.abs(fa - ra) / ra : null;
+        if (ra == null || dev > 0.005) {
+          areaBox.append(h('div', { class: 'row geo-arow' + (dev > 0.03 ? ' warn' : '') },
+            h('span', null, ra == null ? 'In den Raumdaten ist keine Fläche eingetragen.' : `Raumdaten: ${geoFix(ra, 2)} m² (Abweichung ${eaFmt(dev * 100, 1)} %).`),
+            btn('Fläche aus Modell übernehmen', { sm: true, disabled: ro, onClick: () => { patchDoc(`projects/${S.pid}/rooms/${roomId}`, { flaeche: geoFix(fa, 2), updatedAt: Date.now() }); toast('Fläche übernommen.', 'ok'); setTimeout(updArea, 50); } })));
+        }
+      }
+      for (const w of comp?.warn || []) areaBox.append(h('div', { class: 'geo-warn' }, w));
+      for (const e of comp?.err || []) areaBox.append(h('div', { class: 'geo-err' }, e));
+    };
+    dyn.push(updArea);
+    updArea();
+    const northSel = h('select', { disabled: ro }, h('option', { value: '' }, '–'), ...HL_O.ori.slice(0, 8).map((o) => h('option', { value: o }, o)));
+    const w1 = comp?.segs?.[0];
+    northSel.value = w1 && m.north != null ? geoCompass(m, w1.no) : '';
+    northSel.addEventListener('change', () => { m.north = northSel.value ? geoNorthFromW1(m, northSel.value) : null; changed(); });
+    const fromPlanNorth = m.pl && geoPlanNorth(geoPageMeta(m.pl.planId, m.pl.page)) != null;
+    const gSec = sec('Grundriss',
+      h('div', { class: 'small muted' }, m.src === 'plan' ? 'Aus dem Umriss auf dem Plan übernommen; die Längen kannst du mit dem Aufmaß überschreiben.' : 'Von Hand angelegt. Alle Maße sind Innenmaße.'),
+      planInfo, startBtns,
+      h('div', { class: 'hl-row' }, fld(fromPlanNorth ? 'W1 zeigt nach (aus dem Nordpfeil des Plans)' : 'W1 zeigt nach (Himmelsrichtung)', northSel, 'hl-wide')),
+      areaBox);
+    // height and roof
+    const topSeg = h('div', { class: 'seg hz-seg' }, [['flat', 'waagerecht'], ['ridge', 'offen bis zum First']].map(([k, l]) => h('button', { type: 'button', class: m.top === k ? 'active' : '', disabled: ro, onclick: () => { m.top = k; structural(); } }, l)));
+    const hSec = sec('Höhe und Dach',
+      h('div', { class: 'hl-row' }, fld('Decke', topSeg, 'hl-wide'), fld(m.top === 'ridge' ? 'Firsthöhe m' : 'Lichte Raumhöhe m', numIn(m, 'h', 'm'))),
+      h('div', { class: 'small muted' }, m.top === 'ridge' ? 'Lichte Höhe vom Boden bis zum First. Die Schrägen legst du bei den Wänden fest.' : 'Bei Dachschrägen: Höhe der waagerechten Decke (Kehlbalkenlage). Die Schrägen legst du bei den Wänden fest.'));
+    // walls
+    const wSec = sec('Wände', h('div', { class: 'small muted' }, 'W1, W2 … in Reihenfolge rund um den Raum. Knick: wie es an der Ecke weitergeht.'),
+      ...m.walls.map((w, i) => wallCard(w, i)),
+      h('div', { class: 'row' }, btn('Wand anfügen', { icon: 'plus', sm: true, disabled: ro, onClick: () => {
+        const last = m.walls[m.walls.length - 1];
+        const w = geoNorm({ walls: [{ len: '', dir: geoNormDeg((last?.dir || 0) + 90) }] }).walls[0];
+        m.walls.push(w); open.add(w.id); sel = w.id; structural();
+      } })));
+    // floor and ceiling
+    const fcSec = sec('Boden und Decke',
+      h('div', { class: 'geo-h small' }, 'Boden'), sideFields(m.floor, ['boden', 'gd']),
+      comp?.ok && comp.ceil.area < 0.005 ? h('div', { class: 'small muted' }, 'Keine waagerechte Decke – die Schrägen treffen sich am First.') : [h('div', { class: 'geo-h small' }, 'Decke'), sideFields(m.ceil, ['dach', 'gd'])]);
+    // resulting surfaces
+    const tbl = h('div');
+    const updTbl = () => {
+      if (!comp?.ok) { tbl.replaceChildren(h('div', { class: 'small muted' }, 'Erscheint, sobald das Modell vollständig ist.')); return; }
+      const rows = geoSurfaces(comp.m, comp);
+      const gross = (f) => eaNum(f.a) ?? (eaNum(f.l) || 0) * (eaNum(f.b) || 0) * (eaNum(f.n) || 1);
+      tbl.replaceChildren(h('table', { class: 'tbl geo-tbl' },
+        h('thead', null, h('tr', null, h('th', null, 'Fläche'), h('th', null, 'Bauteil'), h('th', null, 'grenzt an'), h('th', null, 'Richt.'), h('th', { class: 'num' }, 'netto m²'))),
+        h('tbody', null, ...rows.map((s) => {
+          const kids = rows.filter((x) => x.parent === s.gk);
+          const net = gross(s.f) - kids.reduce((x, k) => x + gross(k.f), 0);
+          return h('tr', { class: s.parent ? 'sub' : '' }, h('td', null, s.label), h('td', null, s.f.bt ? eaLabel(eaDoc(s.f.bt)) : h('span', { class: 'geo-miss' }, 'fehlt')),
+            h('td', null, s.f.grenzt ? geoGrText(s.f.grenzt) : h('span', { class: 'geo-miss' }, 'fehlt')), h('td', null, s.f.ori === 'horizontal' ? '–' : s.f.ori || ''), h('td', { class: 'num' }, geoFix(s.parent ? gross(s.f) : net, 2)));
+        }))));
+    };
+    dyn.push(updTbl);
+    updTbl();
+    const resSec = sec('Flächen aus dem Modell', h('div', { class: 'small muted' }, 'So stehen sie in den Umschließungsflächen des Raums. Fenster, Türen und Nischen sind von ihrer Wand abgezogen.'), tbl,
+      h('div', { class: 'row', style: { marginTop: '10px' } }, btn('Raummodell löschen', { icon: 'trash', sm: true, kind: 'ghost', disabled: ro, onClick: async () => {
+        if (!(await confirmBox('Raummodell löschen?', 'Das Modell und die daraus erzeugten Flächen werden gelöscht. Von Hand erfasste Flächen bleiben.', 'Löschen', true))) return;
+        dirty = false; geoRemove(roomId); m = null; comp = null; renderSide(); draw();
+      } })));
+    const keep = side.scrollTop;
+    side.replaceChildren(gSec, hSec, wSec, fcSec, resSec);
+    side.scrollTop = keep;
+    sub.textContent = comp?.ok ? `${geoFix(comp.floor.area, 2)} m² · ${geoFix(comp.vol, 2)} m³ · ${geoSurfaces(comp.m, comp).length} Flächen` : (comp?.err?.[0] || '');
+    dyn.push(() => { sub.textContent = comp?.ok ? `${geoFix(comp.floor.area, 2)} m² · ${geoFix(comp.vol, 2)} m³ · ${geoSurfaces(comp.m, comp).length} Flächen` : (comp?.err?.[0] || ''); });
+  }
+  // ---------- open / close ----------
+  let releaseBack = () => {};
+  const onKey = (e) => { if (e.key === 'Escape' && !_modals.length) { e.preventDefault(); close(); } };
+  const close = (fromBack) => {
+    if (!ed.isConnected) return;
+    save.flush?.();
+    ro2.disconnect();
+    ed.remove();
+    document.removeEventListener('keydown', onKey, true);
+    document.body.classList.remove('tb-open');
+    if (fromBack !== true) releaseBack();
+    App.panel?.refresh?.();
+  };
+  document.body.append(ed);
+  document.body.classList.add('tb-open');
+  document.addEventListener('keydown', onKey, true);
+  releaseBack = backGuard(() => close(true));
+  paintSeg();
+  renderSide();
+  requestAnimationFrame(draw);
+  return { close };
+}
+
+// ======================================================================
+// Heizlast: IFC export (IFC2X3) of the room models for the calculation software (e.g. Hottgenroth
+// ETU-Planer). One space per room with its walls, slopes, ceilings, floors, windows and doors.
+// Rooms keep their interior dimensions; walls and slabs get the thickness of their component
+// (catalogue "Gesamtdicke") outward. Rooms on a plan page with a scale keep their position on the
+// plan; rooms without a plan are set side by side. Storeys come from the room data (Stockwerk).
+// ======================================================================
+const IFC_B64 = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_$';
+function ifcGuid() {
+  const b = new Uint8Array(16);
+  crypto.getRandomValues(b);
+  let n = 0n;
+  for (const x of b) n = (n << 8n) | BigInt(x);
+  let s = '';
+  for (let i = 0; i < 22; i++) { s = IFC_B64[Number(n % 64n)] + s; n /= 64n; }
+  return s;
+}
+function ifcStr(t) {
+  if (t == null || t === '') return '$';
+  let out = '';
+  for (const ch of String(t)) {
+    const c = ch.codePointAt(0);
+    if (ch === "'") out += "''";
+    else if (ch === '\\') out += '\\\\';
+    else if (c > 126 || c < 32) out += c > 0xffff ? '' : '\\X2\\' + c.toString(16).toUpperCase().padStart(4, '0') + '\\X0\\';
+    else out += ch;
+  }
+  return "'" + out + "'";
+}
+function ifcR(v) {
+  let s = (Math.round(v * 1e6) / 1e6).toFixed(6).replace(/0+$/, '');
+  if (s === '-0.') s = '0.';
+  return s;
+}
+// the rooms that can be exported and the thickness each component still needs
+function ifcRooms() {
+  return roomsSorted().map((r) => ({ r, m: hlVals(hlRoomDocId(r.id)).geo })).filter((x) => x.m).map((x) => ({ ...x, c: geoCompute(x.m) })).filter((x) => x.c.ok);
+}
+function ifcMissingThick(list) {
+  const ids = new Set();
+  for (const { c } of list) {
+    for (const s of c.segs) { if (s.area >= 0.005 && s.w.bt) ids.add(s.w.bt); if (s.plane?.area >= 0.005 && s.w.sl.bt) ids.add(s.w.sl.bt); }
+    if (c.m.floor.bt) ids.add(c.m.floor.bt);
+    if (c.ceil.area >= 0.005 && c.m.ceil.bt) ids.add(c.m.ceil.bt);
+  }
+  return [...ids].filter((id) => !(eaNum(eaDoc(id)?.f?.dicke) > 0));
+}
+// opts.levels: { storey name → elevation in m }, opts.thick: thickness in m for components without one
+function ifcBuild(opts = {}) {
+  const list = ifcRooms();
+  const L = [];
+  const add = (t) => { L.push(t); return '#' + L.length; };
+  const pt = (...c) => add(`IFCCARTESIANPOINT((${c.map(ifcR).join(',')}));`);
+  const dir = (...c) => add(`IFCDIRECTION((${c.map(ifcR).join(',')}));`);
+  const p = project() || {};
+  const person = add(`IFCPERSON($,$,${ifcStr(p.ersteller || 'Begehungs-App')},$,$,$,$,$);`);
+  const org = add(`IFCORGANIZATION($,${ifcStr('enviro.immo GmbH')},$,$,$);`);
+  const po = add(`IFCPERSONANDORGANIZATION(${person},${org},$);`);
+  const app = add(`IFCAPPLICATION(${org},${ifcStr(APP_VERSION)},${ifcStr('Begehungs-App')},'BEGEHUNG');`);
+  const oh = add(`IFCOWNERHISTORY(${po},${app},$,.ADDED.,$,$,$,${Math.floor(Date.now() / 1000)});`);
+  const uLen = add('IFCSIUNIT(*,.LENGTHUNIT.,$,.METRE.);'), uA = add('IFCSIUNIT(*,.AREAUNIT.,$,.SQUARE_METRE.);'), uV = add('IFCSIUNIT(*,.VOLUMEUNIT.,$,.CUBIC_METRE.);');
+  const uAng = add('IFCSIUNIT(*,.PLANEANGLEUNIT.,$,.RADIAN.);'), uW = add('IFCSIUNIT(*,.POWERUNIT.,$,.WATT.);'), uK = add('IFCSIUNIT(*,.THERMODYNAMICTEMPERATUREUNIT.,$,.KELVIN.);');
+  const uT = add(`IFCDERIVEDUNIT((${add(`IFCDERIVEDUNITELEMENT(${uW},1);`)},${add(`IFCDERIVEDUNITELEMENT(${uLen},-2);`)},${add(`IFCDERIVEDUNITELEMENT(${uK},-1);`)}),.THERMALTRANSMITTANCEUNIT.,$);`);
+  const units = add(`IFCUNITASSIGNMENT((${uLen},${uA},${uV},${uAng},${uT}));`);
+  const wcs = add(`IFCAXIS2PLACEMENT3D(${pt(0, 0, 0)},${dir(0, 0, 1)},${dir(1, 0, 0)});`);
+  const ctx = add(`IFCGEOMETRICREPRESENTATIONCONTEXT($,'Model',3,1.E-05,${wcs},$);`);
+  const proj = add(`IFCPROJECT('${ifcGuid()}',${oh},${ifcStr(p.name || 'Projekt')},$,$,$,$,(${ctx}),${units});`);
+  const place = (rel, o = [0, 0, 0], z = null, x = null) => add(`IFCLOCALPLACEMENT(${rel || '$'},${add(`IFCAXIS2PLACEMENT3D(${pt(...o)},${z ? dir(...z) : '$'},${x ? dir(...x) : '$'});`)});`);
+  const lpSite = place(null);
+  const site = add(`IFCSITE('${ifcGuid()}',${oh},${ifcStr('Grundstück')},$,$,${lpSite},$,$,.ELEMENT.,$,$,$,$,$);`);
+  const lpB = place(lpSite);
+  const bldg = add(`IFCBUILDING('${ifcGuid()}',${oh},${ifcStr(p.objekt || p.name || 'Gebäude')},$,$,${lpB},$,$,.ELEMENT.,$,$,$);`);
+  add(`IFCRELAGGREGATES('${ifcGuid()}',${oh},$,$,${proj},(${site}));`);
+  add(`IFCRELAGGREGATES('${ifcGuid()}',${oh},$,$,${site},(${bldg}));`);
+  const profile = (pts) => { const ps = pts.map(([u, v]) => pt(u, v)); return add(`IFCARBITRARYCLOSEDPROFILEDEF(.AREA.,$,${add(`IFCPOLYLINE((${[...ps, ps[0]].join(',')}));`)});`); };
+  const shape = (items, type) => add(`IFCPRODUCTDEFINITIONSHAPE($,$,(${add(`IFCSHAPEREPRESENTATION(${ctx},'Body','${type}',(${items}));`)}));`);
+  const extr = (pts, o, z, x, depth) => shape(add(`IFCEXTRUDEDAREASOLID(${profile(pts)},${add(`IFCAXIS2PLACEMENT3D(${pt(...o)},${dir(...z)},${dir(...x)});`)},${dir(0, 0, 1)},${ifcR(depth)});`), 'SweptSolid');
+  const brep = (faces) => shape(add(`IFCFACETEDBREP(${add(`IFCCLOSEDSHELL((${faces.map((f) => add(`IFCFACE((${add(`IFCFACEOUTERBOUND(${add(`IFCPOLYLOOP((${f.map((q) => pt(...q)).join(',')}));`)},.T.);`)}));`)).join(',')}));`)});`), 'Brep');
+  const prop = (n, v, t) => add(`IFCPROPERTYSINGLEVALUE(${ifcStr(n)},$,${t}(${v}),$);`);
+  const pset = (el, name, props) => { if (!props.length) return; const ps = add(`IFCPROPERTYSET('${ifcGuid()}',${oh},${ifcStr(name)},$,(${props.join(',')}));`); add(`IFCRELDEFINESBYPROPERTIES('${ifcGuid()}',${oh},$,$,(${el}),${ps});`); };
+  const thermal = (el, setName, bt, ext) => {
+    const u = eaNum(eaDoc(bt)?.f?.u);
+    pset(el, setName, [prop('IsExternal', ext ? '.T.' : '.F.', 'IFCBOOLEAN'), ...(u != null ? [prop('ThermalTransmittance', ifcR(u), 'IFCTHERMALTRANSMITTANCEMEASURE')] : [])]);
+  };
+  const thick = (bt) => { const d = eaNum(eaDoc(bt)?.f?.dicke); return d > 0 ? d / 100 : opts.thick || 0.3; };
+  const nameOf = (lab, bt) => { const it = eaDoc(bt); return [lab, it ? eaLabel(it) : '', it ? EA_KINDS[it.kind]?.one : ''].filter(Boolean).join(' '); };
+  const ext = (gr) => gr === 'aussen' || gr === 'erdreich';
+  // storeys
+  const names = [...new Set(list.map(({ r }) => r.stockwerk || ''))];
+  const levels = opts.levels || {};
+  names.sort((a, b) => (eaNum(levels[a]) ?? 0) - (eaNum(levels[b]) ?? 0));
+  const storeys = new Map();
+  for (const nm of names) {
+    const z = eaNum(levels[nm]) ?? 0;
+    const lp = place(lpB, [0, 0, z]);
+    const st = add(`IFCBUILDINGSTOREY('${ifcGuid()}',${oh},${ifcStr(nm || 'Geschoss')},$,$,${lp},$,$,.ELEMENT.,${ifcR(z)});`);
+    storeys.set(nm, { st, lp, elems: [], spaces: [], cursor: null });
+  }
+  if (storeys.size) add(`IFCRELAGGREGATES('${ifcGuid()}',${oh},$,$,${bldg},(${[...storeys.values()].map((x) => x.st).join(',')}));`);
+  // placement of rooms without a plan position: side by side, right of everything else
+  const extentX = (c) => Math.max(...c.floor.poly.map((q) => q[0]));
+  for (const { r, m, c } of list) {
+    const S0 = storeys.get(r.stockwerk || '');
+    if (m.pl?.k > 0) { const x = m.pl.u0 * m.pl.k + extentX(c); S0.cursor = Math.max(S0.cursor ?? -Infinity, x); }
+  }
+  for (const { r, m, c } of list) {
+    const S0 = storeys.get(r.stockwerk || '');
+    let off;
+    if (m.pl?.k > 0) off = [m.pl.u0 * m.pl.k, -m.pl.v0 * m.pl.k];
+    else {
+      const minX = Math.min(...c.floor.poly.map((q) => q[0])), minY = Math.min(...c.floor.poly.map((q) => q[1]));
+      const x0 = S0.cursor == null ? 0 : S0.cursor + 2;
+      off = [x0 - minX, -minY];
+      S0.cursor = x0 + extentX(c) - minX;
+    }
+    const lpR = place(S0.lp, [off[0], off[1], 0]);
+    const H = c.H;
+    // space: closed shell of floor, walls, ceiling and slopes (an open outline: prism of the floor)
+    const faces = geoFaces(c).filter((f) => !f.over);
+    const spShape = c.gap <= 0.01 ? brep(faces.map((f) => f.pts)) : extr(c.floor.poly, [0, 0, 0], [0, 0, 1], [1, 0, 0], H);
+    const hv = hlVals(hlRoomDocId(r.id));
+    const space = add(`IFCSPACE('${ifcGuid()}',${oh},${ifcStr(r.raumnr || roomTitle(r))},$,$,${place(lpR)},${spShape},${ifcStr(r.raumname || '')},.ELEMENT.,.INTERNAL.,$);`);
+    pset(space, 'Pset_SpaceCommon', [prop('Reference', ifcStr(hv.raumart || r.raumname || ''), 'IFCIDENTIFIER'), prop('IsExternal', '.F.', 'IFCBOOLEAN')]);
+    if (eaNum(hv.tint) != null) pset(space, 'Begehung_Heizlast', [prop('NormInnentemperatur', ifcR(eaNum(hv.tint)), 'IFCREAL'), prop('Raumart', ifcStr(hv.raumart || ''), 'IFCLABEL')]);
+    S0.spaces.push(space);
+    const bounds = [];
+    const elem = (el, gr) => { S0.elems.push(el); bounds.push([el, gr]); };
+    // walls with their windows and doors
+    for (const s of c.segs) {
+      if (s.area < 0.005) continue;
+      const t = thick(s.w.bt);
+      const prof = [[0, 0], [s.L, 0], ...s.prof.slice().reverse()];
+      const o = [s.a[0], s.a[1], 0], z = [s.no[0], s.no[1], 0], x = [s.u[0], s.u[1], 0];
+      const wall = add(`IFCWALL('${ifcGuid()}',${oh},${ifcStr(nameOf(s.label, s.w.bt))},$,$,${place(lpR)},${extr(prof, o, z, x, t)},$);`);
+      thermal(wall, 'Pset_WallCommon', s.w.bt, ext(s.w.gr));
+      elem(wall, s.w.gr);
+      for (const it of s.items.filter((q) => q.type === 'op')) {
+        const rect = [[it.x0, it.z0], [it.x1, it.z0], [it.x1, it.z1], [it.x0, it.z1]];
+        const op = add(`IFCOPENINGELEMENT('${ifcGuid()}',${oh},${ifcStr('Öffnung')},$,$,${place(lpR)},${extr(rect, o, z, x, t)},$);`);
+        add(`IFCRELVOIDSELEMENT('${ifcGuid()}',${oh},$,$,${wall},${op});`);
+        const mid = [s.a[0] + s.no[0] * (t / 2 - 0.03), s.a[1] + s.no[1] * (t / 2 - 0.03), 0];
+        const body = extr(rect, mid, z, x, 0.06);
+        const nm = ifcStr(eaLabel(eaDoc(it.o.bt)) || (it.door ? 'Tür' : 'Fenster'));
+        const el = it.door ? add(`IFCDOOR('${ifcGuid()}',${oh},${nm},$,$,${place(lpR)},${body},$,${ifcR(it.ht)},${ifcR(it.wd)});`)
+          : add(`IFCWINDOW('${ifcGuid()}',${oh},${nm},$,$,${place(lpR)},${body},$,${ifcR(it.ht)},${ifcR(it.wd)});`);
+        add(`IFCRELFILLSELEMENT('${ifcGuid()}',${oh},$,$,${op},${el});`);
+        thermal(el, it.door ? 'Pset_DoorCommon' : 'Pset_WindowCommon', it.o.bt, ext(s.w.gr));
+        elem(el, s.w.gr);
+      }
+    }
+    // slopes with their roof windows
+    for (const pl of c.planes) {
+      if (pl.area < 0.005 || !pl.loc?.length) continue;
+      const s = pl.s, sl = s.w.sl, t = thick(sl.bt);
+      const cs = 1 / Math.sqrt(1 + pl.tan * pl.tan), sn = pl.tan * cs;
+      const o = [s.a[0], s.a[1], pl.kh], x = [s.u[0], s.u[1], 0];
+      const z = [-sn * s.mi[0], -sn * s.mi[1], cs];
+      const slab = add(`IFCSLAB('${ifcGuid()}',${oh},${ifcStr(nameOf('Schräge ' + s.label, sl.bt))},$,$,${place(lpR)},${extr(pl.loc, o, z, x, t)},$,.ROOF.);`);
+      thermal(slab, 'Pset_SlabCommon', sl.bt, ext(sl.gr));
+      elem(slab, sl.gr);
+      for (const it of pl.items || []) {
+        const rect = [[it.x0, it.y0], [it.x1, it.y0], [it.x1, it.y1], [it.x0, it.y1]];
+        const op = add(`IFCOPENINGELEMENT('${ifcGuid()}',${oh},${ifcStr('Öffnung')},$,$,${place(lpR)},${extr(rect, o, z, x, t)},$);`);
+        add(`IFCRELVOIDSELEMENT('${ifcGuid()}',${oh},$,$,${slab},${op});`);
+        const mid = [o[0] + z[0] * (t / 2 - 0.03), o[1] + z[1] * (t / 2 - 0.03), o[2] + z[2] * (t / 2 - 0.03)];
+        const el = add(`IFCWINDOW('${ifcGuid()}',${oh},${ifcStr(eaLabel(eaDoc(it.o.bt)) || 'Dachfenster')},$,$,${place(lpR)},${extr(rect, mid, z, x, 0.06)},$,${ifcR(it.ht)},${ifcR(it.wd)});`);
+        add(`IFCRELFILLSELEMENT('${ifcGuid()}',${oh},$,$,${op},${el});`);
+        thermal(el, 'Pset_WindowCommon', it.o.bt, ext(sl.gr));
+        elem(el, sl.gr);
+      }
+    }
+    // flat ceiling and floor
+    if (c.ceil.area >= 0.005) {
+      const t = thick(c.m.ceil.bt);
+      const sl = add(`IFCSLAB('${ifcGuid()}',${oh},${ifcStr(nameOf('Decke', c.m.ceil.bt))},$,$,${place(lpR)},${extr(c.ceil.region, [0, 0, H], [0, 0, 1], [1, 0, 0], t)},$,.FLOOR.);`);
+      thermal(sl, 'Pset_SlabCommon', c.m.ceil.bt, ext(c.m.ceil.gr));
+      elem(sl, c.m.ceil.gr);
+    }
+    {
+      const t = thick(c.m.floor.bt);
+      const sl = add(`IFCSLAB('${ifcGuid()}',${oh},${ifcStr(nameOf('Boden', c.m.floor.bt))},$,$,${place(lpR)},${extr(c.floor.poly, [0, 0, -t], [0, 0, 1], [1, 0, 0], t)},$,.${c.m.floor.gr === 'erdreich' ? 'BASESLAB' : 'FLOOR'}.);`);
+      thermal(sl, 'Pset_SlabCommon', c.m.floor.bt, ext(c.m.floor.gr));
+      elem(sl, c.m.floor.gr);
+    }
+    for (const [el, gr] of bounds) add(`IFCRELSPACEBOUNDARY('${ifcGuid()}',${oh},$,$,${space},${el},$,.PHYSICAL.,.${ext(gr) ? 'EXTERNAL' : 'INTERNAL'}.);`);
+  }
+  for (const S0 of storeys.values()) {
+    if (S0.spaces.length) add(`IFCRELAGGREGATES('${ifcGuid()}',${oh},$,$,${S0.st},(${S0.spaces.join(',')}));`);
+    if (S0.elems.length) add(`IFCRELCONTAINEDINSPATIALSTRUCTURE('${ifcGuid()}',${oh},$,$,(${S0.elems.join(',')}),${S0.st});`);
+  }
+  const stamp = new Date().toISOString().slice(0, 19);
+  const fname = `${safeName(p.name || 'Projekt')} Heizlast.ifc`;
+  return ['ISO-10303-21;', 'HEADER;', "FILE_DESCRIPTION(('ViewDefinition [CoordinationView]'),'2;1');",
+    `FILE_NAME(${ifcStr(fname)},'${stamp}',(${ifcStr(p.ersteller || 'Begehungs-App')}),(${ifcStr('enviro.immo GmbH')}),'Begehungs-App','Begehungs-App','');`,
+    "FILE_SCHEMA(('IFC2X3'));", 'ENDSEC;', 'DATA;', ...L.map((t, i) => `#${i + 1}=${t}`), 'ENDSEC;', 'END-ISO-10303-21;', ''].join('\n');
+}
+// dialog: storey heights and the thickness of components without one, then the file
+function ifcExportDialog() {
+  const list = ifcRooms();
+  if (!list.length) { toast('Noch kein Raum hat ein vollständiges Raummodell.'); return; }
+  const names = [...new Set(list.map(({ r }) => r.stockwerk || ''))].sort(natCmp);
+  const saved = (() => { try { return JSON.parse(localStorage.getItem('begehung.ifc.' + S.pid) || '{}'); } catch { return {}; } })();
+  const inputs = names.map((nm) => [nm, h('input', { type: 'text', inputmode: 'decimal', placeholder: names.length === 1 ? '0' : 'm', value: saved.levels?.[nm] ?? (names.length === 1 ? '0' : '') })]);
+  const miss = ifcMissingThick(list);
+  const thickIn = h('input', { type: 'text', inputmode: 'decimal', placeholder: 'cm', value: saved.thick || '' });
+  const skipped = roomsSorted().filter((r) => hlVals(hlRoomDocId(r.id)).geo && !list.some((x) => x.r.id === r.id));
+  modal({
+    title: 'IFC-Export (Heizlast)',
+    body: [
+      h('div', { class: 'muted small' }, `${list.length} Raum/Räume mit Raummodell werden exportiert – mit Wänden, Schrägen, Decken, Böden, Fenstern und Türen, Bauteilnamen und U-Werten. Räume mit Maßstab auf dem Plan behalten ihre Lage; Räume ohne Plan stehen nebeneinander.`),
+      skipped.length ? h('div', { class: 'small geo-warn' }, `Nicht dabei (Modell unvollständig): ${skipped.map((r) => roomTitle(r)).join(', ')}`) : null,
+      h('div', { class: 'geo-h small' }, 'Höhe des Fußbodens je Geschoss über dem untersten Geschoss'),
+      h('div', { class: 'grid2' }, ...inputs.map(([nm, el]) => h('label', { class: 'fld' }, (nm || 'ohne Geschossangabe') + ' (m)', el))),
+      ...(miss.length ? [h('div', { class: 'geo-h small' }, 'Dicke für Bauteile ohne Gesamtdicke'),
+        h('div', { class: 'small muted' }, `Ohne Gesamtdicke im Bauteilkatalog: ${miss.map((id) => eaLabel(eaDoc(id))).join(', ')}. Die Flächen bleiben Innenmaße; die Dicke bestimmt nur die Darstellung nach außen.`),
+        h('label', { class: 'fld' }, 'Dicke (cm)', thickIn)] : []),
+    ],
+    actions: [{ label: 'Abbrechen' }, {
+      label: 'IFC-Datei erstellen', primary: true, onClick: async () => {
+        const levels = Object.fromEntries(inputs.map(([nm, el]) => [nm, el.value.trim()]));
+        if (inputs.some(([, el]) => eaNum(el.value) == null)) { toast('Bitte für jedes Geschoss die Höhe eintragen (unterstes Geschoss: 0).', 'error'); return false; }
+        const th = eaNum(thickIn.value);
+        if (miss.length && !(th > 0)) { toast('Bitte eine Dicke für die Bauteile ohne Gesamtdicke eintragen.', 'error'); return false; }
+        try { localStorage.setItem('begehung.ifc.' + S.pid, JSON.stringify({ levels, thick: thickIn.value.trim() })); } catch { /* ignore */ }
+        const txt = ifcBuild({ levels, thick: th ? th / 100 : 0.3 });
+        const fname = `${safeName(project()?.name || 'Projekt')} Heizlast ${todayISO()}.ifc`;
+        const ok = await saveFile(fname, new Blob([txt], { type: 'application/x-step' }));
+        if (ok) toast('IFC-Datei erstellt.', 'ok');
+        return undefined;
+      },
+    }],
+  });
 }
 
 // ======================================================================
@@ -9268,6 +11169,12 @@ async function collectHeizImages(rep, o, progress) {
       else img.photos.set(ph.id, await photoForReport(ph, maxPh));
     } catch (e) { console.warn(e); img.missing++; }
   }
+  // drawings made for the report (heat load: room models)
+  let k = 0;
+  for (const g of rep.gen || []) {
+    progress(`Zeichnung ${++k}/${rep.gen.length} wird erstellt …`);
+    try { img.sketches.set(g.id, [await g.make()]); } catch (e) { console.warn(e); img.missing++; }
+  }
   return img;
 }
 
@@ -9713,14 +11620,14 @@ function renderEaReport(inner) {
 // Heizlast: Aufnahmebericht (PDF and Word) – boundary conditions, component catalogue, rooms with
 // surfaces and heating surfaces, optionally the rough estimate. Same output as the other reports.
 // ======================================================================
-const HL_REPORT_DEFAULTS = { title: '', cover: true, rooms: true, surfaces: true, hf: true, ueb: false, details: true, photos: true, perRow: 2, quality: 'standard', draft: false };
+const HL_REPORT_DEFAULTS = { title: '', cover: true, rooms: true, surfaces: true, model: true, hf: true, ueb: false, details: true, photos: true, perRow: 2, quality: 'standard', draft: false };
 const HL_DEFAULT_TITLE = 'Datenaufnahme Heizlastberechnung';
 function hlReportOpts() { try { return { ...HL_REPORT_DEFAULTS, ...(JSON.parse(localStorage.getItem('begehung.hlreport.' + S.pid) || '{}')) }; } catch { return { ...HL_REPORT_DEFAULTS }; } }
 function hlSaveReportOpts(o) { try { localStorage.setItem('begehung.hlreport.' + S.pid, JSON.stringify(o)); } catch { /* ignore */ } }
 
 function buildHlReport(o, ver = reportVersion(!!o.draft)) {
   const p = project() || {};
-  const B = [], usedPhotos = [];
+  const B = [], usedPhotos = [], gen = [];
   const H1 = (t, big) => B.push({ t: 'h1', text: t, big });
   const H2 = (t) => B.push({ t: 'h2', text: t });
   const H3 = (t) => B.push({ t: 'h3', text: t });
@@ -9759,7 +11666,7 @@ function buildHlReport(o, ver = reportVersion(!!o.draft)) {
   const tot = hlTotal();
   if (o.ueb) boxes.push(['Überschlag (Kontrolle)', tot.n ? 'ca. ' + eaFmt(tot.phi / 1000, 1) + ' kW' : '–', null]);
   B.push({ t: 'boxes', items: boxes });
-  Pp('Die Aufnahme dokumentiert die vor Ort erfassten Daten als Grundlage für die raumweise Heizlastberechnung nach DIN EN 12831-1 in Verbindung mit DIN/TS 12831-1. Die Berechnung erfolgt in der Berechnungssoftware. U-Werte sind nur angegeben, wenn sie belegt sind; mit „baujahrestypisch“ gekennzeichnete Bauteile wurden vereinfacht aufgenommen.', { muted: true });
+  Pp('Die Aufnahme dokumentiert die vor Ort erfassten Daten als Grundlage für die raumweise Heizlastberechnung nach DIN EN 12831-1 in Verbindung mit DIN/TS 12831-1. Die Berechnung erfolgt in der Berechnungssoftware. U-Werte sind angegeben, wenn sie belegt sind oder als Pauschalwert aus den Regeln zur Datenaufnahme und Datenverwendung vom 8. Oktober 2020 (BAnz AT 04.12.2020 B1 Wohngebäude, B2 Nichtwohngebäude) übernommen wurden; Pauschalwerte sind beim Bauteil mit Herleitung und in den Flächentabellen mit „P“ gekennzeichnet. Mit „baujahrestypisch“ gekennzeichnete Bauteile wurden vereinfacht aufgenommen.', { muted: true });
   if (rooms.length > done.length) Pp(`${rooms.length - done.length} Raum/Räume sind noch nicht vollständig erfasst (in der Raumliste markiert).`, { muted: true });
 
   // 2 building and boundary conditions
@@ -9801,11 +11708,14 @@ function buildHlReport(o, ver = reportVersion(!!o.draft)) {
       TB([{ label: 'Raum', w: 0.2 }, { label: 'Geschoss', w: 0.11 }, { label: 'Einheit', w: 0.1 }, { label: 'Raumart', w: 0.15 }, { label: 'Innen °C', w: 0.08, align: 'right' }, { label: 'Fläche m²', w: 0.09, align: 'right' },
         { label: 'Höhe m', w: 0.08, align: 'right' }, { label: 'Volumen m³', w: 0.09, align: 'right' }, { label: 'Lüftung', w: 0.1 }],
       rooms.map((r) => {
-        const f = rv(r), a = eaNum(r.flaeche), hh = eaNum(f.hoehe), st = hlRoomState(r.id);
+        const f = rv(r), a = eaNum(r.flaeche), st = hlRoomState(r.id);
+        const gc = f.geo ? geoCompute(f.geo) : null;
+        const hh = gc?.ok ? gc.H : eaNum(f.hoehe), vol = gc?.ok ? gc.vol : a && hh ? a * hh : null;
         return [st === 'voll' ? roomTitle(r) : { t: roomTitle(r) + (st === 'offen' ? ' (nicht erfasst)' : ' (unvollständig)'), color: '9A5B0A' },
           [r.gebaeudeteil, r.stockwerk].filter(Boolean).join(' · ') || '–', ne(f.ne) || '–', (f.raumart || '–') + (f.beheizt === 'Nein' && !/unbeheizt/.test(f.raumart || '') ? ' (unbeheizt)' : ''), f.tint || '–', a ? eaFmt(a) : '–', hh ? eaFmt(hh) : '–',
-          a && hh ? eaFmt(a * hh, 1) : '–', [f.lueft, f.vol ? f.vol + ' m³/h' : '', f.n ? 'n ' + f.n : ''].filter(Boolean).join(', ') || '–'];
+          vol ? eaFmt(vol, 1) + (gc?.ok ? ' M' : '') : '–', [f.lueft, f.vol ? f.vol + ' m³/h' : '', f.n ? 'n ' + f.n : ''].filter(Boolean).join(', ') || '–'];
       }), { size: 7.8 });
+      if (rooms.some((r) => rv(r).geo)) Pp('Volumen mit „M“: aus dem Raummodell (Grundriss, Höhe und Dachschrägen); Höhe dort = Höhe der waagerechten Decke bzw. Firsthöhe.', { muted: true });
     }
   }
   // 5 surfaces per room
@@ -9820,13 +11730,17 @@ function buildHlReport(o, ver = reportVersion(!!o.draft)) {
     if (withFl.length) {
       H1('Umschließungsflächen');
       Pp(`Maße erfasst als ${g.bezug || '(nicht angegeben)'}. Fenster und Türen sind von der zugeordneten Wand abgezogen (netto).`, { muted: true });
+      if (withFl.some((r) => hlItems('fl', r.id).some((row) => eaDoc(row.f?.bt)?.f?.uQuelle === UV_QUELLE || row.f?.uq === 'P'))) Pp('U mit „P“: Pauschalwert nach den Datenaufnahmeregeln (Bauteile: Herleitung im Bauteilkatalog; Heizkörpernischen: 2 × U der Außenwand nach Nr. 3.2).', { muted: true });
+      if (withFl.some((r) => hlItems('fl', r.id).some((row) => row.src === 'geo'))) Pp('Flächen mit Kennung W1, W2 …, Schräge, Decke, Boden: aus dem Raummodell gerechnet (Innenmaße).', { muted: true });
       for (const r of withFl) {
         H3([roomTitle(r), roomSub(r)].filter(Boolean).join(' · '));
         TB([{ label: 'Bauteil', w: 0.3 }, { label: 'grenzt an', w: 0.27 }, { label: 'Orient.', w: 0.08 }, { label: 'Maße', w: 0.17 }, { label: 'netto m²', w: 0.1, align: 'right' }, { label: 'U', w: 0.08, align: 'right' }],
           hlItems('fl', r.id).map((row) => {
             const x = row.f || {}, it = eaDoc(x.bt);
             const dims = eaNum(x.a) != null ? x.a + ' m²' : x.l && x.b ? `${x.l} × ${x.b} m` : '–';
-            return [it ? `${eaLabel(it)} ${eaSum(it) ? '– ' + eaSum(it).split(' · ')[0] : ''}`.trim() : '(Bauteil fehlt)', grenztText(x), x.ori || '–', dims + (eaNum(x.n) > 1 ? ` (${x.n}×)` : ''), fmt(hlNetArea(row)), it?.f?.u || '–'];
+            const pre = row.src === 'geo' ? geoFlLabel(row) + ' · ' : '';
+            const u = x.u ? x.u + (x.uq === 'P' ? ' P' : '') : it?.f?.u ? it.f.u + (it.f.uQuelle === UV_QUELLE ? ' P' : '') : '–';
+            return [pre + (it ? `${eaLabel(it)} ${eaSum(it) ? '– ' + eaSum(it).split(' · ')[0] : ''}`.trim() : '(Bauteil fehlt)'), grenztText(x), x.ori || '–', dims + (eaNum(x.n) > 1 ? ` (${x.n}×)` : ''), fmt(hlNetArea(row)), u];
           }), { size: 7.8 });
       }
     }
@@ -9858,7 +11772,24 @@ function buildHlReport(o, ver = reportVersion(!!o.draft)) {
         c.phi != null ? '' : { t: 'offen: ' + (c.missing || []).slice(0, 3).join(', ') + ((c.missing || []).length > 3 ? ' …' : ''), color: '9A5B0A' }]), { size: 7.8 });
     if (tot.n) Pp(`Summe der berechenbaren Räume: ca. ${eaFmt(Math.round(tot.phi), 0)} W (${tot.n} ${tot.n === 1 ? 'Raum' : 'Räume'}).`);
   }
-  // 8 rooms in detail
+  // 8 room models: summary, floor plan, 3D view and wall views
+  if (o.model) {
+    const withGeo = rooms.filter((r) => rv(r).geo && geoCompute(rv(r).geo).ok);
+    if (withGeo.length) {
+      H1('Raummodelle', true);
+      Pp('Grundriss, Höhe und Dachschrägen je Raum mit Innenmaßen. Aus dem Modell sind die Umschließungsflächen gerechnet. Die Lage von Fenstern und Türen in den Zeichnungen ist nur angedeutet; maßgeblich sind Breite und Höhe.', { muted: true });
+      for (const r of withGeo) {
+        const m = geoNorm(rv(r).geo), c = geoCompute(m);
+        H2([roomTitle(r), roomSub(r)].filter(Boolean).join(' · '));
+        KV([['Grundfläche / Volumen', `${eaFmt(c.floor.area)} m² / ${eaFmt(c.vol, 1)} m³`], [m.top === 'ridge' ? 'Firsthöhe' : 'Lichte Raumhöhe (waagerechte Decke)', geoM(c.H)],
+          ['Wände', c.segs.map((s2) => `${s2.label} ${geoFix(s2.len, 2)} m`).join(', ')],
+          ['Dachschrägen', c.planes.map((pl) => `über ${pl.s.label}: Kniestock ${geoM(pl.kh)}, ${eaFmt(pl.deg, 1)}°, Tiefe ${geoM(pl.depth)}`).join('; ')],
+          ['Hinweise', c.warn.join(' ')]].filter(([, v]) => v));
+        for (const im of geoReportImagesSync(r.id, c)) { const id = `geo:${r.id}:${im.key}`; gen.push({ id, make: im.make }); B.push({ t: 'sketch', ph: { id }, caption: `${im.caption} – ${roomTitle(r)}` }); }
+      }
+    }
+  }
+  // 9 rooms in detail
   if (o.details) {
     const withMore = rooms.filter((r) => rv(r).notiz || eaMulti(rv(r).besonder).length || rv(r).tmess || photosForRoom('hl:' + hlRoomDocId(r.id)).length);
     if (withMore.length) {
@@ -9875,7 +11806,7 @@ function buildHlReport(o, ver = reportVersion(!!o.draft)) {
   }
   H1('Bestätigung der Aufnahme');
   B.push({ t: 'sign', text: 'Die vorstehenden Angaben wurden bei der Ortsbesichtigung aufgenommen bzw. den genannten Unterlagen entnommen.', label: 'Unterschrift', name: person });
-  return { cover, blocks: B, photos: usedPhotos, footer: `${objName} – ${cover.title}`, ver };
+  return { cover, blocks: B, photos: usedPhotos, gen, footer: `${objName} – ${cover.title}`, ver };
 }
 
 function renderHlReport(inner) {
@@ -9924,13 +11855,16 @@ function renderHlReport(inner) {
       h('div', { class: 'small muted' }, 'Eigener Bericht mit Randbedingungen, Bauteilkatalog, Räumen, Umschließungsflächen und Heizflächen aus dem Reiter „Heizlast“ – als Grundlage und Nachweis für die Berechnung in deiner Software.')),
     h('div', { class: 'card section' }, h('h2', null, 'Inhalte'),
       h('label', { class: 'fld' }, 'Titel', title),
-      h('div', { class: 'grid2' }, chk('cover', 'Deckblatt'), chk('rooms', 'Raumliste'), chk('surfaces', 'Umschließungsflächen je Raum'), chk('hf', 'Heizflächen'),
+      h('div', { class: 'grid2' }, chk('cover', 'Deckblatt'), chk('rooms', 'Raumliste'), chk('surfaces', 'Umschließungsflächen je Raum'), chk('model', 'Raummodelle (Grundriss, 3D, Wandansichten)'), chk('hf', 'Heizflächen'),
         chk('ueb', 'Überschlag zur Kontrolle (gekennzeichnet)'), chk('details', 'Räume im Einzelnen (Bemerkungen, Fotos, Skizzen)'), chk('photos', 'Fotos und Skizzen'),
         h('label', { class: 'fld' }, 'Fotos', perRow), h('label', { class: 'fld' }, 'Dateigröße', quality))),
     h('div', { class: 'card section' }, h('h2', null, 'Erstellen'),
       draftBox(o, persist),
       h('div', { class: 'row' }, btn('PDF erstellen', { icon: 'file', kind: 'primary', onClick: () => run('pdf') }), btn('Word erstellen', { icon: 'file', onClick: () => run('docx') })),
-      status));
+      status),
+    h('div', { class: 'card section' }, h('h2', null, 'IFC-Export für die Berechnungssoftware'),
+      h('div', { class: 'small muted' }, 'Räume mit Raummodell als IFC-Datei (IFC2x3) – mit Wänden, Schrägen, Decken, Böden, Fenstern und Türen, Bauteilnamen und U-Werten. Zum Einlesen z. B. in den ETU-Planer (HottCAD, IFC-Import).'),
+      h('div', { class: 'row', style: { marginTop: '10px' } }, btn('IFC-Datei erstellen', { icon: 'download', onClick: () => ifcExportDialog() }))));
   paint();
   App.cleanup.push(onData((k) => { if (k.has('hl') || k.has('ea') || k.has('rooms') || k.has('photos') || k.has('pending')) paint(); }));
 }
@@ -10088,6 +12022,14 @@ async function importBackup(files) {
       if (rest.room) { const nr = roomIds.get(rest.room); if (!nr) continue; rest.room = nr; }
       if (id.startsWith('room-')) nid = 'room-' + rest.room;
       if (rest.f?.nachbar) rest.f = { ...rest.f, nachbar: roomIds.get(rest.f.nachbar) || '' };
+      if (rest.f?.geo) {
+        const g = clone(rest.f.geo);
+        const mapNb = (x) => { if (x?.nb) x.nb = roomIds.get(x.nb) || ''; };
+        mapNb(g.floor); mapNb(g.ceil);
+        for (const w of g.walls || []) { mapNb(w); mapNb(w.sl); }
+        if (g.pl) { const np = planIds.get(g.pl.planId); if (np) g.pl.planId = np; else g.pl = null; }
+        rest.f = { ...rest.f, geo: g };
+      }
       docs.push([`projects/${pid}/hl/${nid}`, rest]);
     }
     i = 0;
