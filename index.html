@@ -146,7 +146,8 @@ table.tbl{border-collapse:collapse;width:100%;font-size:14px}
 .pv-hud>*{pointer-events:auto}
 .legend{display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:12.5px;color:var(--muted);box-shadow:var(--shadow)}
 .legend span{display:inline-flex;align-items:center;gap:5px}
-.pv-hint{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 14px;border-radius:999px;font-size:14px;box-shadow:var(--shadow-lg);display:flex;gap:10px;align-items:center;max-width:calc(100% - 24px)}
+.pv-hint{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 14px;border-radius:22px;font-size:14px;box-shadow:var(--shadow-lg);display:flex;flex-wrap:wrap;justify-content:center;gap:8px 10px;align-items:center;width:max-content;max-width:calc(100% - 24px)}
+.pv-hint>span{text-align:center}
 .pv-hint .btn{height:34px;border-color:rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff}
 .pv-hint .btn.primary{background:#fff;color:var(--ink)}
 .pv-zoom{position:absolute;right:10px;bottom:10px;display:flex;flex-direction:column;gap:6px}
@@ -171,6 +172,9 @@ svg .vtx.first{r:calc(8px * var(--u,1));fill:#0a4a8f}
 svg .draft-line.measure{stroke:#c2352b;stroke-width:2.5}
 svg .measure-tip{fill:#c2352b}
 svg .handle{r:calc(9px * var(--u,1));fill:#fff;stroke:#0a4a8f;stroke-width:2.5;vector-effect:non-scaling-stroke}
+svg .handle.on{fill:#0a4a8f;stroke:#fff;r:calc(11px * var(--u,1))}
+svg .mid{r:calc(8px * var(--u,1));fill:#0a4a8f;fill-opacity:.55;stroke:#fff;stroke-width:1.5;vector-effect:non-scaling-stroke}
+svg .mid-plus{font-size:calc(14px * var(--u,1));font-weight:700;fill:#fff;text-anchor:middle;dominant-baseline:central;pointer-events:none}
 svg .snap{r:calc(10px * var(--u,1));fill:none;stroke:#e0157a;stroke-width:2;vector-effect:non-scaling-stroke}
 
 /* ---------- room panel ---------- */
@@ -673,7 +677,7 @@ body.tb-open{overflow:hidden}
 <div id="app"></div>
 <div id="toasts" aria-live="polite"></div>
 <script type="module">
-const APP_VERSION = '07.12.2026 11:48';
+const APP_VERSION = '07.12.2026 13:00';
 // ======================================================================
 // Platform layer: installable offline app (data on the device, sync via OneDrive)
 // ======================================================================
@@ -2256,7 +2260,12 @@ class PlanViewer {
     }
     if (d.type === 'edit') {
       g.append(s('polygon', { points: P(d.pts), class: 'draft' }));
-      d.pts.forEach((p) => g.append(s('circle', { cx: p[0], cy: p[1], class: 'handle' })));
+      // "+" in the middle of each edge: tap inserts a corner there, drag inserts and moves it
+      this.mids().forEach((m) => {
+        g.append(s('circle', { cx: m[0], cy: m[1], class: 'mid' }));
+        const t = s('text', { x: m[0], y: m[1], class: 'mid-plus' }); t.textContent = '+'; g.append(t);
+      });
+      d.pts.forEach((p, i) => g.append(s('circle', { cx: p[0], cy: p[1], class: 'handle' + (i === d.sel ? ' on' : '') })));
     }
     if (d.snap) g.append(s('circle', { cx: d.snap[0], cy: d.snap[1], class: 'snap' }));
   }
@@ -2269,7 +2278,7 @@ class PlanViewer {
     else if (mode === 'line') this.draft = { type: 'line', a: null, b: null, purpose: opts.purpose || 'scale' };
     else if (mode === 'edit') {
       const room = opts.room;
-      this.draft = { type: 'edit', roomId: room.id, pts: room.pts.map(([x, y]) => [x * this.W, y * this.H]) };
+      this.draft = { type: 'edit', roomId: room.id, pts: room.pts.map(([x, y]) => [x * this.W, y * this.H]), sel: -1, hist: [] };
     } else this.draft = null;
     this.redraw();
     this.cb.onDraftChange?.();
@@ -2286,6 +2295,38 @@ class PlanViewer {
     this.cb.onShape(pts, d.target);
   }
   editResult() { return this.draft?.type === 'edit' ? this.norm(this.draft.pts) : null; }
+  // ---------- corner editing: select, insert, remove, undo ----------
+  mids() { const p = this.draft?.pts || []; return p.map((a, i) => { const b = p[(i + 1) % p.length]; return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; }); }
+  editSnapshot() { const d = this.draft; d.hist.push(d.pts.map((p) => p.slice())); if (d.hist.length > 60) d.hist.shift(); }
+  editChanged() { this.drawDraft(); this.cb.onDraftChange?.(); }
+  selectPoint(i) { const d = this.draft; if (d?.type !== 'edit') return; d.sel = i; this.editChanged(); }
+  insertPoint(edge, at) {
+    const d = this.draft;
+    if (d?.type !== 'edit') return -1;
+    this.editSnapshot();
+    const a = d.pts[edge], b = d.pts[(edge + 1) % d.pts.length];
+    d.pts.splice(edge + 1, 0, at || [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]);
+    d.sel = edge + 1;
+    return edge + 1;
+  }
+  canDeletePoint() { const d = this.draft; return d?.type === 'edit' && d.sel >= 0 && d.pts.length > 3; }
+  deletePoint() {
+    if (!this.canDeletePoint()) return false;
+    const d = this.draft;
+    this.editSnapshot();
+    d.pts.splice(d.sel, 1);
+    d.sel = -1;
+    this.editChanged();
+    return true;
+  }
+  canUndoEdit() { return this.draft?.type === 'edit' && this.draft.hist.length > 0; }
+  undoEdit() {
+    if (!this.canUndoEdit()) return;
+    const d = this.draft;
+    d.pts = d.hist.pop();
+    d.sel = -1;
+    this.editChanged();
+  }
   norm(pts) { return pts.map(([x, y]) => [+(x / this.W).toFixed(5), +(y / this.H).toFixed(5)]); }
   snapPoint(wx, wy, excludeId) {
     const thr = 11 / this.view.s;
@@ -2321,6 +2362,13 @@ class PlanViewer {
     d.pts.forEach((p, i) => { const dd = Math.hypot(p[0] - w[0], p[1] - w[1]); if (dd < bd) { bd = dd; bi = i; } });
     return bi;
   }
+  // edge whose "+" lies under w (corners win: checked after hitHandle)
+  hitMid(w) {
+    if (this.draft?.type !== 'edit') return -1;
+    let bi = -1, bd = 18 / this.view.s;
+    this.mids().forEach((m, i) => { const dd = Math.hypot(m[0] - w[0], m[1] - w[1]); if (dd < bd) { bd = dd; bi = i; } });
+    return bi;
+  }
   // ---------- input ----------
   bind() {
     const vp = this.vp;
@@ -2349,7 +2397,11 @@ class PlanViewer {
     this.pointers.set(e.pointerId, { x: p[0], y: p[1] });
     if (this.pointers.size === 2) {
       if (this.gesture?.type === 'rect' && this.draft) { this.draft.a = this.draft.b = null; this.draft.snap = null; this.drawDraft(); }
-      if (this.gesture?.type === 'vertex' && this.gesture.orig && this.draft) { this.draft.pts[this.gesture.i] = this.gesture.orig; this.drawDraft(); }
+      if ((this.gesture?.type === 'vertex' || this.gesture?.type === 'mid') && this.gesture.before && this.draft) {
+        // second finger: the corner gesture becomes a pinch – undo what it changed
+        if (this.gesture.pushed) this.draft.hist.pop();
+        this.draft.pts = this.gesture.before; this.draft.snap = null; this.draft.sel = -1; this.editChanged();
+      }
       const [a, b] = [...this.pointers.values()];
       this.beginZoomBurst();
       this.gesture = { type: 'pinch', d0: Math.hypot(a.x - b.x, a.y - b.y) || 1, c0: [(a.x + b.x) / 2, (a.y + b.y) / 2], v0: { ...this.view } };
@@ -2367,8 +2419,11 @@ class PlanViewer {
       return;
     }
     if (this.mode === 'edit') {
+      const before = this.draft.pts.map((q) => q.slice());
       const i = this.hitHandle(w);
-      if (i >= 0) { this.gesture = { type: 'vertex', i, p0: p, orig: this.draft.pts[i].slice() }; return; }
+      if (i >= 0) { this.gesture = { type: 'vertex', i, p0: p, before, moved: false }; return; }
+      const m = this.hitMid(w);
+      if (m >= 0) { this.gesture = { type: 'mid', i: m, p0: p, before, moved: false }; return; }
     }
     this.gesture = { type: 'tap', p0: p, v0: { ...this.view } };
   }
@@ -2407,7 +2462,22 @@ class PlanViewer {
     }
     if (g.type === 'pan') { this.setView(g.v0.s, g.v0.tx + p[0] - g.p0[0], g.v0.ty + p[1] - g.p0[1]); return; }
     if (g.type === 'rect') { this.draft.b = this.place(this.toWorld(p)); this.drawDraft(); return; }
-    if (g.type === 'vertex') { this.draft.pts[g.i] = this.place(this.toWorld(p), this.draft.roomId); this.drawDraft(); }
+    if (g.type === 'mid') {
+      if (Math.hypot(p[0] - g.p0[0], p[1] - g.p0[1]) < 6) return;
+      // dragging the "+": insert a corner there and move it
+      g.i = this.insertPoint(g.i); g.type = 'vertex'; g.moved = true; g.pushed = true;
+      this.cb.onDraftChange?.();
+    }
+    if (g.type === 'vertex') {
+      if (!g.moved) {
+        if (Math.hypot(p[0] - g.p0[0], p[1] - g.p0[1]) < 6) return;
+        g.moved = true; g.pushed = true;
+        this.editSnapshot();
+        this.draft.sel = g.i;
+        this.cb.onDraftChange?.();
+      }
+      this.draft.pts[g.i] = this.place(this.toWorld(p), this.draft.roomId); this.drawDraft();
+    }
   }
   up(e, cancelled) {
     const had = this.pointers.has(e.pointerId);
@@ -2421,7 +2491,11 @@ class PlanViewer {
     }
     this.gesture = null;
     if (this.draft) this.draft.snap = null;
-    if (cancelled) { if (g.type === 'rect') { this.draft.a = this.draft.b = null; } this.drawDraft(); return; }
+    if (cancelled) {
+      if (g.type === 'rect') { this.draft.a = this.draft.b = null; }
+      if ((g.type === 'vertex' || g.type === 'mid') && g.before) { if (g.pushed) this.draft.hist.pop(); this.draft.pts = g.before; this.draft.sel = -1; this.editChanged(); }
+      this.drawDraft(); return;
+    }
     const p = this.local(e);
     if (g.type === 'pan') { this.scheduleDetail(); return; }
     if (g.type === 'rect') {
@@ -2435,7 +2509,12 @@ class PlanViewer {
       this.cb.onShape(this.norm([[x0, y0], [x1, y0], [x1, y1], [x0, y1]]), this.draft.target);
       return;
     }
-    if (g.type === 'vertex') { this.drawDraft(); return; }
+    if (g.type === 'vertex') {
+      // a tap on a corner selects it (again: deselects)
+      if (!g.moved) this.draft.sel = this.draft.sel === g.i ? -1 : g.i;
+      this.editChanged(); return;
+    }
+    if (g.type === 'mid') { this.insertPoint(g.i); this.editChanged(); return; }
     if (g.type === 'tap') this.tap(this.toWorld(p));
   }
   tap(w) {
@@ -2461,7 +2540,7 @@ class PlanViewer {
       this.cb.onDraftChange?.();
       return;
     }
-    if (this.mode === 'edit') return;
+    if (this.mode === 'edit') { if (this.draft.sel >= 0) this.selectPoint(-1); return; }
     this.cb.onTap(this.hitRoom(w));
   }
 }
@@ -3208,7 +3287,12 @@ function renderPlanTab(main, cfg = {}) {
       hint.append(h('span', null, what), btn('Abbrechen', { sm: true, onClick: () => setMode('view') }));
     }
     if (m === 'edit') {
-      hint.append(h('span', null, 'Eckpunkte verschieben'),
+      const sel = d?.sel ?? -1;
+      const txt = sel < 0 ? 'Punkte ziehen · „+“ für neuen Punkt · Punkt antippen zum Entfernen'
+        : viewer.canDeletePoint() ? `Punkt ${sel + 1} ausgewählt` : 'Mindestens drei Eckpunkte';
+      hint.append(h('span', null, txt),
+        btn('', { icon: 'undo', sm: true, alt: 'Rückgängig', disabled: !viewer.canUndoEdit(), onClick: () => viewer.undoEdit() }),
+        sel >= 0 ? btn('Punkt entfernen', { icon: 'trash', sm: true, disabled: !viewer.canDeletePoint(), onClick: () => viewer.deletePoint() }) : null,
         btn('Abbrechen', { sm: true, onClick: () => setMode('view') }),
         btn('Speichern', {
           sm: true, kind: 'primary', onClick: () => {
@@ -3388,10 +3472,12 @@ function renderPlanTab(main, cfg = {}) {
 
   // keyboard shortcuts (desktop)
   const onKey = (e) => {
-    if (_modals.length || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName)) return;
+    if (_modals.length || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName) || document.activeElement?.isContentEditable) return;
     if (e.key === 'Escape') { if (viewer.mode !== 'view') setMode('view'); else if (st.roomId) selectRoom(null); }
     else if (e.key === 'Enter' && viewer.mode === 'poly') viewer.finishPoly();
     else if ((e.key === 'Backspace' || (e.key === 'z' && (e.ctrlKey || e.metaKey))) && viewer.mode === 'poly') { e.preventDefault(); viewer.undoPoint(); }
+    else if ((e.key === 'Delete' || e.key === 'Backspace') && viewer.mode === 'edit') { e.preventDefault(); viewer.deletePoint(); }
+    else if (e.key === 'z' && (e.ctrlKey || e.metaKey) && viewer.mode === 'edit') { e.preventDefault(); viewer.undoEdit(); }
     else if (e.key === 'r' || e.key === 'R') setMode('rect');
     else if (e.key === 'p' || e.key === 'P') setMode('poly');
     else if (e.key === 'b' || e.key === 'B' || e.key === 'v' || e.key === 'V') setMode('view');
@@ -3561,7 +3647,7 @@ class RoomPanel {
     const m = modal({
       title: 'Form des Raums ändern',
       body: h('div', { class: 'row', style: { flexDirection: 'column', alignItems: 'stretch' } },
-        btn('Eckpunkte verschieben', { icon: 'edit', onClick: () => { m.close(); this.a.editShape(); } }),
+        btn('Eckpunkte bearbeiten', { icon: 'edit', onClick: () => { m.close(); this.a.editShape(); } }),
         btn('Neu als Rechteck zeichnen', { icon: 'rect', onClick: () => { m.close(); this.a.redraw('rect'); } }),
         btn('Neu als Polygon zeichnen', { icon: 'poly', onClick: () => { m.close(); this.a.redraw('poly'); } })),
     });
