@@ -146,6 +146,11 @@ table.tbl{border-collapse:collapse;width:100%;font-size:14px}
 .pv-hud>*{pointer-events:auto}
 .legend{display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:12.5px;color:var(--muted);box-shadow:var(--shadow)}
 .legend span{display:inline-flex;align-items:center;gap:5px}
+.pv-geochip{font:inherit;font-size:12.5px;cursor:pointer;gap:6px}
+.pv-geochip .ico{width:15px;height:15px}
+.pv-geochip.warn{color:#9a5b0a;border-color:#e8c27a;background:#fff8e8}
+.pv-north{display:inline-flex;align-items:center;gap:2px;font-weight:700;color:var(--ink);margin-left:2px}
+.pv-geochip .pv-north .ico{width:17px;height:17px;transition:transform .2s}
 .pv-hint{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 14px;border-radius:22px;font-size:14px;box-shadow:var(--shadow-lg);display:flex;flex-wrap:wrap;justify-content:center;gap:8px 10px;align-items:center;width:max-content;max-width:calc(100% - 24px)}
 .pv-hint>span{text-align:center}
 .pv-hint .btn{height:34px;border-color:rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff}
@@ -730,7 +735,7 @@ svg .pv-mark{stroke:#d9480f;stroke-width:6;stroke-linecap:round;vector-effect:no
 <div id="app"></div>
 <div id="toasts" aria-live="polite"></div>
 <script type="module">
-const APP_VERSION = '08.12.2026 14:15';
+const APP_VERSION = '08.12.2026 14:50';
 // ======================================================================
 // Platform layer: installable offline app (data on the device, sync via OneDrive)
 // ======================================================================
@@ -1010,6 +1015,8 @@ const ICONS = {
   image: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>',
   hand: '<path d="M8 13V5.5a1.5 1.5 0 013 0V12"/><path d="M11 11.5V4.5a1.5 1.5 0 013 0V12"/><path d="M14 11.5V6.5a1.5 1.5 0 013 0V15a6 6 0 01-6 6h-1a6 6 0 01-5-2.7L3.3 15a1.6 1.6 0 012.6-1.8L8 15"/>',
   overview: '<rect x="3" y="3" width="18" height="18" rx="2"/><rect x="7.5" y="7.5" width="9" height="9" rx="1"/><path d="M3 9h4.5M16.5 9H21M3 15h4.5M16.5 15H21"/>',
+  ruler: '<path d="M3 16.5L16.5 3 21 7.5 7.5 21z"/><path d="M7 12.5l2 2M10 9.5l2 2M13 6.5l2 2"/>',
+  north: '<circle cx="12" cy="12" r="9"/><path d="M12 5.5l3.2 9.5L12 13l-3.2 2z" fill="currentColor"/>',
   fit: '<path d="M8 3H5a2 2 0 00-2 2v3M21 8V5a2 2 0 00-2-2h-3M3 16v3a2 2 0 002 2h3M16 21h3a2 2 0 002-2v-3"/>',
   zin: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M11 8v6M8 11h6"/>',
   zout: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M8 11h6"/>',
@@ -3163,8 +3170,10 @@ function nextLabel(v) {
   const n = String(Number(m[2]) + 1).padStart(m[2].length, '0');
   return m[1] + n + m[3];
 }
-function roomDialog({ room, defaults = {}, title, onSave, onDelete, onCancel }) {
+function roomDialog({ room, defaults = {}, title, onSave, onDelete, onCancel, planArea }) {
   const v = { ...defaults, ...(room || {}) };
+  // area of the outline on a plan page with a scale: used when no area is entered
+  const pa = planArea ?? (room ? roomPlanArea(room) : null);
   const uniq = (k) => [...new Set([...S.rooms.values()].map((r) => r[k]).filter(Boolean))].sort(natCmp);
   const f = {
     gebaeudeteil: h('input', { type: 'text', value: v.gebaeudeteil || '', list: 'dl-r-gt', placeholder: 'z. B. Haus A' }),
@@ -3172,7 +3181,7 @@ function roomDialog({ room, defaults = {}, title, onSave, onDelete, onCancel }) 
     raumnr: h('input', { type: 'text', value: v.raumnr || '', placeholder: 'z. B. 1.07', autofocus: true }),
     raumname: h('input', { type: 'text', value: v.raumname || '', list: 'dl-r-rn', placeholder: 'z. B. Büro' }),
     nutzung: h('input', { type: 'text', value: v.nutzung || '', list: 'dl-r-nu', placeholder: 'z. B. Büro, Verkehrsfläche, WC' }),
-    flaeche: h('input', { type: 'text', inputmode: 'decimal', value: v.flaeche != null ? String(v.flaeche).replace('.', ',') : '', placeholder: 'm²' }),
+    flaeche: h('input', { type: 'text', inputmode: 'decimal', value: v.flaeche != null ? String(v.flaeche).replace('.', ',') : '', placeholder: pa ? 'aus Plan: ' + eaFmt(pa) : 'm²' }),
   };
   let saved = false;
   modal({
@@ -3186,6 +3195,7 @@ function roomDialog({ room, defaults = {}, title, onSave, onDelete, onCancel }) 
         h('label', { class: 'fld' }, 'Raumbezeichnung', f.raumname),
         h('label', { class: 'fld' }, 'Nutzung', f.nutzung),
         h('label', { class: 'fld' }, 'Fläche (m²)', f.flaeche)),
+      pa ? h('div', { class: 'small muted room-pa' }, `Aus dem Plan berechnet: ${eaFmt(pa)} m². Bleibt das Feld leer, nutzt der Energieausweis diesen Wert und rechnet ihn bei jeder Änderung des Umrisses neu.`) : null,
       h('datalist', { id: 'dl-r-gt' }, uniq('gebaeudeteil').map((x) => h('option', { value: x }))),
       h('datalist', { id: 'dl-r-sw' }, uniq('stockwerk').map((x) => h('option', { value: x }))),
       h('datalist', { id: 'dl-r-rn' }, uniq('raumname').map((x) => h('option', { value: x }))),
@@ -3272,7 +3282,7 @@ function renderPlanTab(main, cfg = {}) {
     h('div', { class: 'sep' }),
     modeBtns.view, modeBtns.rect, modeBtns.poly,
     h('div', { class: 'sep' }),
-    md?.key === 'hl' || md?.key === 'ea' ? btn('Maßstab', { icon: 'fit', sm: true, title: 'Maßstab und Nordpfeil dieser Planseite (für das Raummodell)', onClick: () => scaleMenu() }) : null,
+    md?.key === 'hl' || md?.key === 'ea' ? btn('Maßstab/Nord', { icon: 'ruler', sm: true, title: md.key === 'ea' ? 'Maßstab und Nordpfeil dieser Planseite – damit werden Flächen und Volumen der Räume berechnet' : 'Maßstab und Nordpfeil dieser Planseite (für das Raummodell)', onClick: () => scaleMenu() }) : null,
     btn('Pläne', { icon: 'layers', sm: true, title: 'Pläne verwalten', onClick: () => plansDialog() }),
     planUploadBtn('', { sm: true, alt: 'Plan hochladen' }));
   hScroll(toolbar);
@@ -3281,6 +3291,8 @@ function renderPlanTab(main, cfg = {}) {
   const pvMain = h('div', { class: 'pv-main' });
   const hint = h('div', { class: 'pv-hint hidden' });
   const progress = h('div', { class: 'legend' });
+  // scale and north of the page at a glance (energy certificate and heat load)
+  const geoChip = md ? h('button', { type: 'button', class: 'legend pv-geochip', title: 'Maßstab und Nordpfeil dieser Planseite', onclick: () => scaleMenu() }) : null;
   const hud = h('div', { class: 'pv-hud' },
     md ? h('div', { class: 'legend' },
       h('span', null, h('i', { class: 'stdot', style: { background: 'var(--st-offen)' } }), 'offen'),
@@ -3292,7 +3304,8 @@ function renderPlanTab(main, cfg = {}) {
       h('span', null, h('i', { class: 'stdot', style: { background: 'var(--st-mangel)' } }), 'Mangel'),
       h('span', null, h('i', { class: 'stdot', style: { background: 'var(--st-krit)' } }), 'hoch'),
       h('span', null, h('i', { class: 'stdot', style: { background: 'var(--st-nz)' } }), 'n. zugänglich')),
-    progress);
+    progress,
+    geoChip);
   let showLabels = true;
   try { showLabels = localStorage.getItem('begehung.labels') !== '0'; } catch { /* ignore */ }
   const lblBtn = btn('', { icon: 'tag', alt: 'Raumnummern ein-/ausblenden', on: showLabels, onClick: () => {
@@ -3355,8 +3368,20 @@ function renderPlanTab(main, cfg = {}) {
   App.cleanup.push(() => { App.planBack = null; saveView.flush(); });
 
   // ---------- behaviour ----------
+  function updateGeoChip() {
+    if (!geoChip) return;
+    const pm = pageMeta(curPlan(), st.page);
+    const nv = pm.north;
+    const rot = nv ? Math.atan2((nv.b[0] - nv.a[0]) * nv.W, -(nv.b[1] - nv.a[1]) * nv.H) * 180 / Math.PI : null;
+    const ar = icon('north');
+    if (rot != null) ar.style.transform = `rotate(${rot.toFixed(1)}deg)`;
+    geoChip.classList.toggle('warn', !pm.scale);
+    geoChip.replaceChildren(icon('ruler'), h('span', null, pm.scale ? 'Maßstab' : md.key === 'ea' ? 'Kein Maßstab – Flächen werden nicht berechnet' : 'Kein Maßstab'),
+      rot != null ? h('span', { class: 'pv-north', title: 'Nordrichtung auf dem Plan' }, ar, 'N') : null);
+  }
   function updateProgress() {
     const all = pageRooms();
+    updateGeoChip();
     if (md) {
       const done = all.filter((r) => md.state(r.id) === 'voll').length;
       progress.textContent = all.length ? `${done}/${all.length} Räume ${md.what} erfasst` : 'Noch keine Räume auf dieser Seite – „Rechteck“ oder „Polygon“ wählen';
@@ -3502,10 +3527,17 @@ function renderPlanTab(main, cfg = {}) {
     modal({
       title: 'Maßstab und Nordpfeil',
       body: [
-        h('div', { class: 'muted small' }, 'Damit übernimmt das Raummodell die Wandlängen und Himmelsrichtungen aus den gezeichneten Räumen dieser Planseite.'),
+        h('div', { class: 'muted small' }, md?.key === 'ea'
+          ? 'Mit dem Maßstab berechnet die App Fläche und Volumen jedes gezeichneten Raums dieser Planseite (Volumen = Fläche × lichte Raumhöhe). Der Nordpfeil legt die Himmelsrichtungen fest; das Raummodell übernimmt daraus Wandlängen und Ausrichtung der Fenster.'
+          : 'Damit übernimmt das Raummodell die Wandlängen und Himmelsrichtungen aus den gezeichneten Räumen dieser Planseite.'),
+        h('div', { class: 'muted small' }, 'Maßstab: zwei Punkte mit bekanntem Abstand antippen (z. B. die Enden einer bemaßten Wand) und die Länge in Metern eingeben. Nordpfeil: erst den Fuß, dann die Spitze des Nordpfeils auf dem Plan antippen.'),
         h('div', { class: 'geo-scale' },
           h('div', null, h('b', null, 'Maßstab: '), pm.scale ? `festgelegt (${eaFmt(pm.scale.m, 2)} m Bezugslänge${k ? `, 1 m ≙ ${eaFmt(1 / k, 1)} Planeinheiten` : ''})` : 'noch nicht festgelegt'),
-          h('div', null, h('b', null, 'Nordpfeil: '), nd != null ? 'festgelegt' : 'noch nicht festgelegt')),
+          h('div', null, h('b', null, 'Nordpfeil: '), nd != null ? 'festgelegt' : 'noch nicht festgelegt'),
+          pm.scale ? (() => {
+            const ar = pageRooms().map((r) => roomPlanArea(r)).filter((a) => a > 0);
+            return ar.length ? h('div', null, h('b', null, 'Räume auf dieser Seite: '), `${ar.length}, zusammen ${eaFmt(ar.reduce((x, y) => x + y, 0), 1)} m² (aus dem Plan berechnet)`) : null;
+          })() : null),
       ],
       actions: [
         { label: 'Schließen' },
@@ -3532,7 +3564,7 @@ function renderPlanTab(main, cfg = {}) {
           if (!(len > 0)) { toast('Bitte eine Länge in Metern eingeben.', 'error'); return false; }
           savePageGeo('scale', { a, b, m: len, W: viewer.W, H: viewer.H });
           setMode('view');
-          toast('Maßstab gespeichert.', 'ok');
+          toast(md?.key === 'ea' ? 'Maßstab gespeichert – Fläche und Volumen der Räume werden jetzt berechnet.' : 'Maßstab gespeichert.', 'ok');
           return undefined;
         },
       }],
@@ -3558,7 +3590,7 @@ function renderPlanTab(main, cfg = {}) {
     };
     const keepMode = viewer.mode;
     roomDialog({
-      title: 'Neuer Raum', defaults,
+      title: 'Neuer Raum', defaults, planArea: roomPlanArea({ planId: st.planId, page: st.page, pts }),
       onSave: (vals) => {
         const id = uid('r');
         saveDoc(`projects/${S.pid}/rooms/${id}`, {
@@ -3597,7 +3629,7 @@ function renderPlanTab(main, cfg = {}) {
   App.cleanup.push(onData((k) => {
     if (k.has('plans')) {
       if (!S.plans.has(st.planId)) { showTab(myTab); return; }
-      fillSelect(); updateModeButtons();
+      fillSelect(); updateModeButtons(); updateGeoChip();
     }
     if (k.has('rooms')) {
       if (st.roomId && !S.rooms.has(st.roomId)) selectRoom(null);
@@ -3606,7 +3638,7 @@ function renderPlanTab(main, cfg = {}) {
       updateProgress();
     }
     if (md && (k.has(md.key) || k.has('ea'))) { viewer.redraw(); updateProgress(); }
-    if (App.panel && (k.has('rooms') || k.has('photos') || k.has('projects') || k.has('pending') || k.has('ea') || k.has('hl') || k.has('heiz'))) App.panel.refresh();
+    if (App.panel && (k.has('rooms') || k.has('plans') || k.has('photos') || k.has('projects') || k.has('pending') || k.has('ea') || k.has('hl') || k.has('heiz'))) App.panel.refresh();
   }));
 
   fillSelect();
@@ -7420,14 +7452,20 @@ class EaRoomPanel {
     if (!r) return;
     this.title.textContent = roomTitle(r);
     this.sub.textContent = roomSub(r) || 'Gebäudeteil / Stockwerk über „Raumdaten“ ergänzen';
-    const fl = r.flaeche != null && r.flaeche !== '' ? eaFmt(+r.flaeche) + ' m²' : '–';
-    const hgt = eaNum(eaVals(this.docId).hoehe);
-    const vol = hgt && r.flaeche ? eaFmt(+r.flaeche * hgt, 1) + ' m³' : '';
+    // area: entered in the room data, else from the room model or from the outline on the scaled plan
+    const gi = roomGeoInfo(r, eaVals(this.docId).hoehe);
+    const srcTxt = { plan: 'aus Plan', modell: 'aus Raummodell' }[gi.src] || '';
+    const hasScale = r.planId && !!geoPageMeta(r.planId, r.page).scale;
+    const note = !gi.a ? (r.planId && !hasScale ? 'Fläche und Volumen werden berechnet, sobald für die Planseite ein Maßstab festgelegt ist (Planansicht: „Maßstab/Nord“). Oder die Fläche über „Raumdaten“ eintragen.'
+      : 'Keine Fläche – über „Raumdaten“ eintragen.')
+      : gi.src === 'raum' ? 'Fläche aus den Raumdaten' + (gi.plan ? ` (aus dem Plan berechnet: ${eaFmt(gi.plan)} m²)` : '') + '. Ohne Eintrag wird sie aus dem Plan berechnet.'
+        : gi.src === 'plan' ? 'Fläche aus dem gezeichneten Raum und dem Maßstab der Planseite berechnet; eine Fläche in den „Raumdaten“ hat Vorrang.'
+          : 'Fläche aus dem Raummodell; eine Fläche in den „Raumdaten“ hat Vorrang.';
     this.info.replaceChildren(
       h('div', { class: 'ea-kv' }, h('span', null, 'Nutzung'), h('b', null, r.nutzung || '–')),
-      h('div', { class: 'ea-kv' }, h('span', null, 'Fläche'), h('b', null, fl)),
-      vol ? h('div', { class: 'ea-kv' }, h('span', null, 'Volumen (lichte Höhe)'), h('b', null, vol)) : null,
-      h('div', { class: 'small muted', style: { gridColumn: '1/-1' } }, 'Nutzung und Fläche gelten auch für die Begehung – ändern über „Raumdaten“.'));
+      h('div', { class: 'ea-kv ea-area' }, h('span', null, 'Fläche' + (srcTxt ? ` (${srcTxt})` : '')), h('b', null, gi.a ? eaFmt(gi.a) + ' m²' : '–')),
+      gi.v ? h('div', { class: 'ea-kv ea-vol' }, h('span', null, gi.vsrc === 'modell' ? 'Volumen (Raummodell)' : 'Volumen (× lichte Höhe)'), h('b', null, eaFmt(gi.v, 1) + ' m³')) : null,
+      h('div', { class: 'small muted ea-area-note', style: { gridColumn: '1/-1' } }, note + ' Nutzung und Fläche gelten auch für die Begehung – ändern über „Raumdaten“.'));
     const stt = eaRoomState(this.roomId);
     this.state.textContent = { offen: 'offen', teil: 'teilweise', voll: 'erfasst' }[stt];
     this.state.className = 'badge ea-st-' + stt;
@@ -9062,6 +9100,32 @@ function geoPlanNorth(pm) {
   const dx = (nv.b[0] - nv.a[0]) * nv.W, dy = (nv.b[1] - nv.a[1]) * nv.H;
   return dx || dy ? geoNormDeg(Math.atan2(-dy, dx) / GEO_DEG) : null;
 }
+// ---------- room area and volume (energy certificate) ----------
+// area of the outline as drawn on a plan page with a scale (m²), else null
+function roomPlanArea(r) {
+  if (!r?.planId || !(r.pts?.length >= 3)) return null;
+  const sc = geoPageMeta(r.planId, r.page).scale, k = sc ? geoPlanK(sc) : null;
+  if (!k) return null;
+  return polyArea(r.pts.map(([x, y]) => [x * sc.W, y * sc.H])) * k * k;
+}
+// Area and volume of a room, computed when they are needed (never stored):
+// the area entered in the room data wins, then the room model, then the outline on the scaled plan.
+// Volume: from the room model (with slopes) when the area comes from it, else area × clear height.
+const ROOM_AREA_SRC = { raum: 'Raumdaten', modell: 'Raummodell', plan: 'Plan' };
+function roomGeoInfo(r, hoehe) {
+  const out = { a: null, src: null, v: null, vsrc: null, plan: roomPlanArea(r), model: null };
+  if (!r) return out;
+  const g = hlVals(hlRoomDocId(r.id)).geo;
+  let c = null;
+  try { c = g ? geoCompute(geoNorm(clone(g))) : null; } catch (e) { console.warn(e); }
+  const ma = c?.ok && c.floor?.area > 0 ? c.floor.area : null;
+  out.model = ma;
+  const ra = eaNum(r.flaeche);
+  if (ra > 0) { out.a = ra; out.src = 'raum'; } else if (ma) { out.a = ma; out.src = 'modell'; } else if (out.plan > 0) { out.a = out.plan; out.src = 'plan'; }
+  const hh = eaNum(hoehe);
+  if (out.src === 'modell' && c.vol > 0) { out.v = c.vol; out.vsrc = 'modell'; } else if (out.a && hh > 0) { out.v = out.a * hh; out.vsrc = 'hoehe'; } else if (ma && c.vol > 0) { out.v = c.vol; out.vsrc = 'modell'; }
+  return out;
+}
 // a model from the room outline on its plan (needs the scale of the page)
 function geoFromPlan(room) {
   if (!room?.planId || !room.pts || room.pts.length < 3) return null;
@@ -10637,7 +10701,7 @@ function renderRoomsTab(main) {
         h('td', null, h('span', { class: 'stdot', title: STATUS[r.status || 'offen']?.label, style: { background: `var(--${vc})` } })),
         h('td', null, r.gebaeudeteil || ''), h('td', null, r.stockwerk || ''),
         h('td', { style: { fontWeight: 600 } }, r.raumnr || ''), h('td', null, r.raumname || ''), h('td', null, r.nutzung || ''),
-        h('td', null, r.flaeche ? String(r.flaeche).replace('.', ',') : ''),
+        h('td', null, r.flaeche ? String(r.flaeche).replace('.', ',') : (() => { const a = roomPlanArea(r); return a ? h('span', { class: 'muted', title: 'Aus dem Plan berechnet (Maßstab der Planseite)' }, '≈ ' + eaFmt(a, 1)) : ''; })()),
         h('td', null, r.zustand ? ZUSTAND[r.zustand] : ''),
         h('td', null, m.length ? h('span', { class: 'badge ' + (m.some((x) => x.prio === 'hoch') ? 'crit' : 'warn') }, m.length) : ''),
         h('td', null, nPh || ''),
@@ -10958,14 +11022,15 @@ function buildReportData(o) {
 function canvasJpeg(c, q = 0.85) {
   return new Promise((res, rej) => c.toBlob(async (b) => { if (!b) return rej(new Error('Bild konnte nicht erzeugt werden')); res(new Uint8Array(await b.arrayBuffer())); }, 'image/jpeg', q));
 }
-function drawRoomsOnCanvas(ctx, rooms, W, H, rg, scale, { highlight = null, labelSize = 14, line = 2, mode = 'overview' } = {}) {
+// color(r): own fill colour per room in the overview (default: the walk-through status)
+function drawRoomsOnCanvas(ctx, rooms, W, H, rg, scale, { highlight = null, labelSize = 14, line = 2, mode = 'overview', color = null } = {}) {
   const tr = ([x, y]) => [(x * W - rg.x0) * scale, (y * H - rg.y0) * scale];
   const path = (r) => { ctx.beginPath(); r.pts.forEach((p, i) => { const [X, Y] = tr(p); i ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); }); ctx.closePath(); };
   for (const r of rooms) {
     if (!r.pts || r.pts.length < 3 || r.id === highlight) continue;
     path(r);
     if (mode === 'overview') {
-      const col = VIS_COLORS[roomVisualClass(r)];
+      const col = color ? color(r) : VIS_COLORS[roomVisualClass(r)];
       ctx.globalAlpha = 0.26; ctx.fillStyle = col; ctx.fill(); ctx.globalAlpha = 1;
       ctx.strokeStyle = col; ctx.lineWidth = line; ctx.stroke();
     } else if (mode === 'locate') {
@@ -11008,6 +11073,10 @@ async function renderPlanPage(plan, page, rooms, maxPx = 2400) {
 }
 // the whole floor plan of a page (cut to the drawn rooms) with one room highlighted – sized like a photo
 async function renderPlanLocate(plan, page, room, allRooms, outPx = 1400) {
+  return renderPlanRooms(plan, page, allRooms, { highlight: room.id, mode: 'locate', outPx });
+}
+// the part of a plan page with the drawn rooms (+6 % margin): one room highlighted ('locate') or all rooms labelled ('overview')
+async function renderPlanRooms(plan, page, allRooms, { highlight = null, mode = 'overview', outPx = 1400, color = null } = {}) {
   const src = await PlanSrc.page(plan, page);
   const W = src.W, H = src.H;
   const b = polyBBox(allRooms.filter((r) => r.pts?.length >= 3).flatMap((r) => r.pts.map(([x, y]) => [x * W, y * H])));
@@ -11018,7 +11087,9 @@ async function renderPlanLocate(plan, page, room, allRooms, outPx = 1400) {
   const c = document.createElement('canvas');
   c.width = Math.max(1, Math.round((x1 - x0) * scale)); c.height = Math.max(1, Math.round((y1 - y0) * scale));
   await src.render(c, scale, x0, y0).promise;
-  drawRoomsOnCanvas(c.getContext('2d'), allRooms, W, H, { x0, y0 }, scale, { highlight: room.id, labelSize: Math.max(18, Math.round(Math.max(c.width, c.height) / 24)), line: Math.max(2, Math.max(c.width, c.height) / 600), mode: 'locate' });
+  const big = Math.max(c.width, c.height);
+  const labelSize = mode === 'locate' ? Math.max(18, Math.round(big / 24)) : Math.max(14, Math.round(big / 55));
+  drawRoomsOnCanvas(c.getContext('2d'), allRooms, W, H, { x0, y0 }, scale, { highlight, labelSize, line: Math.max(2, big / 600), mode, color });
   return { bytes: await canvasJpeg(c, 0.85), w: c.width, h: c.height };
 }
 async function renderExcerpt(plan, page, room, allRooms, outPx = 900) {
@@ -12346,7 +12417,11 @@ function buildEaReport(o, ver = reportVersion(!!o.draft)) {
   const stamm = eaVals('stamm'), prot = eaVals('prot'), unterl = eaVals('unterl');
   const rooms = roomsSorted();
   const rv = (r) => eaVals(eaRoomDocId(r.id));
-  const area = (list) => list.reduce((s, r) => s + (eaNum(r.flaeche) || 0), 0);
+  // area and volume: entered in the room data, else from the room model or the outline on the scaled plan
+  const geoOf = new Map(rooms.map((r) => [r.id, roomGeoInfo(r, rv(r).hoehe)]));
+  const aOf = (r) => geoOf.get(r.id)?.a || 0;
+  const area = (list) => list.reduce((s, r) => s + aOf(r), 0);
+  const srcMark = { plan: 'P', modell: 'M' };
   const m2 = (n) => (n ? eaFmt(n) + ' m²' : '–');
   const yn = (v, art) => (v === 'Ja' ? 'ja' + (art ? ', ' + art : '') : v === 'Nein' ? 'nein' : '–');
   const fRoom = (k) => EA_F.room.find((x) => x.k === k);
@@ -12378,7 +12453,7 @@ function buildEaReport(o, ver = reportVersion(!!o.draft)) {
   B.push({ t: 'boxes', items: [['Räume erfasst', `${done.length}/${rooms.length}`, null], ['Fläche gesamt', m2(area(rooms)), null], ['davon beheizt', m2(area(heated)), null],
     ['davon gekühlt', m2(area(cooled)), null], ['Ansichten mit Foto', `${viewsWith.length}/${EA_VIEWS.length - viewsNa.length}`, viewsMissing.length ? 'B42318' : null],
     ['Unterlagen offen', String(docsOpen.length), docsOpen.length ? '9A5B0A' : null]] });
-  Pp('Die Aufnahme dokumentiert die vor Ort erfassten Daten und die verwendeten Unterlagen als Grundlage für die Berechnung des Energieausweises. Flächen stammen aus den Raumdaten und dienen nur zur Kontrolle – sie sind abgeschätzt, die genaue Flächenberechnung erfolgt in der Berechnungssoftware; Kennwerte der Bauteile und Anlagen werden ebenfalls dort ermittelt. Mit „baujahrestypisch“ gekennzeichnete Bauteile wurden vereinfacht aufgenommen.', { muted: true });
+  Pp('Die Aufnahme dokumentiert die vor Ort erfassten Daten und die verwendeten Unterlagen als Grundlage für die Berechnung des Energieausweises. Flächen stammen aus den Raumdaten oder sind aus den Plänen (Maßstab) bzw. dem Raummodell berechnet und dienen nur zur Kontrolle – sie sind abgeschätzt, die genaue Flächenberechnung erfolgt in der Berechnungssoftware; Kennwerte der Bauteile und Anlagen werden ebenfalls dort ermittelt. Mit „baujahrestypisch“ gekennzeichnete Bauteile wurden vereinfacht aufgenommen.', { muted: true });
   if (rooms.length > done.length) Pp(`${rooms.length - done.length} Raum/Räume sind noch nicht vollständig erfasst (in der Raumliste markiert).`, { muted: true });
   if (viewsMissing.length) Pp(`Ohne Foto: ${viewsMissing.map(([, n]) => 'Ansicht ' + n).join(', ')}.`, { muted: true });
 
@@ -12427,12 +12502,26 @@ function buildEaReport(o, ver = reportVersion(!!o.draft)) {
     if (!rooms.length) Pp('Es sind noch keine Räume angelegt.', { muted: true });
     else {
       Pp('Hinweis zu den Flächen: Alle Flächen, Höhen, Volumen und Fensterflächen in diesem Abschnitt dienen nur zur Kontrolle und sind abgeschätzt (aus den Plänen bzw. vor Ort aufgenommen). Die genaue Flächenberechnung erfolgt in der Berechnungssoftware des Energieausweises.', { bold: true });
+      // floor plans: every plan page with drawn rooms, all rooms labelled
+      const pages = new Map();
+      for (const r of rooms) if (S.plans.has(r.planId) && r.pts?.length >= 3) { const k = r.planId + '|' + (r.page || 0); if (!pages.has(k)) pages.set(k, []); pages.get(k).push(r); }
+      if (pages.size) {
+        H2(pages.size > 1 ? 'Grundrisse' : 'Grundriss');
+        for (const [k, list] of pages) {
+          const [pid, pgs] = k.split('|'), pg = +pgs, pl = S.plans.get(pid);
+          const id = `plan:${pid}:${pg}`;
+          gen.push({ id, make: () => renderPlanRooms(pl, pg, list, { mode: 'overview', outPx: 2000, color: () => '#1f6fd1' }) });
+          const pm = pageMeta(pl, pg);
+          const where = [pl.name, (pl.pageCount || 1) > 1 ? (pageLabel(pl, pg) || 'Seite ' + (pg + 1)) : '', [pm.gebaeudeteil, pm.stockwerk].filter(Boolean).join(' · ')].filter(Boolean).join(', ');
+          B.push({ t: 'sketch', ph: { id }, caption: `Grundriss ${where} – ${list.length} ${list.length === 1 ? 'Raum' : 'Räume'}${area(list) ? ', ' + eaFmt(area(list), 1) + ' m²' : ''}` });
+        }
+      }
       // basis of the zoning: area per usage profile and conditioning
       const groups = new Map();
       for (const r of rooms) {
         const f = rv(r), key = f.profil || '(ohne Nutzungsprofil)';
         const g = groups.get(key) || { n: 0, a: 0, heat: 0, cool: 0, mech: 0 };
-        const a = eaNum(r.flaeche) || 0;
+        const a = aOf(r);
         g.n++; g.a += a;
         if (f.beheizt === 'Ja') g.heat += a;
         if (f.gekuehlt === 'Ja') g.cool += a;
@@ -12445,13 +12534,18 @@ function buildEaReport(o, ver = reportVersion(!!o.draft)) {
         { label: 'gekühlt m²', w: 0.14, align: 'right' }, { label: 'mech. belüftet m²', w: 0.14, align: 'right' }],
       [...groups.entries()].sort((a, b) => pnum(a[0]) - pnum(b[0])).map(([k, g]) => [k, String(g.n), ...[g.a, g.heat, g.cool, g.mech].map((x) => (x ? eaFmt(x) : '–'))]), { size: 8.2 });
       H2('Geometrie');
-      TB([{ label: 'Raum', w: 0.22 }, { label: 'Geschoss', w: 0.12 }, { label: 'Nutzungsprofil', w: 0.2 }, { label: 'Fläche m²', w: 0.09, align: 'right' }, { label: 'lichte Höhe m', w: 0.1, align: 'right' },
-        { label: 'abg. Decke / Abhang m', w: 0.15 }, { label: 'Volumen m³', w: 0.12, align: 'right' }],
-      rooms.map((r) => {
-        const f = rv(r), a = eaNum(r.flaeche), hh = eaNum(f.hoehe);
-        return [roomTitle(r), [r.gebaeudeteil, r.stockwerk].filter(Boolean).join(' · ') || '–', f.profil || r.nutzung || '–', a ? eaFmt(a) : '–', hh ? eaFmt(hh) : '–',
-          f.decke === 'Ja' ? 'ja' + (f.abhang ? ', ' + f.abhang : '') : f.decke === 'Nein' ? 'nein' : '–', a && hh ? eaFmt(a * hh, 1) : '–'];
-      }), { size: 8 });
+      TB([{ label: 'Raum', w: 0.22 }, { label: 'Geschoss', w: 0.12 }, { label: 'Nutzungsprofil', w: 0.2 }, { label: 'Fläche m²', w: 0.1, align: 'right' }, { label: 'lichte Höhe m', w: 0.1, align: 'right' },
+        { label: 'abg. Decke / Abhang m', w: 0.14 }, { label: 'Volumen m³', w: 0.12, align: 'right' }],
+      [...rooms.map((r) => {
+        const f = rv(r), g = geoOf.get(r.id), hh = eaNum(f.hoehe);
+        const mk = (x) => (srcMark[x] ? ' ' + srcMark[x] : '');
+        return [roomTitle(r), [r.gebaeudeteil, r.stockwerk].filter(Boolean).join(' · ') || '–', f.profil || r.nutzung || '–', g.a ? eaFmt(g.a) + mk(g.src) : '–', hh ? eaFmt(hh) : '–',
+          f.decke === 'Ja' ? 'ja' + (f.abhang ? ', ' + f.abhang : '') : f.decke === 'Nein' ? 'nein' : '–', g.v ? eaFmt(g.v, 1) + (g.vsrc === 'modell' ? ' M' : '') : '–'];
+      }), [{ t: 'Summe', bold: true }, '', '', { t: eaFmt(area(rooms), 1), bold: true }, '', '', { t: eaFmt(rooms.reduce((x, r) => x + (geoOf.get(r.id).v || 0), 0), 1), bold: true }]], { size: 8 });
+      const marks = [...geoOf.values()];
+      if (marks.some((g) => g.src === 'plan' || g.src === 'modell' || g.vsrc === 'modell')) {
+        Pp('P = Fläche aus dem gezeichneten Raum und dem Maßstab der Planseite berechnet, M = aus dem Raummodell (Volumen mit Dachschrägen); ohne Kennzeichen: Fläche aus den Raumdaten. Volumen sonst = Fläche × lichte Höhe.', { muted: true });
+      }
       H2('Konditionierung, Beleuchtung und Fenster');
       TB([{ label: 'Raum', w: 0.18 }, { label: 'Beheizt', w: 0.16 }, { label: 'Gekühlt', w: 0.16 }, { label: 'Lüftung', w: 0.14 }, { label: 'Beleuchtung', w: 0.14 }, { label: 'Fenster', w: 0.22 }],
         rooms.map((r) => {
@@ -12490,12 +12584,17 @@ function buildEaReport(o, ver = reportVersion(!!o.draft)) {
   }
   // 8 rooms in detail: remarks, photos and sketches
   if (o.details) {
-    const withMore = rooms.filter((r) => rv(r).notiz || photosForRoom('ea:' + eaRoomDocId(r.id)).length);
-    if (withMore.length) {
+    // every room drawn on a plan (with its position in the floor plan), and rooms with remarks or photos
+    const list = rooms.filter((r) => (S.plans.has(r.planId) && r.pts?.length >= 3) || rv(r).notiz || photosForRoom('ea:' + eaRoomDocId(r.id)).length);
+    if (list.length) {
       H1('Räume im Einzelnen');
-      for (const r of withMore) {
-        H3([roomTitle(r), roomSub(r)].filter(Boolean).join(' · '));
-        const f = rv(r);
+      for (const r of list) {
+        H3([roomTitle(r), [r.gebaeudeteil, r.stockwerk].filter(Boolean).join(' · ')].filter(Boolean).join(' · '));
+        const f = rv(r), g = geoOf.get(r.id), src = { plan: 'aus Plan', modell: 'aus Raummodell' }[g.src];
+        KV([['Nutzungsprofil', f.profil || r.nutzung || ''], ['Fläche', g.a ? eaFmt(g.a) + ' m²' + (src ? ` (${src})` : '') : ''],
+          ['Lichte Höhe', eaNum(f.hoehe) ? eaFmt(eaNum(f.hoehe)) + ' m' : ''], ['Volumen', g.v ? eaFmt(g.v, 1) + ' m³' + (g.vsrc === 'modell' ? ' (aus Raummodell)' : '') : ''],
+          ['Beheizt / gekühlt', [f.beheizt ? yn(f.beheizt, f.heizArt) : '', f.gekuehlt ? yn(f.gekuehlt, f.kuehlArt) : ''].some(Boolean) ? `${yn(f.beheizt, f.heizArt)} / ${yn(f.gekuehlt, f.kuehlArt)}` : ''],
+          ['Fenster und Türen', opsText(r) || eaFieldText(fRoom('fenster'), f) || '']].filter(([, v]) => v));
         if (f.notiz) Pp(f.notiz);
         // the room highlighted in the whole floor plan of its page, as the first picture
         const pl = S.plans.get(r.planId);
@@ -12564,7 +12663,7 @@ function renderEaReport(inner) {
       h('div', { class: 'small muted' }, 'Eigener Bericht mit Aufnahmeprotokoll, Baubeschreibung, Unterlagen, Gebäudehülle, Anlagentechnik, Raumliste sowie Fotos und Skizzen aus dem Reiter „Energieausweis“ – als Nachweis der Datenaufnahme, z. B. für eine Stichprobenkontrolle.')),
     h('div', { class: 'card section' }, h('h2', null, 'Inhalte'),
       h('label', { class: 'fld' }, 'Titel', title),
-      h('div', { class: 'grid2' }, chk('cover', 'Deckblatt'), chk('rooms', 'Raumliste (Geometrie, Konditionierung, Fenster)'), chk('details', 'Räume im Einzelnen (Bemerkungen, Fotos, Skizzen)'), chk('photos', 'Fotos und Skizzen'),
+      h('div', { class: 'grid2' }, chk('cover', 'Deckblatt'), chk('rooms', 'Räume (Grundrisse, Flächen, Geometrie, Konditionierung, Fenster)'), chk('details', 'Räume im Einzelnen (Lage im Grundriss, Daten, Bemerkungen, Fotos)'), chk('photos', 'Fotos und Skizzen'),
         h('label', { class: 'fld' }, 'Fotos', perRow), h('label', { class: 'fld' }, 'Dateigröße', quality))),
     h('div', { class: 'card section' }, h('h2', null, 'Erstellen'),
       draftBox(o, persist),
