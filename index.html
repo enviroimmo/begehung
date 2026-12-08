@@ -735,7 +735,7 @@ svg .pv-mark{stroke:#d9480f;stroke-width:6;stroke-linecap:round;vector-effect:no
 <div id="app"></div>
 <div id="toasts" aria-live="polite"></div>
 <script type="module">
-const APP_VERSION = '08.12.2026 14:50';
+const APP_VERSION = '08.12.2026 15:51';
 // ======================================================================
 // Platform layer: installable offline app (data on the device, sync via OneDrive)
 // ======================================================================
@@ -7440,8 +7440,14 @@ class EaRoomPanel {
     const ro = RT.canWrite === false;
     const openB = (label, primary) => btn(label, { icon: 'box', sm: true, kind: primary ? 'primary' : '', disabled: ro && !st, onClick: () => geoOpen(this.roomId, { mode: 'ea' }) });
     if (!st) {
-      this.geoBox.replaceChildren(h('div', { class: 'small muted' }, 'Fenster und Türen je Wand mit Breite, Höhe und Brüstungshöhe erfassen. Die Wände legst du aus dem Plan, als Rechteck oder Wand für Wand an – dasselbe Raummodell nutzt die Heizlast.'),
-        h('div', { class: 'row', style: { marginTop: '8px' } }, openB('Raummodell anlegen', true)));
+      // with a scale on the plan page the walls come from the drawn room; else they are laid out by hand
+      const r = this.room();
+      const drawn = r?.planId && r.pts?.length >= 3, auto = drawn && !!geoFromPlan(r);
+      const txt = auto ? 'Fenster und Türen je Wand mit Breite, Höhe und Brüstungshöhe erfassen. Die Wände werden aus dem gezeichneten Raum übernommen – dasselbe Raummodell nutzt die Heizlast.'
+        : drawn ? 'Fenster und Türen je Wand mit Breite, Höhe und Brüstungshöhe erfassen. Lege in der Planansicht über „Maßstab/Nord“ einen Maßstab fest, dann werden die Wände aus dem gezeichneten Raum übernommen – sonst legst du sie als Rechteck oder Wand für Wand an.'
+          : 'Fenster und Türen je Wand mit Breite, Höhe und Brüstungshöhe erfassen. Die Wände legst du als Rechteck oder Wand für Wand an – dasselbe Raummodell nutzt die Heizlast.';
+      this.geoBox.replaceChildren(h('div', { class: 'small muted' }, txt),
+        h('div', { class: 'row', style: { marginTop: '8px' } }, openB(auto ? 'Fenster und Türen erfassen' : 'Raummodell anlegen', true)));
       return;
     }
     const comp = geoCompute(geoNorm(clone(st)));
@@ -10168,7 +10174,7 @@ function geoOpen(roomId, opts = {}) {
     title.replaceChildren(icon('box'), 'Raummodell – ' + roomTitle(r));
     const p = r.planId ? plan() : null;
     const pmScale = r.planId ? geoPageMeta(r.planId, r.page).scale : null;
-    const planInfo = r.planId ? (p ? null : h('div', { class: 'small muted' }, pmScale ? 'Der Raum hat auf dem Plan keinen Umriss.' : 'Für die Planseite ist noch kein Maßstab festgelegt. Lege ihn in der Planansicht über „Maßstab“ fest – oder lege den Grundriss hier von Hand an.')) : null;
+    const planInfo = r.planId ? (p ? null : h('div', { class: 'small muted' }, pmScale ? 'Der Raum hat auf dem Plan keinen Umriss.' : 'Für die Planseite ist noch kein Maßstab festgelegt. Lege ihn in der Planansicht über „Maßstab/Nord“ fest, dann wird der Grundriss aus dem gezeichneten Raum übernommen – oder lege ihn hier von Hand an.')) : null;
     const startBtns = h('div', { class: 'row geo-start' },
       p ? btn('Aus dem Plan übernehmen', { icon: 'map', kind: m ? '' : 'primary', disabled: ro, onClick: () => fromPlan() }) : null,
       btn('Rechteck', { icon: 'rect', disabled: ro, onClick: () => sizeDialog('rect') }),
@@ -10292,6 +10298,8 @@ function geoOpen(roomId, opts = {}) {
   releaseBack = backGuard(() => close(true));
   paintSeg();
   renderSide();
+  // energy certificate: the floor plan comes straight from the room drawn on the scaled plan
+  if (eaMode && !m && !ro && plan()) fromPlan().then(() => { if (m) toast('Grundriss aus dem gezeichneten Raum übernommen.', 'ok'); });
   requestAnimationFrame(draw);
   return { close };
 }
