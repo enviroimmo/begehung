@@ -146,6 +146,9 @@ table.tbl{border-collapse:collapse;width:100%;font-size:14px}
 .pv-hud>*{pointer-events:auto}
 .legend{display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:12.5px;color:var(--muted);box-shadow:var(--shadow)}
 .legend span{display:inline-flex;align-items:center;gap:5px}
+.win-plan-note{display:flex;gap:8px;align-items:flex-start;background:#fff3a8;border:1px solid #e3c53c;color:#4d3f00;border-radius:8px;padding:8px 10px;margin:0 0 8px;font-size:13.5px;line-height:1.35}
+.win-plan-note .ico{width:18px;height:18px;flex:none;margin-top:1px;color:#8a6d00}
+.geo-side>.win-plan-note{margin:0 0 10px}
 .pv-geochip{font:inherit;font-size:12.5px;cursor:pointer;gap:6px}
 .pv-geochip .ico{width:15px;height:15px}
 .pv-geochip.warn{color:#9a5b0a;border-color:#e8c27a;background:#fff8e8}
@@ -735,7 +738,7 @@ svg .pv-mark{stroke:#d9480f;stroke-width:6;stroke-linecap:round;vector-effect:no
 <div id="app"></div>
 <div id="toasts" aria-live="polite"></div>
 <script type="module">
-const APP_VERSION = '08.12.2026 15:51';
+const APP_VERSION = '08.12.2026 16:34';
 // ======================================================================
 // Platform layer: installable offline app (data on the device, sync via OneDrive)
 // ======================================================================
@@ -2869,6 +2872,7 @@ function projectDialog(existing) {
     ersteller: h('input', { type: 'text', value: p.ersteller || '', placeholder: 'Name, Firma' }),
     teilnehmer: h('input', { type: 'text', value: p.teilnehmer || '', placeholder: 'Teilnehmende der Begehung' }),
     anlass: h('textarea', { value: p.anlass || '', placeholder: 'Anlass / Ziel der Begehung (erscheint im Bericht)' }),
+    fensterPlan: h('input', { type: 'checkbox', checked: !!p.fensterPlan }),
   };
   modal({
     title: existing ? 'Projektdaten bearbeiten' : 'Neues Projekt', wide: true,
@@ -2880,7 +2884,10 @@ function projectDialog(existing) {
       h('label', { class: 'fld' }, 'Datum der Begehung', f.datum),
       h('label', { class: 'fld' }, 'Erstellt von', f.ersteller),
       h('label', { class: 'fld' }, 'Teilnehmende', f.teilnehmer),
-      h('label', { class: 'fld span2' }, 'Anlass / Ziel', f.anlass)),
+      h('label', { class: 'fld span2' }, 'Anlass / Ziel', f.anlass),
+      h('div', { class: 'span2' },
+        h('label', { class: 'fld check' }, f.fensterPlan, 'Fensterdaten vollständig in Plänen enthalten'),
+        h('div', { class: 'small muted' }, 'Dann weist die App im Energieausweis beim Anlegen von Fenstern und Türen darauf hin, dass sie nicht eingegeben werden müssen.'))),
     actions: [
       { label: 'Abbrechen' },
       {
@@ -2889,6 +2896,7 @@ function projectDialog(existing) {
           if (!name) { f.name.focus(); toast('Bitte einen Projektnamen eingeben.'); return false; }
           const data = { name };
           for (const k of ['objekt', 'adresse', 'auftraggeber', 'datum', 'ersteller', 'teilnehmer', 'anlass']) data[k] = f[k].value.trim();
+          data.fensterPlan = f.fensterPlan.checked;
           data.updatedAt = Date.now();
           if (existing) patchDoc('projects/' + existing.id, data);
           else {
@@ -3608,7 +3616,8 @@ function renderPlanTab(main, cfg = {}) {
 
   // keyboard shortcuts (desktop)
   const onKey = (e) => {
-    if (_modals.length || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName) || document.activeElement?.isContentEditable) return;
+    // handled already (e.g. Escape closing the room model editor) or typing
+    if (e.defaultPrevented || _modals.length || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName) || document.activeElement?.isContentEditable) return;
     if (e.key === 'Escape') { if (viewer.mode !== 'view') setMode('view'); else if (st.roomId) selectRoom(null); }
     else if (e.key === 'Enter' && viewer.mode === 'poly') viewer.finishPoly();
     else if ((e.key === 'Backspace' || (e.key === 'z' && (e.ctrlKey || e.metaKey))) && viewer.mode === 'poly') { e.preventDefault(); viewer.undoPoint(); }
@@ -6950,6 +6959,8 @@ function eaSet(id, patch) {
   if (RT.canWrite === false) return;
   if (S.ea.has(id)) patchDoc(eaPath(id), { ...patch, updatedAt: Date.now() });
   else saveDoc(eaPath(id), deepMerge({ ...(id.startsWith('room-') ? { room: id.slice(5) } : {}), f: {}, createdAt: Date.now(), updatedAt: Date.now() }, patch));
+  // the clear room height is one value for the room data and the room model (flat ceiling)
+  if (id.startsWith('room-') && patch?.f && 'hoehe' in patch.f) geoHeightFromEa(id.slice(5), patch.f.hoehe);
 }
 const eaSetField = (id, k, v) => eaSet(id, { f: { [k]: v } });
 const eaItems = (kind) => [...S.ea.values()].filter((x) => x.kind === kind).sort((a, b) => (a.order || 0) - (b.order || 0));
@@ -6991,11 +7002,14 @@ function eaPhotoBase(docs, key) {
   return it && EA_KINDS[it.kind] ? `${EA_KINDS[it.kind].pre}${it.no || ''} ${EA_KINDS[it.kind].one}` : 'Energieausweis';
 }
 // room: how far the energy certificate data is filled in
+// project setting: the window data are complete in the plans – windows and doors need not be entered
+const eaWinInPlans = () => !!project()?.fensterPlan;
+const eaWinPlanNote = () => h('div', { class: 'win-plan-note' }, icon('info'), h('span', null, h('b', null, 'Fensterdaten sind vollständig in den Plänen enthalten'), ' – Fenster und Türen müssen hier nicht eingegeben werden.'));
 function eaRoomState(roomId) {
   const f = eaVals(eaRoomDocId(roomId));
-  // windows: the type for the room, or the windows and doors in the room model
+  // windows: the type for the room, or the windows and doors in the room model (not needed when the plans contain them)
   const has = (k) => (f[k] != null && f[k] !== '') || (k === 'fenster' && geoHasOpenings(roomId));
-  const main = ['profil', 'beheizt', 'gekuehlt', 'lueft', 'hoehe', 'licht', 'decke', 'fenster'];
+  const main = ['profil', 'beheizt', 'gekuehlt', 'lueft', 'hoehe', 'licht', 'decke', ...(eaWinInPlans() ? [] : ['fenster'])];
   const n = main.filter(has).length;
   if (!n) return 'offen';
   const subOk = (f.beheizt !== 'Ja' || has('heizArt')) && (f.gekuehlt !== 'Ja' || has('kuehlArt')) && (f.decke !== 'Ja' || has('abhang'))
@@ -7446,12 +7460,12 @@ class EaRoomPanel {
       const txt = auto ? 'Fenster und Türen je Wand mit Breite, Höhe und Brüstungshöhe erfassen. Die Wände werden aus dem gezeichneten Raum übernommen – dasselbe Raummodell nutzt die Heizlast.'
         : drawn ? 'Fenster und Türen je Wand mit Breite, Höhe und Brüstungshöhe erfassen. Lege in der Planansicht über „Maßstab/Nord“ einen Maßstab fest, dann werden die Wände aus dem gezeichneten Raum übernommen – sonst legst du sie als Rechteck oder Wand für Wand an.'
           : 'Fenster und Türen je Wand mit Breite, Höhe und Brüstungshöhe erfassen. Die Wände legst du als Rechteck oder Wand für Wand an – dasselbe Raummodell nutzt die Heizlast.';
-      this.geoBox.replaceChildren(h('div', { class: 'small muted' }, txt),
-        h('div', { class: 'row', style: { marginTop: '8px' } }, openB(auto ? 'Fenster und Türen erfassen' : 'Raummodell anlegen', true)));
+      this.geoBox.replaceChildren(eaWinInPlans() ? eaWinPlanNote() : null, h('div', { class: 'small muted' }, txt),
+        h('div', { class: 'row', style: { marginTop: '8px' } }, openB(auto ? 'Fenster und Türen erfassen' : 'Raummodell anlegen', !eaWinInPlans())));
       return;
     }
     const comp = geoCompute(geoNorm(clone(st)));
-    this.geoBox.replaceChildren(geoOpeningsTable(comp), h('div', { class: 'row', style: { marginTop: '8px' } }, openB('Raummodell öffnen')));
+    this.geoBox.replaceChildren(eaWinInPlans() ? eaWinPlanNote() : null, geoOpeningsTable(comp), h('div', { class: 'row', style: { marginTop: '8px' } }, openB('Raummodell öffnen')));
   }
   refresh() {
     const r = this.room();
@@ -8730,7 +8744,10 @@ const geoFix = (n, d = 2) => (n == null || !Number.isFinite(n) ? '' : n.toFixed(
 const geoNormDeg = (d) => { let x = ((d % 360) + 360) % 360; if (x > 180) x -= 360; return Math.abs(x) < 1e-9 ? 0 : x; };
 const geoSide = (x) => ({ bt: x?.bt || '', gr: x?.gr || '', nb: x?.nb || '', tn: x?.tn || '' });
 // brh: sill height above the floor (Brüstungshöhe), optional – without it the drawings place the window
-const geoOp = (o) => ({ id: o?.id || uid('o'), bt: o?.bt || '', w: o?.w || '', h: o?.h || '', n: o?.n || '', z: o?.z || '', brh: o?.brh || '' });
+// xs: position along the wall per piece (left edge from the start of the wall, m) – set by dragging in the wall view, empty: automatic
+const geoOp = (o) => ({ id: o?.id || uid('o'), bt: o?.bt || '', w: o?.w || '', h: o?.h || '', n: o?.n || '', z: o?.z || '', brh: o?.brh || '',
+  ...(Array.isArray(o?.xs) && o.xs.some((v) => v != null && v !== '') ? { xs: o.xs.map((v) => (v == null ? '' : String(v))) } : {}) });
+const geoOpMoved = (o) => !!o?.xs?.some((v) => v != null && v !== '');
 const geoNi = (o) => ({ id: o?.id || uid('n'), w: o?.w || '', h: o?.h || '', n: o?.n || '', u: o?.u || '', uq: o?.uq || '', z: o?.z || '' });
 const geoZn = (z) => ({ id: z?.id || uid('z'), h: z?.h || '', ...geoSide(z) });
 // dividing lines of a wall from bottom to top (lines without a height last)
@@ -8912,6 +8929,10 @@ function geoCompute(model) {
     const sub = s.items.reduce((x, it) => x + it.wd * it.ht, 0);
     const over = s.items.filter((it) => it.over && it.k === 0);
     if (over.length) res.warn.push(`${s.label}: ${over.length === 1 ? 'Ein Fenster bzw. eine Tür ragt' : over.length + ' Fenster bzw. Türen ragen'} mit der Brüstungshöhe über die Wand.`);
+    // openings that overlap (after moving)
+    const ops = s.items.filter((it) => it.type === 'op');
+    for (const a of ops) for (const b of ops) if (a !== b && Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0) > 0.01 && Math.min(a.z1, b.z1) - Math.max(a.z0, b.z0) > 0.01) a.clash = true;
+    if (ops.some((it) => it.clash)) res.warn.push(`${s.label}: Fenster bzw. Türen überschneiden sich.`);
     if (s.zones.length > 1) {
       for (const b of s.zones) {
         const subZ = s.items.filter((it) => it.zone === b).reduce((x, it) => x + it.wd * it.ht, 0);
@@ -8928,7 +8949,7 @@ function geoCompute(model) {
   return res;
 }
 const geoOpKind = (bt) => eaDoc(bt)?.kind || '';
-// openings evenly along the wall; windows with a sill, doors on the floor, niches under the windows
+// openings evenly along the wall unless moved (xs); windows with a sill, doors on the floor, niches under the windows
 function geoLayout(s, ops, nis, H) {
   const list = [];
   const zoneOf = s.zoneOf || (() => ({ lo: 0, hi: Infinity }));
@@ -8944,6 +8965,9 @@ function geoLayout(s, ops, nis, H) {
   let x = list.length && total + gap * (list.length + 1) > L ? Math.max(0, (L - total) / 2) : gap;
   for (const it of list) {
     it.x0 = x; it.x1 = x + it.wd; x = it.x1 + gap;
+    // moved in the wall view: kept on the wall
+    const fx = it.type === 'op' ? geoN(it.o.xs?.[it.k]) : null;
+    if (fx != null) { it.moved = true; it.x0 = Math.max(0, Math.min(Math.max(0, L - it.wd), fx)); it.x1 = it.x0 + it.wd; }
     const lo = it.zone.lo || 0;
     const top = Math.min(it.zone.hi ?? Infinity, s.topAt(Math.min(L, it.x0)), s.topAt(Math.min(L, it.x1)), s.topAt(Math.min(L, (it.x0 + it.x1) / 2)));
     it.z0 = it.brh != null ? it.brh : it.door ? lo : Math.max(lo, Math.min(lo + 0.9, top - it.ht - 0.05));
@@ -9066,6 +9090,22 @@ function geoSave(roomId, model) {
   const m = geoNorm(model);
   hlSet(hlRoomDocId(roomId), { f: { geo: m } });
   geoSyncFl(roomId, m);
+}
+// a flat ceiling without slopes: the height of the model is the clear room height
+const geoFlatTop = (m) => !!m && m.top !== 'ridge' && !(m.walls || []).some((w) => w.sl);
+// clear room height entered in the energy certificate → room model (only with a flat ceiling; an empty value changes nothing)
+function geoHeightFromEa(roomId, v) {
+  const g = hlVals(hlRoomDocId(roomId)).geo;
+  const s = String(v ?? '').trim();
+  if (!geoFlatTop(g) || !s || s === String(g.h ?? '').trim()) return;
+  geoSave(roomId, { ...clone(g), h: s });
+}
+// room model → clear room height of the energy certificate (when the energy certificate is used for the room)
+function geoHeightToEa(roomId, m, force) {
+  if (!geoFlatTop(m) || !String(m.h ?? '').trim()) return;
+  const id = eaRoomDocId(roomId);
+  if (!force && !S.ea.has(id)) return;
+  if (String(eaVals(id).hoehe ?? '').trim() !== String(m.h).trim()) eaSetField(id, 'hoehe', String(m.h).trim());
 }
 function geoSyncFl(roomId, m) {
   const comp = geoCompute(m);
@@ -9474,10 +9514,16 @@ function geoDrawWallBox(ctx, x0, y0, W, H, s, o = {}) {
   geoPath(ctx, poly);
   if (!multi) { ctx.fillStyle = geoHex(GEO_COL[w.gr || ''] || GEO_COL[''], 0.45); ctx.fill(); }
   ctx.strokeStyle = '#4a5560'; ctx.lineWidth = 1.5; ctx.stroke();
-  for (const it of s.items) {
+  const hits = [];
+  const isHot = (it) => o.hot && it.type === 'op' && it.o.id === o.hot.oid && it.k === o.hot.k;
+  // the opening being moved on top
+  for (const it of [...s.items.filter((x) => !isHot(x)), ...s.items.filter(isHot)]) {
     const r = [X(it.x1), Y(it.z1), (it.x1 - it.x0) * sc, (it.z1 - it.z0) * sc];
-    ctx.fillStyle = it.type === 'ni' ? '#e9ecef' : '#fff'; ctx.fillRect(...r);
-    ctx.strokeStyle = geoOpColor(it); ctx.lineWidth = 1.6; ctx.strokeRect(...r);
+    if (it.type === 'op') hits.push({ it, r });
+    ctx.fillStyle = it.type === 'ni' ? '#e9ecef' : isHot(it) ? '#eef5ff' : '#fff'; ctx.fillRect(...r);
+    ctx.strokeStyle = it.clash ? '#c0392b' : isHot(it) ? GEO_ACC : geoOpColor(it); ctx.lineWidth = isHot(it) ? 2.6 : 1.6;
+    if (it.clash) ctx.setLineDash([5, 3]);
+    ctx.strokeRect(...r); ctx.setLineDash([]);
     if (it.type === 'ni') { ctx.save(); ctx.beginPath(); ctx.rect(...r); ctx.clip(); ctx.strokeStyle = '#b5bcc4'; ctx.lineWidth = 1; for (let k = -r[3]; k < r[2]; k += 7) { ctx.beginPath(); ctx.moveTo(r[0] + k, r[1] + r[3]); ctx.lineTo(r[0] + k + r[3], r[1]); ctx.stroke(); } ctx.restore(); }
     if (r[2] > px * 3.2 && r[3] > px * 1.4) geoText(ctx, geoItemText(it), r[0] + r[2] / 2, r[1] + r[3] / 2, { px: Math.max(9, px - 3), color: '#1f2933', align: 'center', halo: true });
     // sill height entered: as a dimension below the window
@@ -9487,6 +9533,23 @@ function geoDrawWallBox(ctx, x0, y0, W, H, s, o = {}) {
       ctx.beginPath(); ctx.moveTo(cx, Y(it.z0)); ctx.lineTo(cx, Y(0)); ctx.stroke(); ctx.setLineDash([]);
       geoText(ctx, 'BRH ' + geoFix(it.brh, 2), cx + px * 0.3, Y(it.z0 / 2), { px: Math.max(9, px - 3.5), color: '#2f6fbf', halo: true });
     }
+  }
+  // the opening being moved: distances to both corners (as seen from inside)
+  const hot = s.items.find(isHot);
+  if (hot) {
+    // above the opening when there is room up to the top of the wall, else through its middle
+    const roof = Math.min(s.topAt(Math.min(L, hot.x0)), s.topAt(Math.min(L, hot.x1)));
+    const yy = (roof - hot.z1) * sc > px * 2 ? Y(hot.z1) - px * 1.1 : Y((hot.z0 + hot.z1) / 2);
+    ctx.strokeStyle = GEO_ACC; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
+    ctx.beginPath(); for (const xx of [X(hot.x0), X(hot.x1)]) { ctx.moveTo(xx, Y(hot.z1)); ctx.lineTo(xx, yy); } ctx.stroke(); ctx.setLineDash([]);
+    const dim = (a, b, t) => {
+      if (Math.abs(b - a) < 2) return;
+      ctx.strokeStyle = GEO_ACC; ctx.lineWidth = 1.3;
+      ctx.beginPath(); ctx.moveTo(a, yy); ctx.lineTo(b, yy); ctx.moveTo(a, yy - 5); ctx.lineTo(a, yy + 5); ctx.moveTo(b, yy - 5); ctx.lineTo(b, yy + 5); ctx.stroke();
+      geoText(ctx, t, (a + b) / 2, yy - px * 0.75, { px: px - 1, align: 'center', color: GEO_ACC, bold: true, halo: true });
+    };
+    dim(X(L), X(hot.x1), geoM(L - hot.x1));
+    dim(X(hot.x0), X(0), geoM(hot.x0));
   }
   // zone names and the heights of the dividing lines
   if (multi) {
@@ -9511,6 +9574,8 @@ function geoDrawWallBox(ctx, x0, y0, W, H, s, o = {}) {
     const tp = s.prof.find((p) => Math.abs(p[1] - top) < 1e-6);
     geoText(ctx, geoM(top), X(tp[0]), Y(top) - px * 0.8, { px: px - 1.5, align: 'center', color: '#3d4852', halo: true });
   }
+  // for moving openings: screen rectangles and the scale (screen px per m; the view is mirrored)
+  return { hits, sc, L };
 }
 function geoDrawSlopeBox(ctx, x0, y0, W, H, pl, o = {}) {
   const px = o.px || 13;
@@ -9540,13 +9605,15 @@ function geoDrawWallView(ctx, W, H, comp, wallId, o = {}) {
   ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
   const px = o.px || 13;
   const s = comp?.ok ? comp.segs.find((x) => x.w.id === wallId) : null;
-  if (!s) { geoText(ctx, comp?.ok ? 'Wand antippen, um sie hier zu sehen.' : (comp?.err?.[0] || 'Das Modell ist noch unvollständig.'), W / 2, H / 2, { px: px + 1, color: '#6b7684', align: 'center' }); return; }
+  if (!s) { geoText(ctx, comp?.ok ? 'Wand antippen, um sie hier zu sehen.' : (comp?.err?.[0] || 'Das Modell ist noch unvollständig.'), W / 2, H / 2, { px: px + 1, color: '#6b7684', align: 'center' }); return null; }
+  let res;
   if (s.plane) {
     const h1 = Math.round(H * 0.48);
-    geoDrawWallBox(ctx, 0, 0, W, h1, s, o);
+    res = geoDrawWallBox(ctx, 0, 0, W, h1, s, o);
     ctx.strokeStyle = '#e1e5ea'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(px, h1 + 0.5); ctx.lineTo(W - px, h1 + 0.5); ctx.stroke();
     geoDrawSlopeBox(ctx, 0, h1, W, H - h1, s.plane, o);
-  } else geoDrawWallBox(ctx, 0, 0, W, H, s, o);
+  } else res = geoDrawWallBox(ctx, 0, 0, W, H, s, o);
+  return res ? { ...res, s } : null;
 }
 
 // ---------- 3D ----------
@@ -9780,6 +9847,8 @@ function geoOpen(roomId, opts = {}) {
   eaTapGuard(side);
   // ---------- drawing ----------
   let hit = () => null, drawn3 = [];
+  // wall view: the openings as drawn (for moving them) and the one being moved or tapped
+  let wallHit = null, hot = null;
   const draw = () => {
     const r = canvas.getBoundingClientRect();
     if (!r.width) return;
@@ -9792,7 +9861,12 @@ function geoOpen(roomId, opts = {}) {
     pick.classList.add('hidden');
     if (!m) { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H); geoText(ctx, 'Lege rechts den Grundriss an.', W / 2, H / 2, { px: px + 2, color: '#6b7684', align: 'center' }); vhint.textContent = ''; return; }
     if (view === 'plan') { hit = geoDrawPlan(ctx, W, H, m, comp, { sel, px }); vhint.textContent = 'Wand antippen, um sie auszuwählen. Punkt: Anfang von W1.'; }
-    else if (view === 'wall') { geoDrawWallView(ctx, W, H, comp, sel, { px }); vhint.textContent = 'Ansicht von innen. Die seitliche Lage der Fenster ist nur angedeutet – es zählen Breite, Höhe und, wenn eingetragen, die Brüstungshöhe.'; }
+    else if (view === 'wall') {
+      wallHit = geoDrawWallView(ctx, W, H, comp, sel, { px, hot });
+      canvas.geoWall = wallHit; // drawn openings (also read by the tests)
+      vhint.textContent = ro ? 'Ansicht von innen. Für die Berechnung zählen Breite, Höhe und, wenn eingetragen, die Brüstungshöhe.'
+        : 'Ansicht von innen. Fenster und Türen mit Stift, Maus oder Finger seitlich ziehen – beim Ziehen stehen die Abstände zu den Ecken daneben. Für die Berechnung zählen nur Breite, Höhe und Brüstungshöhe.';
+    }
     else { drawn3 = geoDraw3D(ctx, W, H, comp, cam, { sel: selFaceKey, px }); vhint.textContent = 'Ziehen zum Drehen, zwei Finger oder Mausrad zum Zoomen, Fläche antippen für Details.'; }
   };
   let selFaceKey = null;
@@ -9801,16 +9875,60 @@ function geoOpen(roomId, opts = {}) {
   // pointer: tap selects, drag turns the 3D view
   const ptrs = new Map();
   let g = null;
+  // the opening under a point of the wall view (6 px tolerance for pen and finger)
+  const opAt = (x, y) => {
+    let best = null, bd = Infinity;
+    for (const { it, r } of wallHit?.hits || []) {
+      const dx = Math.max(r[0] - x, 0, x - r[0] - r[2]), dy = Math.max(r[1] - y, 0, y - r[1] - r[3]);
+      const d = Math.hypot(dx, dy) + (dx || dy ? 0 : -1e3 + r[2] * r[3] * 1e-6);
+      if (d <= 6 && d < bd) { bd = d; best = it; }
+    }
+    return best;
+  };
+  const opOf = (it) => m?.walls.find((w) => w.id === sel)?.ops.find((o) => o.id === it.o.id) || null;
+  const canvasXY = (e) => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
   canvas.addEventListener('pointerdown', (e) => {
-    canvas.setPointerCapture?.(e.pointerId);
+    try { canvas.setPointerCapture?.(e.pointerId); } catch { /* pointer already gone */ }
     ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+    if (g?.t === 'op') return;
     if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; g = { t: 'pinch', d0: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, z0: cam.zoom }; return; }
+    if (view === 'wall' && !ro && ptrs.size === 1) {
+      const it = opAt(...canvasXY(e));
+      if (it && opOf(it)) {
+        g = { t: 'op', it, x: e.clientX, x0: it.x0, sc: wallHit.sc, L: wallHit.L, moved: false };
+        hot = { oid: it.o.id, k: it.k };
+        canvas.style.cursor = 'grabbing';
+        draw();
+        return;
+      }
+    }
     g = { t: 'tap', x: e.clientX, y: e.clientY, yaw: cam.yaw, pitch: cam.pitch };
   });
   canvas.addEventListener('pointermove', (e) => {
-    if (!ptrs.has(e.pointerId)) return;
+    if (!ptrs.has(e.pointerId)) {
+      // mouse and pen hovering over an opening: it can be moved
+      if (view === 'wall' && !ro && e.pointerType !== 'touch') canvas.style.cursor = opAt(...canvasXY(e)) ? 'grab' : '';
+      return;
+    }
     ptrs.set(e.pointerId, [e.clientX, e.clientY]);
     if (!g) return;
+    if (g.t === 'op') {
+      const dx = e.clientX - g.x;
+      if (!g.moved && Math.abs(dx) < 3) return;
+      g.moved = true;
+      const o = opOf(g.it);
+      if (!o) return;
+      // seen from inside: to the right on the screen is towards the start of the wall; 5 cm steps
+      let t = Math.round((g.x0 - dx / g.sc) / 0.05) * 0.05;
+      t = Math.max(0, Math.min(Math.max(0, g.L - g.it.wd), t));
+      const xs = Array.from({ length: Math.max(o.xs?.length || 0, g.it.k + 1) }, (_, i) => o.xs?.[i] ?? '');
+      xs[g.it.k] = geoFix(t, 2);
+      if (xs[g.it.k] === o.xs?.[g.it.k]) return;
+      o.xs = xs;
+      comp = geoCompute(m);
+      draw();
+      return;
+    }
     if (g.t === 'pinch' && ptrs.size === 2) { const [a, b] = [...ptrs.values()]; cam.zoom = Math.max(0.4, Math.min(4, g.z0 * Math.hypot(a[0] - b[0], a[1] - b[1]) / g.d0)); draw(); return; }
     const dx = e.clientX - g.x, dy = e.clientY - g.y;
     if (g.t === 'tap' && Math.hypot(dx, dy) > 6) g.t = 'drag';
@@ -9819,8 +9937,17 @@ function geoOpen(roomId, opts = {}) {
   const up = (e) => {
     const had = ptrs.delete(e.pointerId);
     if (!had || !g) return;
+    if (g.t === 'op') {
+      if (ptrs.size) return;
+      canvas.style.cursor = '';
+      const moved = g.moved;
+      g = null;
+      if (moved) structural(); else draw();
+      return;
+    }
     if (g.t === 'tap' && !ptrs.size) {
       const r = canvas.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+      if (view === 'wall' && hot) { hot = null; draw(); }
       if (view === 'plan') { const id = hit(x, y); if (id) selectWall(id, true); }
       else if (view === '3d') pick3(geoPick3D(drawn3, x, y), x, y);
     }
@@ -9851,11 +9978,12 @@ function geoOpen(roomId, opts = {}) {
   };
   // ---------- changes and saving ----------
   let dirty = false;
-  const save = debounce(() => { if (dirty && m && !ro) geoSave(roomId, m); dirty = false; }, 700);
+  const save = debounce(() => { if (dirty && m && !ro) { geoSave(roomId, m); geoHeightToEa(roomId, m, eaMode); } dirty = false; }, 700);
   const updDyn = () => { for (const f of dyn) f(); };
   const changed = () => { comp = geoCompute(m); dirty = true; draw(); updDyn(); save(); };
   const structural = () => { comp = geoCompute(m); nbs = geoNeighbors(roomId, m); dirty = true; renderSide(); draw(); save(); };
   function selectWall(id, scroll, quiet) {
+    if (sel !== id) hot = null;
     sel = id;
     open.add(id);
     if (!quiet) draw();
@@ -9939,11 +10067,12 @@ function geoOpen(roomId, opts = {}) {
     const zoned = wallOps && !eaMode && w.zs?.length;
     const withNiche = wallOps && !eaMode;
     const paint = () => {
-      box.replaceChildren(...list.map((o, i) => h('div', { class: 'hl-row geo-op' },
+      box.replaceChildren(eaMode && wallOps && eaWinInPlans() ? eaWinPlanNote() : null, ...list.map((o, i) => h('div', { class: 'hl-row geo-op' },
         fld('Bauteil', geoBtSelect(kinds, () => o.bt, (v) => { o.bt = v; geoRememberWindow(v); changed(); }, ro, { ea: eaMode }), 'hl-wide'),
         fld('Breite m', numIn(o, 'w', 'm')), fld('Höhe m', numIn(o, 'h', 'm')), fld('Anzahl', numIn(o, 'n', '1'), 'hl-cnt'),
         wallOps ? fld('BRH m', numIn(o, 'brh', 'm'), 'hl-cnt') : null,
         zoned ? zoneSel(o, w) : null,
+        wallOps && geoOpMoved(o) ? btn('Lage automatisch', { icon: 'restore', sm: true, kind: 'ghost', title: 'In der Wandansicht verschoben – wieder gleichmäßig verteilen', disabled: ro, onClick: () => { delete o.xs; hot = null; structural(); } }) : null,
         withNiche ? btn('Nische', { sm: true, title: 'Heizkörpernische unter diesem Fenster (halbe Fensterfläche)', disabled: ro, onClick: () => {
           const ow = geoN(o.w), oh = geoN(o.h);
           w.ni.push(geoNi({ w: o.w, h: oh ? geoFix(oh / 2, 2) : '', n: o.n || '1', z: o.z }));
@@ -10271,7 +10400,7 @@ function geoOpen(roomId, opts = {}) {
           if (!(await confirmBox('Raummodell löschen?', 'Das Modell mit Wänden, Fenstern und Türen wird gelöscht – auch für die Heizlast (dort mit den daraus erzeugten Flächen).', 'Löschen', true))) return;
           dirty = false; geoRemove(roomId); m = null; comp = null; renderSide(); draw();
         } })));
-      side.replaceChildren(gSec, hSec, wSec, eSec);
+      side.replaceChildren(eaWinInPlans() ? eaWinPlanNote() : null, gSec, hSec, wSec, eSec);
     } else side.replaceChildren(gSec, hSec, wSec, fcSec, resSec);
     side.scrollTop = keep;
     const subText = () => (!comp?.ok ? (comp?.err?.[0] || '') : eaMode ? `${geoFix(comp.floor.area, 2)} m² · ${geoFix(comp.vol, 2)} m³ · ${geoOpenings(comp).reduce((x, o) => x + o.n, 0)} Fenster/Türen`
@@ -10296,6 +10425,11 @@ function geoOpen(roomId, opts = {}) {
   document.body.classList.add('tb-open');
   document.addEventListener('keydown', onKey, true);
   releaseBack = backGuard(() => close(true));
+  // a model without height (e.g. laid out before the height was entered): take the clear height of the room
+  if (m && !ro && m.top !== 'ridge' && !String(m.h ?? '').trim()) {
+    const hh = String(eaVals(eaRoomDocId(roomId)).hoehe || hlVals(docId).hoehe || '').trim();
+    if (hh) { m.h = hh; comp = geoCompute(m); dirty = true; save(); }
+  }
   paintSeg();
   renderSide();
   // energy certificate: the floor plan comes straight from the room drawn on the scaled plan
@@ -10774,7 +10908,8 @@ function renderSettingsTab(main) {
       h('div', { class: 'card section' },
         h('div', { class: 'row' }, h('h2', { class: 'grow' }, 'Projektdaten'), btn('Bearbeiten', { icon: 'edit', sm: true, onClick: () => projectDialog(p) })),
         h('div', { class: 'grid3' }, kv('Projektname', p.name), kv('Objekt', p.objekt), kv('Adresse', p.adresse), kv('Auftraggeber', p.auftraggeber),
-          kv('Datum der Begehung', fmtDay(p.datum)), kv('Erstellt von', p.ersteller), kv('Teilnehmende', p.teilnehmer), h('div', { class: 'span2' }, kv('Anlass / Ziel', p.anlass)))),
+          kv('Datum der Begehung', fmtDay(p.datum)), kv('Erstellt von', p.ersteller), kv('Teilnehmende', p.teilnehmer), h('div', { class: 'span2' }, kv('Anlass / Ziel', p.anlass)),
+          kv('Fensterdaten', p.fensterPlan ? 'vollständig in den Plänen enthalten' : 'werden aufgenommen'))),
       coverCard(p),
       h('div', { class: 'card section' },
         h('h2', null, 'Logo für den Bericht'),
@@ -12435,6 +12570,7 @@ function buildEaReport(o, ver = reportVersion(!!o.draft)) {
   const fRoom = (k) => EA_F.room.find((x) => x.k === k);
   // windows and doors from the room models (shared with the heat load)
   const opsOf = new Map(rooms.map((r) => { const g = hlVals(hlRoomDocId(r.id)).geo; return [r.id, g ? geoOpenings(geoCompute(geoNorm(clone(g)))) : []]; }));
+  const winPlan = !!p.fensterPlan;
   const opsText = (r) => {
     const by = new Map();
     for (const x of opsOf.get(r.id) || []) { if (x.kind === 'it') continue; const k = x.bt ? eaLabel(eaDoc(x.bt)) : 'ohne Typ'; by.set(k, (by.get(k) || 0) + x.n); }
@@ -12510,6 +12646,7 @@ function buildEaReport(o, ver = reportVersion(!!o.draft)) {
     if (!rooms.length) Pp('Es sind noch keine Räume angelegt.', { muted: true });
     else {
       Pp('Hinweis zu den Flächen: Alle Flächen, Höhen, Volumen und Fensterflächen in diesem Abschnitt dienen nur zur Kontrolle und sind abgeschätzt (aus den Plänen bzw. vor Ort aufgenommen). Die genaue Flächenberechnung erfolgt in der Berechnungssoftware des Energieausweises.', { bold: true });
+      if (winPlan) Pp('Fensterdaten: Die Fenster und Türen sind vollständig in den Plänen enthalten und wurden nicht einzeln aufgenommen.', { bold: true });
       // floor plans: every plan page with drawn rooms, all rooms labelled
       const pages = new Map();
       for (const r of rooms) if (S.plans.has(r.planId) && r.pts?.length >= 3) { const k = r.planId + '|' + (r.page || 0); if (!pages.has(k)) pages.set(k, []); pages.get(k).push(r); }
@@ -12561,7 +12698,7 @@ function buildEaReport(o, ver = reportVersion(!!o.draft)) {
           const st = eaRoomState(r.id);
           const lu = f.lueft && eaDoc(f.lueft)?.kind === 'rlt' ? eaLabel(eaDoc(f.lueft)) : eaFieldText(fRoom('lueft'), f);
           return [st === 'voll' ? roomTitle(r) : { t: roomTitle(r) + (st === 'offen' ? ' (nicht erfasst)' : ' (unvollständig)'), color: '9A5B0A' }, yn(f.beheizt, f.heizArt), yn(f.gekuehlt, f.kuehlArt),
-            lu || '–', f.licht || '–', opsText(r) || eaFieldText(fRoom('fenster'), f) || '–'];
+            lu || '–', f.licht || '–', opsText(r) || eaFieldText(fRoom('fenster'), f) || (winPlan ? 'siehe Pläne' : '–')];
         }), { size: 8 });
       // windows and doors recorded per wall
       const withOps = rooms.filter((r) => (opsOf.get(r.id) || []).length);
@@ -12602,7 +12739,7 @@ function buildEaReport(o, ver = reportVersion(!!o.draft)) {
         KV([['Nutzungsprofil', f.profil || r.nutzung || ''], ['Fläche', g.a ? eaFmt(g.a) + ' m²' + (src ? ` (${src})` : '') : ''],
           ['Lichte Höhe', eaNum(f.hoehe) ? eaFmt(eaNum(f.hoehe)) + ' m' : ''], ['Volumen', g.v ? eaFmt(g.v, 1) + ' m³' + (g.vsrc === 'modell' ? ' (aus Raummodell)' : '') : ''],
           ['Beheizt / gekühlt', [f.beheizt ? yn(f.beheizt, f.heizArt) : '', f.gekuehlt ? yn(f.gekuehlt, f.kuehlArt) : ''].some(Boolean) ? `${yn(f.beheizt, f.heizArt)} / ${yn(f.gekuehlt, f.kuehlArt)}` : ''],
-          ['Fenster und Türen', opsText(r) || eaFieldText(fRoom('fenster'), f) || '']].filter(([, v]) => v));
+          ['Fenster und Türen', opsText(r) || eaFieldText(fRoom('fenster'), f) || (winPlan ? 'siehe Pläne' : '')]].filter(([, v]) => v));
         if (f.notiz) Pp(f.notiz);
         // the room highlighted in the whole floor plan of its page, as the first picture
         const pl = S.plans.get(r.planId);
