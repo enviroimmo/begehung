@@ -173,8 +173,11 @@ svg .draft-line.measure{stroke:#c2352b;stroke-width:2.5}
 svg .measure-tip{fill:#c2352b}
 svg .handle{r:calc(9px * var(--u,1));fill:#fff;stroke:#0a4a8f;stroke-width:2.5;vector-effect:non-scaling-stroke}
 svg .handle.on{fill:#0a4a8f;stroke:#fff;r:calc(11px * var(--u,1))}
-svg .mid{r:calc(8px * var(--u,1));fill:#0a4a8f;fill-opacity:.55;stroke:#fff;stroke-width:1.5;vector-effect:non-scaling-stroke}
-svg .mid-plus{font-size:calc(14px * var(--u,1));font-weight:700;fill:#fff;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+svg .pv-hbtn{pointer-events:none}
+svg .pv-hbtn-i{transform:scale(var(--u,1))}
+svg .pv-hbtn circle{fill:#0b6b61;stroke:#fff;stroke-width:2.5;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}
+svg .pv-hbtn path{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round}
+svg .pv-hbtn.del circle{fill:#c2352b}
 svg .snap{r:calc(10px * var(--u,1));fill:none;stroke:#e0157a;stroke-width:2;vector-effect:non-scaling-stroke}
 
 /* ---------- room panel ---------- */
@@ -222,6 +225,10 @@ textarea.notes{min-height:150px;font-size:16.5px;line-height:1.5;border:1.5px so
 .modal{background:var(--surface);border-radius:14px;box-shadow:var(--shadow-lg);width:520px;max-width:100%;max-height:calc(100dvh - 32px);display:flex;flex-direction:column}
 .modal.wide{width:760px}
 .modal .mh{display:flex;align-items:center;gap:8px;padding:14px 16px 12px 20px;border-bottom:1px solid var(--line)}
+.modal .mh{cursor:move;touch-action:none;user-select:none;-webkit-user-select:none}
+.modal .mh .btn{cursor:pointer}
+.modal .mgrip{flex:none;width:10px;height:16px;margin-left:-8px;opacity:.45;background:radial-gradient(circle,currentColor 1.2px,transparent 1.6px) 0 0/5px 5px}
+.modal.dragging{box-shadow:0 18px 48px rgba(15,23,35,.32)}
 .modal .mh h3{margin:0;font-size:17px;flex:1}
 .modal .mb{padding:16px 20px;overflow:auto;display:flex;flex-direction:column;gap:12px}
 .modal .mf{display:flex;gap:8px;justify-content:flex-end;padding:12px 16px;border-top:1px solid var(--line);flex-wrap:wrap}
@@ -723,7 +730,7 @@ svg .pv-mark{stroke:#d9480f;stroke-width:6;stroke-linecap:round;vector-effect:no
 <div id="app"></div>
 <div id="toasts" aria-live="polite"></div>
 <script type="module">
-const APP_VERSION = '08.12.2026 08:57';
+const APP_VERSION = '08.12.2026 14:15';
 // ======================================================================
 // Platform layer: installable offline app (data on the device, sync via OneDrive)
 // ======================================================================
@@ -1114,7 +1121,8 @@ const _modals = [];
 function modal({ title, body, actions = [], wide = false, onClose, closable = true }) {
   const bg = h('div', { class: 'modal-bg' });
   const form = h('form', { class: 'modal' + (wide ? ' wide' : ''), novalidate: true });
-  const close = (val) => { bg.remove(); const i = _modals.indexOf(api); if (i >= 0) _modals.splice(i, 1); onClose?.(val); };
+  let undrag = null;
+  const close = (val) => { bg.remove(); undrag?.(); const i = _modals.indexOf(api); if (i >= 0) _modals.splice(i, 1); onClose?.(val); };
   const api = { close, el: form, closable };
   const foot = h('div', { class: 'mf' });
   let primary = null;
@@ -1130,11 +1138,13 @@ function modal({ title, body, actions = [], wide = false, onClose, closable = tr
     const r = primary.onClick ? await primary.onClick(close) : undefined;
     if (r !== false) close(r);
   });
+  const head = h('div', { class: 'mh', title: 'Zum Verschieben an der Titelleiste ziehen' }, h('span', { class: 'mgrip', 'aria-hidden': 'true' }), h('h3', null, title), closable ? btn('', { icon: 'x', kind: 'ghost', sm: true, alt: 'Schließen', onClick: () => close() }) : null);
   form.append(
-    h('div', { class: 'mh' }, h('h3', null, title), closable ? btn('', { icon: 'x', kind: 'ghost', sm: true, alt: 'Schließen', onClick: () => close() }) : null),
+    head,
     h('div', { class: 'mb' }, body),
     actions.length ? foot : null,
   );
+  undrag = modalDrag(form, head);
   bg.append(form);
   // close on a tap that starts and ends beside the dialog (on the click, not on touch-down,
   // so the tap cannot reach the page underneath)
@@ -1143,6 +1153,35 @@ function modal({ title, body, actions = [], wide = false, onClose, closable = tr
   _modals.push(api);
   try { form.querySelector('[autofocus]')?.focus(); } catch { /* ignore */ }
   return api;
+}
+// a dialog can be moved by its title bar (mouse, pen, finger); the title bar always stays on screen.
+// A changed window size (e.g. turning the tablet) puts it back in the middle.
+function modalDrag(form, head) {
+  let dx = 0, dy = 0;
+  const place = () => { form.style.transform = dx || dy ? `translate(${dx}px, ${dy}px)` : ''; };
+  head.addEventListener('pointerdown', (e) => {
+    if ((e.pointerType === 'mouse' && e.button !== 0) || e.target.closest('button, input, select, textarea, a')) return;
+    e.preventDefault();
+    const r = form.getBoundingClientRect();
+    const base = { l: r.left - dx, t: r.top - dy, w: r.width };
+    const sx = e.clientX - dx, sy = e.clientY - dy;
+    try { head.setPointerCapture(e.pointerId); } catch { /* pointer already gone */ }
+    form.classList.add('dragging');
+    const move = (ev) => {
+      const keep = Math.min(80, base.w / 2);
+      dx = Math.min(innerWidth - keep - base.l, Math.max(keep - base.l - base.w, ev.clientX - sx));
+      dy = Math.min(innerHeight - 48 - base.t, Math.max(-base.t, ev.clientY - sy));
+      place();
+    };
+    const up = () => {
+      head.removeEventListener('pointermove', move); head.removeEventListener('pointerup', up); head.removeEventListener('pointercancel', up);
+      form.classList.remove('dragging');
+    };
+    head.addEventListener('pointermove', move); head.addEventListener('pointerup', up); head.addEventListener('pointercancel', up);
+  });
+  const onResize = () => { dx = dy = 0; place(); };
+  addEventListener('resize', onResize);
+  return () => removeEventListener('resize', onResize);
 }
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && _modals.length) { const m = _modals[_modals.length - 1]; if (m.closable) { e.preventDefault(); m.close(); } }
@@ -2083,6 +2122,8 @@ const PlanSrc = {
 // ======================================================================
 // Plan viewer: pan / pinch-zoom, room overlay, drawing
 // ======================================================================
+// offset of the "−" button from the selected corner, in screen pixels
+const PV_DEL_OFF = [24, -24];
 class PlanViewer {
   constructor(host, cb) {
     this.cb = cb;
@@ -2309,12 +2350,18 @@ class PlanViewer {
     }
     if (d.type === 'edit') {
       g.append(s('polygon', { points: P(d.pts), class: 'draft' }));
-      // "+" in the middle of each edge: tap inserts a corner there, drag inserts and moves it
-      this.mids().forEach((m) => {
-        g.append(s('circle', { cx: m[0], cy: m[1], class: 'mid' }));
-        const t = s('text', { x: m[0], y: m[1], class: 'mid-plus' }); t.textContent = '+'; g.append(t);
-      });
+      // buttons drawn in screen pixels (inner group scaled by --u): "+" in the middle of each edge
+      // (tap inserts a corner, drag inserts and moves it), "−" beside the selected corner (removes it)
+      const hbtn = (at, cls, d2, off = [0, 0]) => {
+        const o = s('g', { transform: `translate(${at[0]} ${at[1]})`, class: 'pv-hbtn ' + cls });
+        const inner = s('g', { class: 'pv-hbtn-i' });
+        inner.append(s('circle', { cx: off[0], cy: off[1], r: 12.5 }), s('path', { d: d2, transform: `translate(${off[0]} ${off[1]})` }));
+        o.append(inner);
+        return o;
+      };
+      this.mids().forEach((m) => g.append(hbtn(m, 'mid', 'M-6 0H6M0 -6V6')));
       d.pts.forEach((p, i) => g.append(s('circle', { cx: p[0], cy: p[1], class: 'handle' + (i === d.sel ? ' on' : '') })));
+      if (this.canDeletePoint()) g.append(hbtn(d.pts[d.sel], 'del', 'M-6 0H6', PV_DEL_OFF));
     }
     if (d.snap) g.append(s('circle', { cx: d.snap[0], cy: d.snap[1], class: 'snap' }));
   }
@@ -2411,6 +2458,12 @@ class PlanViewer {
     d.pts.forEach((p, i) => { const dd = Math.hypot(p[0] - w[0], p[1] - w[1]); if (dd < bd) { bd = dd; bi = i; } });
     return bi;
   }
+  // the "−" beside the selected corner
+  hitDel(w) {
+    if (!this.canDeletePoint()) return false;
+    const v = this.draft.pts[this.draft.sel], k = 1 / this.view.s;
+    return Math.hypot(v[0] + PV_DEL_OFF[0] * k - w[0], v[1] + PV_DEL_OFF[1] * k - w[1]) < 17 * k;
+  }
   // edge whose "+" lies under w (corners win: checked after hitHandle)
   hitMid(w) {
     if (this.draft?.type !== 'edit') return -1;
@@ -2469,6 +2522,7 @@ class PlanViewer {
     }
     if (this.mode === 'edit') {
       const before = this.draft.pts.map((q) => q.slice());
+      if (this.hitDel(w)) { this.gesture = { type: 'del', p0: p }; return; }
       const i = this.hitHandle(w);
       if (i >= 0) { this.gesture = { type: 'vertex', i, p0: p, before, moved: false }; return; }
       const m = this.hitMid(w);
@@ -2564,6 +2618,7 @@ class PlanViewer {
       this.editChanged(); return;
     }
     if (g.type === 'mid') { this.insertPoint(g.i); this.editChanged(); return; }
+    if (g.type === 'del') { if (Math.hypot(p[0] - g.p0[0], p[1] - g.p0[1]) < 12) this.deletePoint(); return; }
     if (g.type === 'tap') this.tap(this.toWorld(p));
   }
   tap(w) {
@@ -3337,8 +3392,8 @@ function renderPlanTab(main, cfg = {}) {
     }
     if (m === 'edit') {
       const sel = d?.sel ?? -1;
-      const txt = sel < 0 ? 'Punkte ziehen · „+“ für neuen Punkt · Punkt antippen zum Entfernen'
-        : viewer.canDeletePoint() ? `Punkt ${sel + 1} ausgewählt` : 'Mindestens drei Eckpunkte';
+      const txt = sel < 0 ? 'Punkte ziehen · grünes „+“: neuer Punkt · Punkt antippen, dann rotes „−“: Punkt entfernen'
+        : viewer.canDeletePoint() ? `Punkt ${sel + 1} ausgewählt – rotes „−“ entfernt ihn` : 'Mindestens drei Eckpunkte';
       hint.append(h('span', null, txt),
         btn('', { icon: 'undo', sm: true, alt: 'Rückgängig', disabled: !viewer.canUndoEdit(), onClick: () => viewer.undoEdit() }),
         sel >= 0 ? btn('Punkt entfernen', { icon: 'trash', sm: true, disabled: !viewer.canDeletePoint(), onClick: () => viewer.deletePoint() }) : null,
@@ -10913,6 +10968,8 @@ function drawRoomsOnCanvas(ctx, rooms, W, H, rg, scale, { highlight = null, labe
       const col = VIS_COLORS[roomVisualClass(r)];
       ctx.globalAlpha = 0.26; ctx.fillStyle = col; ctx.fill(); ctx.globalAlpha = 1;
       ctx.strokeStyle = col; ctx.lineWidth = line; ctx.stroke();
+    } else if (mode === 'locate') {
+      ctx.strokeStyle = 'rgba(70,80,95,.7)'; ctx.lineWidth = Math.max(1, line * 0.7); ctx.stroke();
     } else {
       ctx.strokeStyle = 'rgba(70,80,95,.55)'; ctx.lineWidth = Math.max(1, line * 0.6); ctx.setLineDash([6, 4]); ctx.stroke(); ctx.setLineDash([]);
     }
@@ -10921,8 +10978,8 @@ function drawRoomsOnCanvas(ctx, rooms, W, H, rg, scale, { highlight = null, labe
     const r = rooms.find((x) => x.id === highlight);
     if (r?.pts?.length >= 3) {
       path(r);
-      ctx.globalAlpha = 0.28; ctx.fillStyle = '#1f6fd1'; ctx.fill(); ctx.globalAlpha = 1;
-      ctx.strokeStyle = '#0a4a8f'; ctx.lineWidth = line * 1.8; ctx.stroke();
+      ctx.globalAlpha = mode === 'locate' ? 0.5 : 0.28; ctx.fillStyle = '#1f6fd1'; ctx.fill(); ctx.globalAlpha = 1;
+      ctx.strokeStyle = '#0a4a8f'; ctx.lineWidth = line * (mode === 'locate' ? 2.4 : 1.8); ctx.stroke();
     }
   }
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
@@ -10948,6 +11005,21 @@ async function renderPlanPage(plan, page, rooms, maxPx = 2400) {
   const ctx = c.getContext('2d');
   drawRoomsOnCanvas(ctx, rooms, W, H, { x0: 0, y0: 0 }, scale, { labelSize: Math.max(13, Math.round(c.width / 150)), line: Math.max(2, c.width / 1200) });
   return { bytes: await canvasJpeg(c, 0.86), w: c.width, h: c.height };
+}
+// the whole floor plan of a page (cut to the drawn rooms) with one room highlighted – sized like a photo
+async function renderPlanLocate(plan, page, room, allRooms, outPx = 1400) {
+  const src = await PlanSrc.page(plan, page);
+  const W = src.W, H = src.H;
+  const b = polyBBox(allRooms.filter((r) => r.pts?.length >= 3).flatMap((r) => r.pts.map(([x, y]) => [x * W, y * H])));
+  const m = Math.max(b.w, b.h) * 0.06;
+  const x0 = Math.max(0, b.x0 - m), y0 = Math.max(0, b.y0 - m), x1 = Math.min(W, b.x1 + m), y1 = Math.min(H, b.y1 + m);
+  let scale = outPx / Math.max(x1 - x0, y1 - y0);
+  if (src.kind === 'image') scale = Math.min(scale, 2);
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round((x1 - x0) * scale)); c.height = Math.max(1, Math.round((y1 - y0) * scale));
+  await src.render(c, scale, x0, y0).promise;
+  drawRoomsOnCanvas(c.getContext('2d'), allRooms, W, H, { x0, y0 }, scale, { highlight: room.id, labelSize: Math.max(18, Math.round(Math.max(c.width, c.height) / 24)), line: Math.max(2, Math.max(c.width, c.height) / 600), mode: 'locate' });
+  return { bytes: await canvasJpeg(c, 0.85), w: c.width, h: c.height };
 }
 async function renderExcerpt(plan, page, room, allRooms, outPx = 900) {
   const src = await PlanSrc.page(plan, page);
@@ -12014,7 +12086,7 @@ async function collectHeizImages(rep, o, progress) {
   let k = 0;
   for (const g of rep.gen || []) {
     progress(`Zeichnung ${++k}/${rep.gen.length} wird erstellt …`);
-    try { img.sketches.set(g.id, [await g.make()]); } catch (e) { console.warn(e); img.missing++; }
+    try { if (g.photo) img.photos.set(g.id, await g.make()); else img.sketches.set(g.id, [await g.make()]); } catch (e) { console.warn(e); img.missing++; }
   }
   return img;
 }
@@ -12053,7 +12125,7 @@ async function buildHeizPdf(rep, o, img, progress) {
       progress(`PDF: ${b.text} …`);
     } else if (b.t === 'h2') { W.ensure(90); W.y -= 4; W.heading(b.text, 2); }
     else if (b.t === 'h3') { W.ensure(70); W.text(b.text, { size: 10.5, bold: true, after: 3 }); }
-    else if (b.t === 'p') W.text(b.text, { size: b.size || 9.8, color: b.muted ? C.muted : C.ink, after: 7 });
+    else if (b.t === 'p') W.text(b.text, { size: b.size || 9.8, color: b.muted ? C.muted : C.ink, bold: !!b.bold, after: 7 });
     else if (b.t === 'kv') W.table([{ label: '', w: 0.34 }, { label: '', w: 0.66 }], b.rows.map(([k, v]) => [{ t: k, color: C.muted }, v]), { size: 9, header: false, zebra: false });
     else if (b.t === 'table') W.table(b.cols, b.rows.map((r) => r.map(col)), { size: b.size || 8.6 });
     else if (b.t === 'boxes') {
@@ -12137,7 +12209,7 @@ async function buildHeizDocx(rep, o, img, progress) {
     if (b.t === 'h1') { sec++; children.push(new Paragraph({ heading: HeadingLevel.HEADING_1, pageBreakBefore: !first && !!b.big, children: [T(`${sec}  ${b.text}`)], spacing: { after: 160 } })); first = false; progress(`Word: ${b.text} …`); }
     else if (b.t === 'h2') children.push(new Paragraph({ heading: HeadingLevel.HEADING_2, keepNext: true, children: [T(b.text)] }));
     else if (b.t === 'h3') children.push(new Paragraph({ heading: HeadingLevel.HEADING_3, keepNext: true, children: [T(b.text)] }));
-    else if (b.t === 'p') children.push(P(b.text, { color: b.muted ? '5B6676' : undefined, size: b.size ? Math.round(b.size * 2) : undefined, after: 120 }));
+    else if (b.t === 'p') children.push(P(b.text, { color: b.muted ? '5B6676' : undefined, size: b.size ? Math.round(b.size * 2) : undefined, bold: !!b.bold, after: 120 }));
     else if (b.t === 'kv') { children.push(table([{ w: 0.34 }, { w: 0.66 }], b.rows.map(([k, v]) => [{ t: k, color: '5B6676' }, v]), { header: false, size: 18 })); children.push(P('', { after: 60 })); }
     else if (b.t === 'table') { children.push(table(b.cols, b.rows, { size: Math.round((b.size || 8.6) * 2) })); children.push(P('', { after: 60 })); }
     else if (b.t === 'boxes') { children.push(table(b.items.map(([l]) => ({ label: l, w: 1 / b.items.length, align: 'center' })), [b.items.map(([, v, c]) => ({ t: v, bold: true, color: c || undefined }))], { size: 17 })); children.push(P('', { after: 80 })); }
@@ -12254,7 +12326,7 @@ function eaSaveReportOpts(o) { try { localStorage.setItem('begehung.eareport.' +
 
 function buildEaReport(o, ver = reportVersion(!!o.draft)) {
   const p = project() || {};
-  const B = [], usedPhotos = [];
+  const B = [], usedPhotos = [], gen = [];
   const H1 = (t, big) => B.push({ t: 'h1', text: t, big });
   const H2 = (t) => B.push({ t: 'h2', text: t });
   const H3 = (t) => B.push({ t: 'h3', text: t });
@@ -12262,11 +12334,12 @@ function buildEaReport(o, ver = reportVersion(!!o.draft)) {
   const KV = (rows) => { if (rows.length) B.push({ t: 'kv', rows }); };
   const TB = (cols, rows, opt = {}) => { if (rows.length) B.push({ t: 'table', cols, rows, ...opt }); };
   const kvOf = (defs, vals) => defs.map((f) => [f.l, f.t === 'long' ? ((!f.show || f.show(vals)) ? String(vals[f.k] || '') : '') : eaFieldText(f, vals)]).filter(([, v]) => v);
-  const photos = (key, label, head = 'Fotos') => {
-    if (!o.photos) return 0;
+  // pre: images made for the report that go first into the photo grid (e.g. the room in the floor plan)
+  const photos = (key, label, head = 'Fotos', pre = []) => {
+    if (!o.photos) { if (pre.length) B.push({ t: 'photos', list: pre, label: head }); return 0; }
     const list = photosForRoom(key).map((ph) => ({ ph, caption: [(ph.sketch ? 'Skizze ' : 'Foto ') + (ph.no || ''), label, ph.caption && ph.caption !== 'Skizze' ? ph.caption : ''].filter(Boolean).join(' · ') }));
     const phs = list.filter((x) => !x.ph.sketch), sks = list.filter((x) => x.ph.sketch);
-    if (phs.length) { B.push({ t: 'photos', list: phs, label: head }); usedPhotos.push(...phs.map((x) => x.ph)); }
+    if (phs.length || pre.length) { B.push({ t: 'photos', list: [...pre, ...phs], label: head }); usedPhotos.push(...phs.map((x) => x.ph)); }
     for (const sk of sks) { B.push({ t: 'sketch', ph: sk.ph, caption: sk.caption }); usedPhotos.push(sk.ph); }
     return list.length;
   };
@@ -12305,7 +12378,7 @@ function buildEaReport(o, ver = reportVersion(!!o.draft)) {
   B.push({ t: 'boxes', items: [['Räume erfasst', `${done.length}/${rooms.length}`, null], ['Fläche gesamt', m2(area(rooms)), null], ['davon beheizt', m2(area(heated)), null],
     ['davon gekühlt', m2(area(cooled)), null], ['Ansichten mit Foto', `${viewsWith.length}/${EA_VIEWS.length - viewsNa.length}`, viewsMissing.length ? 'B42318' : null],
     ['Unterlagen offen', String(docsOpen.length), docsOpen.length ? '9A5B0A' : null]] });
-  Pp('Die Aufnahme dokumentiert die vor Ort erfassten Daten und die verwendeten Unterlagen als Grundlage für die Berechnung des Energieausweises. Flächen stammen aus den Raumdaten; Kennwerte der Bauteile und Anlagen werden in der Berechnungssoftware ermittelt. Mit „baujahrestypisch“ gekennzeichnete Bauteile wurden vereinfacht aufgenommen.', { muted: true });
+  Pp('Die Aufnahme dokumentiert die vor Ort erfassten Daten und die verwendeten Unterlagen als Grundlage für die Berechnung des Energieausweises. Flächen stammen aus den Raumdaten und dienen nur zur Kontrolle – sie sind abgeschätzt, die genaue Flächenberechnung erfolgt in der Berechnungssoftware; Kennwerte der Bauteile und Anlagen werden ebenfalls dort ermittelt. Mit „baujahrestypisch“ gekennzeichnete Bauteile wurden vereinfacht aufgenommen.', { muted: true });
   if (rooms.length > done.length) Pp(`${rooms.length - done.length} Raum/Räume sind noch nicht vollständig erfasst (in der Raumliste markiert).`, { muted: true });
   if (viewsMissing.length) Pp(`Ohne Foto: ${viewsMissing.map(([, n]) => 'Ansicht ' + n).join(', ')}.`, { muted: true });
 
@@ -12353,6 +12426,7 @@ function buildEaReport(o, ver = reportVersion(!!o.draft)) {
     H1('Räume', true);
     if (!rooms.length) Pp('Es sind noch keine Räume angelegt.', { muted: true });
     else {
+      Pp('Hinweis zu den Flächen: Alle Flächen, Höhen, Volumen und Fensterflächen in diesem Abschnitt dienen nur zur Kontrolle und sind abgeschätzt (aus den Plänen bzw. vor Ort aufgenommen). Die genaue Flächenberechnung erfolgt in der Berechnungssoftware des Energieausweises.', { bold: true });
       // basis of the zoning: area per usage profile and conditioning
       const groups = new Map();
       for (const r of rooms) {
@@ -12423,14 +12497,25 @@ function buildEaReport(o, ver = reportVersion(!!o.draft)) {
         H3([roomTitle(r), roomSub(r)].filter(Boolean).join(' · '));
         const f = rv(r);
         if (f.notiz) Pp(f.notiz);
-        photos('ea:' + eaRoomDocId(r.id), roomTitle(r));
+        // the room highlighted in the whole floor plan of its page, as the first picture
+        const pl = S.plans.get(r.planId);
+        const pre = [];
+        if (pl && r.pts?.length >= 3) {
+          const pg = r.page || 0;
+          const all = rooms.filter((x) => x.planId === r.planId && (x.page || 0) === pg);
+          const id = 'loc:' + r.id;
+          gen.push({ id, photo: true, make: () => renderPlanLocate(pl, pg, r, all) });
+          const where = [pl.name, (pl.pageCount || pl.pages?.length || 1) > 1 ? 'Seite ' + (pg + 1) : '', [r.gebaeudeteil, r.stockwerk].filter(Boolean).join(' · ')].filter(Boolean).join(', ');
+          pre.push({ ph: { id }, caption: `Lage im Grundriss · ${roomTitle(r)}${where ? ' (' + where + ')' : ''}` });
+        }
+        photos('ea:' + eaRoomDocId(r.id), roomTitle(r), pre.length && o.photos && photosForRoom('ea:' + eaRoomDocId(r.id)).some((x) => !x.sketch) ? 'Lage und Fotos' : pre.length ? 'Lage im Grundriss' : 'Fotos', pre);
       }
     }
   }
   // 9 confirmation
   H1('Bestätigung der Aufnahme');
   B.push({ t: 'sign', text: `Die vorstehenden Angaben wurden ${aufnDatum ? 'am ' + fmtDay(aufnDatum) + ' ' : ''}bei der Ortsbesichtigung aufgenommen bzw. den genannten Unterlagen entnommen.`, label: 'Unterschrift', name: aufnPerson });
-  return { cover, blocks: B, photos: usedPhotos, footer: `${objName} – ${cover.title}`, ver };
+  return { cover, blocks: B, photos: usedPhotos, gen, footer: `${objName} – ${cover.title}`, ver };
 }
 
 function renderEaReport(inner) {
