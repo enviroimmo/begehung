@@ -713,6 +713,9 @@ svg .pv-mark{stroke:#d9480f;stroke-width:6;stroke-linecap:round;vector-effect:no
 .geo-opwrap{overflow-x:auto}
 .geo-optbl th,.geo-optbl td{padding-left:6px;padding-right:6px;white-space:nowrap}
 .geo-optbl td b{font-weight:600}
+/* component select with edit button; component dialog */
+.geo-btsel .btn{padding-left:8px;padding-right:8px}
+.modal.ea-itemdlg .mb{gap:10px}
 
 </style>
 </head>
@@ -720,7 +723,7 @@ svg .pv-mark{stroke:#d9480f;stroke-width:6;stroke-linecap:round;vector-effect:no
 <div id="app"></div>
 <div id="toasts" aria-live="polite"></div>
 <script type="module">
-const APP_VERSION = '08.12.2026 07:14';
+const APP_VERSION = '08.12.2026 08:57';
 // ======================================================================
 // Platform layer: installable offline app (data on the device, sync via OneDrive)
 // ======================================================================
@@ -6617,6 +6620,11 @@ const HL_O = {
   iwLage: ['zu anders beheiztem Raum', 'zu unbeheiztem Raum', 'zu anderer Nutzungseinheit', 'Trennwand zum Nachbargebäude'],
   itArt: ['Kellertür', 'Tür zum Treppenhaus', 'Tür zum Dachboden', 'Wohnungseingangstür', 'Sonstige'],
 };
+// usual thermal conductivity grades (Wärmeleitstufen) to choose from – the user picks the grade of the
+// product (data sheet, label); an own value can be entered as well. Stored: λ as text, e.g. '0,035'
+const EA_WLS = [...Array.from({ length: 31 }, (_, i) => 20 + i), 55, 60, 70];
+const eaWlsLam = (w) => '0,' + String(w).padStart(3, '0');
+const eaWlsOf = (v) => { const n = eaNum(v); const w = Math.round(n * 1000); return n > 0 && Math.abs(n * 1000 - w) < 1e-6 && EA_WLS.includes(w) ? w : null; };
 // fields only the heat load tab shows (hl: 1); the energy certificate keeps its fields as before
 // source text of a U-value taken over from the flat-rate tables (06e1-uwert.js)
 const UV_QUELLE = HL_O.uQuelle[4];
@@ -6629,13 +6637,16 @@ const hlU = (kind) => [
   { k: 'u', t: 'num', l: 'U-Wert (belegt oder Pauschalwert)', u: 'W/(m²K)', hl: 1 },
   { k: 'uQuelle', t: 'sel', l: 'Quelle U-Wert', o: HL_O.uQuelle, hl: 1, show: (f) => !!f.u },
 ];
-const hlOpaque = (kind) => [
+// build-up of an opaque component (heat load): construction and thickness, then the insulation added later
+const hlConstr = [
   { k: 'konstr', t: 'selx', l: 'Konstruktion', o: HL_O.konstr, hl: 1 },
   { k: 'dicke', t: 'num', l: 'Gesamtdicke', u: 'cm', hl: 1 },
+];
+const hlOpaque = (kind) => [
   { k: 'daemmMat', t: 'text', l: 'Dämmstoff', ph: 'z. B. Mineralwolle, EPS', hl: 1, show: (f) => f.daemm === 'Ja' },
   { k: 'daemmLage', t: 'sel', l: 'Lage der Dämmung', o: HL_O.daemmLage, hl: 1, show: (f) => f.daemm === 'Ja' },
   { k: 'daemmLam', t: 'sel', l: 'Wärmeleitfähigkeit der Dämmung', o: HL_O.daemmLam, hl: 1, show: (f) => f.daemm === 'Ja' },
-  { k: 'daemmLamW', t: 'num', l: 'Wärmeleitfähigkeit λ', u: 'W/(mK)', hl: 1, show: (f) => f.daemm === 'Ja' && String(f.daemmLam || '').startsWith('bekannt') },
+  { k: 'daemmLamW', t: 'wls', l: 'Wärmeleitfähigkeit λ (WLS)', u: 'W/(mK)', hl: 1, show: (f) => f.daemm === 'Ja' && String(f.daemmLam || '').startsWith('bekannt') },
   ...hlU(kind),
   { k: 'zustand', t: 'text', l: 'Zustand / Besonderheiten', ph: 'z. B. Feuchte, dünnere Heizkörpernischen', hl: 1, wide: true },
 ];
@@ -6650,6 +6661,7 @@ const eaOpaque = (kind, lage, ph) => [
   { k: 'ausf', t: 'seg', l: 'Ausführung', o: EA_AUSF },
   { k: 'text', t: 'long', l: 'Beschreibung', ph: 'Aufbau, Material, Dämmung …', show: (f) => f.ausf === 'Freitext' },
   { k: 'baujahr', t: 'year', l: 'Baujahr, falls abweichend vom Gebäude' },
+  ...hlConstr,
   { k: 'daemm', t: 'yn', l: 'Nachträglich gedämmt' },
   { k: 'daemmCm', t: 'num', l: 'Dämmstärke', u: 'cm', show: eaIsJa('daemm') },
   ...hlOpaque(kind),
@@ -6920,6 +6932,7 @@ function eaFieldText(f, vals, store = EA_STORE) {
   }
   if (v == null || v === '') return '';
   if (f.t === 'multi') return eaMulti(v).join(', ');
+  if (f.t === 'wls') { const w = eaWlsOf(v); return `${v} W/(mK)` + (w ? ` (WLS ${String(w).padStart(3, '0')})` : ''); }
   if (f.t === 'date') return fmtDay(v);
   if (f.t === 'doc') return [v, vals[f.k + '_n']].filter(Boolean).join(' – ');
   return String(v) + (f.u ? ' ' + f.u : '');
@@ -6985,6 +6998,29 @@ function eaForm(id, defs, { title = () => '', store = EA_STORE } = {}) {
       } }, o)));
       wrap.append(label, seg);
       upd = () => { const cur = eaMulti(vals()[f.k]); for (const b of seg.children) b.classList.toggle('active', cur.includes(b.dataset.v)); };
+    } else if (f.t === 'wls') {
+      // grade from the list or an own value
+      const sel = h('select', { disabled: ro }, h('option', { value: '' }, '–'),
+        ...EA_WLS.map((w) => h('option', { value: eaWlsLam(w) }, `WLS ${String(w).padStart(3, '0')} – λ ${eaWlsLam(w)}`)), h('option', { value: EA_X }, 'Eigener Wert …'));
+      const own = h('input', { type: 'text', inputmode: 'decimal', class: 'ea-free hidden', placeholder: 'λ in W/(mK), z. B. 0,037', disabled: ro });
+      let ownMode = false;
+      sel.addEventListener('change', () => {
+        if (sel.value === EA_X) { ownMode = true; upd(); own.focus(); return; }
+        ownMode = false;
+        save(f.k, sel.value);
+      });
+      const sv = debounce((v) => save(f.k, v), 600);
+      own.addEventListener('input', () => sv(own.value.trim()));
+      own.addEventListener('blur', () => sv.flush(own.value.trim()));
+      wrap.append(label, sel, own);
+      upd = () => {
+        const v = String(vals()[f.k] ?? '');
+        const listed = v && eaWlsOf(v) != null && EA_WLS.some((w) => eaWlsLam(w) === v);
+        const on = ownMode || (!!v && !listed);
+        if (document.activeElement !== sel) sel.value = on ? EA_X : v;
+        own.classList.toggle('hidden', !on);
+        if (document.activeElement !== own && own.value !== (listed ? '' : v)) own.value = listed ? '' : v;
+      };
     } else if (f.t === 'uvor') {
       const b = uvBox(id, f, store, ro);
       wrap.append(label, b.el);
@@ -7179,6 +7215,41 @@ function renderEaStamm(host) {
   App.cleanup.push(onData((k) => { if (k.has('ea') || k.has('photos') || k.has('pending') || k.has('heiz')) update(); }));
 }
 // one item of the master data: header (number, summary) and form, photos, delete
+// a catalogue item in a dialog (from a room): all fields; opt.hl: with the heat load fields,
+// opt.onVariant(newId): offer a variant for this surface (copy without U value)
+function eaItemDialog(id, opt = {}) {
+  const it0 = eaDoc(id);
+  if (!it0) return;
+  const K = EA_KINDS[it0.kind];
+  const form = eaForm(id, opt.hl ? EA_F[it0.kind] : EA_F[it0.kind].filter((f) => !f.hl), { title: () => `${eaLabel(eaDoc(id))} ${K.one}` });
+  const used = [...S.hl.values()].filter((x) => x.kind === 'fl' && x.f?.bt === id).length;
+  const note = h('div', { class: 'small muted' }, opt.note || (used > 1 ? `Gilt für alle ${used} Flächen mit ${eaLabel(it0)}. Weicht nur diese Fläche ab (z. B. Zusatzdämmung nur in diesem Raum), lege eine Variante an.` : `Änderungen gelten für alle Flächen mit ${eaLabel(it0)}.`));
+  const off = onData((k) => { if (k.has('ea')) { if (!eaDoc(id)) { md.close(); return; } form.update(); } });
+  const md = modal({ title: `${eaLabel(it0)} ${K.one}`, wide: true, body: [note, form.el],
+    actions: [
+      opt.onVariant && RT.canWrite !== false ? { label: 'Variante anlegen', onClick: () => {
+        const nid = eaItemVariant(id);
+        if (!nid) return;
+        md.close();
+        opt.onVariant(nid);
+        eaItemDialog(nid, { hl: opt.hl, note: `Variante von ${eaLabel(it0)}: Trage die Abweichung ein (z. B. „Nachträglich gedämmt“ mit Dämmstoff, Stärke und WLS) und dann den U-Wert – der alte U-Wert wurde nicht übernommen.` });
+      } } : null,
+      { label: 'Fertig', primary: true }].filter(Boolean),
+    onClose: () => off() });
+  md.el.classList.add('ea-itemdlg');
+  return md;
+}
+// copy of a catalogue item for a surface that differs (without U value and its source)
+function eaItemVariant(id) {
+  const it = eaDoc(id);
+  if (!it) return '';
+  const f = clone(it.f || {});
+  for (const k of ['u', 'uQuelle', 'uVorText', 'uVorWert']) delete f[k];
+  f.name = (f.name || EA_KINDS[it.kind].one) + ' – Variante';
+  const nid = eaAddItem(it.kind, f, it.src ? { src: it.src } : {});
+  if (nid) toast(`${eaLabel(eaDoc(nid))} als Variante von ${eaLabel(it)} angelegt.`, 'ok', 4000);
+  return nid;
+}
 function eaItemCard(id, open, opt = {}) {
   const ro = RT.canWrite === false;
   const it0 = eaDoc(id);
@@ -8439,7 +8510,7 @@ function hlFlRow(id, roomId) {
     const val = bt.value;
     if (val.startsWith('new:')) {
       const nid = eaAddItem(val.slice(4), { ausf: 'baujahrestypisch' }, { src: 'hl' });
-      if (nid) { hlSetFl(id, nid); toast(`${eaLabel(eaDoc(nid))} angelegt – Details unter „Gebäude und Bauteile“.`, 'ok', 4000); }
+      if (nid) { hlSetFl(id, nid); eaItemDialog(nid, { hl: true, note: `${eaLabel(eaDoc(nid))} ist angelegt. Trage Aufbau, Dämmung und U-Wert ein – das Bauteil steht danach auch für andere Flächen zur Auswahl.` }); }
       else update();
       return;
     }
@@ -8450,19 +8521,25 @@ function hlFlRow(id, roomId) {
   ori.addEventListener('change', () => save('ori', ori.value));
   wand.addEventListener('change', () => save('wand', wand.value));
   const cntF = fld('Anzahl', N.el, 'hl-cnt');
+  // edit the component from the room; a variant for this surface only
+  const btEdit = btn('', { icon: 'edit', sm: true, kind: 'ghost', alt: 'Bauteil bearbeiten', onClick: () => {
+    if (!eaDoc(v().bt)) { toast('Erst ein Bauteil wählen.'); return; }
+    eaItemDialog(v().bt, { hl: true, onVariant: (nid) => hlSetFl(id, nid) });
+  } });
   const pickB = RT.canWrite !== false && hlPlanPages().length ? btn('Plan', { icon: 'map', sm: true, title: 'Nachbarraum auf dem Plan wählen', onClick: () => hlPickRoomOnPlan({
     roomId, cur: v().nachbar, title: 'Nachbarraum wählen', onPick: (rid) => { if (v().grenzt !== 'raum') save('grenzt', 'raum'); save('nachbar', rid); },
   }) }) : null;
   const nbF = fld('Nachbarraum', h('div', { class: 'nbp-sel' }, nb, pickB), 'hl-wide'), tnF = fld('θ angrenzend °C', TN.el), wandF = fld('abziehen von Wand', wand, 'hl-wide');
   const lineC = h('div', { class: 'hl-row' }, nbF, tnF, wandF);
   const el = h('div', { class: 'hl-fl' },
-    h('div', { class: 'hl-row' }, fld('Bauteil', bt, 'hl-wide'), fld('grenzt an', gr, 'hl-wide'), del),
+    h('div', { class: 'hl-row' }, fld('Bauteil', h('div', { class: 'nbp-sel geo-btsel' }, bt, btEdit), 'hl-wide'), fld('grenzt an', gr, 'hl-wide'), del),
     h('div', { class: 'hl-row' }, fld('Orientierung', ori), fld('Länge m', L.el), fld('Höhe m', B.el), fld('oder Fläche m²', A.el), cntF, h('div', { class: 'hl-f hl-netf' }, h('span', null, 'netto'), net)),
     lineC);
   let sigBt = null, sigNb = null, sigW = null;
   const update = () => {
     const f = v();
     const it = eaDoc(f.bt);
+    btEdit.classList.toggle('hidden', !it);
     const groups = HL_KAT.map((k) => [k, eaItems(k)]);
     const s1 = JSON.stringify(groups.map(([k, l]) => [k, l.map((x) => [x.id, x.no, eaSum(x)])])) + '|' + f.bt;
     if (s1 !== sigBt) {
@@ -9508,8 +9585,15 @@ function geoRememberWindow(id) {
   if (eaDoc(id)?.kind !== 'fen') return;
   try { localStorage.setItem(geoLastFenKey(), id); } catch { /* storage not available */ }
 }
-function geoBtSelect(kinds, get, set, ro) {
+// component select with a button to edit the component (and to make a variant for this surface);
+// o.ea: opened from the energy certificate (no heat load fields, new items belong to it)
+function geoBtSelect(kinds, get, set, ro, o = {}) {
   const sel = h('select', { disabled: ro });
+  const edit = btn('', { icon: 'edit', sm: true, kind: 'ghost', alt: 'Bauteil bearbeiten', onClick: () => {
+    const id = get();
+    if (!eaDoc(id)) { toast('Erst ein Bauteil wählen.'); return; }
+    eaItemDialog(id, { hl: !o.ea, onVariant: (nid) => { set(nid); fill(); } });
+  } });
   const fill = () => {
     const cur = get();
     sel.replaceChildren(h('option', { value: '' }, '– Bauteil wählen –'),
@@ -9519,17 +9603,22 @@ function geoBtSelect(kinds, get, set, ro) {
   };
   sel.addEventListener('change', () => {
     let v = sel.value;
+    let created = '';
     if (v.startsWith('new:')) {
-      const nid = eaAddItem(v.slice(4), { ausf: 'baujahrestypisch' }, { src: 'hl' });
+      const nid = eaAddItem(v.slice(4), { ausf: 'baujahrestypisch' }, o.ea ? {} : { src: 'hl' });
       if (!nid) { fill(); return; }
-      toast(`${eaLabel(eaDoc(nid))} angelegt – Details unter „Gebäude und Bauteile“.`, 'ok', 4000);
-      v = nid;
+      v = created = nid;
     }
     set(v);
     fill();
+    // a new component: fill in its build-up right away
+    if (created) eaItemDialog(created, { hl: !o.ea, note: `${eaLabel(eaDoc(created))} ist angelegt. Trage Aufbau, Dämmung und U-Wert ein – das Bauteil steht danach auch für andere Flächen zur Auswahl.` });
   });
   fill();
-  return sel;
+  const upd = () => edit.classList.toggle('hidden', !eaDoc(get()));
+  sel.addEventListener('change', upd);
+  upd();
+  return h('div', { class: 'nbp-sel geo-btsel' }, sel, edit);
 }
 // open the editor of a room; opts.sel: wall id to show, opts.view: 'plan' | 'wall' | '3d'
 // opts.mode 'ea': opened from the energy certificate – floor plan, height, slopes, windows and doors
@@ -9726,7 +9815,7 @@ function geoOpen(roomId, opts = {}) {
     const withNiche = wallOps && !eaMode;
     const paint = () => {
       box.replaceChildren(...list.map((o, i) => h('div', { class: 'hl-row geo-op' },
-        fld('Bauteil', geoBtSelect(kinds, () => o.bt, (v) => { o.bt = v; geoRememberWindow(v); changed(); }, ro), 'hl-wide'),
+        fld('Bauteil', geoBtSelect(kinds, () => o.bt, (v) => { o.bt = v; geoRememberWindow(v); changed(); }, ro, { ea: eaMode }), 'hl-wide'),
         fld('Breite m', numIn(o, 'w', 'm')), fld('Höhe m', numIn(o, 'h', 'm')), fld('Anzahl', numIn(o, 'n', '1'), 'hl-cnt'),
         wallOps ? fld('BRH m', numIn(o, 'brh', 'm'), 'hl-cnt') : null,
         zoned ? zoneSel(o, w) : null,
