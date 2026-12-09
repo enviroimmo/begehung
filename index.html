@@ -731,14 +731,14 @@ svg .pv-mark{stroke:#d9480f;stroke-width:6;stroke-linecap:round;vector-effect:no
 /* component select with edit button; component dialog */
 .geo-btsel .btn{padding-left:8px;padding-right:8px}
 .modal.ea-itemdlg .mb{gap:10px}
-/* camera inside the app */
-.cam{position:fixed;inset:0;z-index:300;background:#000;color:#fff;display:flex;flex-direction:column;user-select:none;-webkit-user-select:none}
-.cam-top{display:flex;align-items:center;gap:8px;padding:8px 10px;padding-top:max(8px,env(safe-area-inset-top))}
+/* camera inside the app (portrait: shutter at the bottom; landscape: at the right edge, as in the camera app) */
+.cam{position:fixed;inset:0;z-index:300;background:#000;color:#fff;display:grid;grid-template-columns:1fr;grid-template-rows:auto 1fr auto;grid-template-areas:"top" "view" "bar";user-select:none;-webkit-user-select:none}
+.cam-top{grid-area:top;display:flex;align-items:center;gap:8px;padding:8px 10px;padding-top:max(8px,env(safe-area-inset-top))}
 .cam-title{font-weight:600;font-size:15px;opacity:.9;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cam .btn.ghost{color:#fff;border-color:rgba(255,255,255,.35);background:rgba(255,255,255,.08)}
 .cam .btn.ghost.on{background:#ffd54a;color:#000;border-color:#ffd54a}
 .cam-tools{display:flex;gap:6px}
-.cam-view{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.cam-view{grid-area:view;position:relative;min-height:0;min-width:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .cam-video{width:100%;height:100%;object-fit:contain;background:#000}
 .cam-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
 .cam-flash.on{animation:camflash .35s ease-out}
@@ -746,15 +746,30 @@ svg .pv-mark{stroke:#d9480f;stroke-width:6;stroke-linecap:round;vector-effect:no
 .cam-msg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:min(460px,86vw);background:rgba(20,24,30,.92);border-radius:12px;padding:16px 18px;line-height:1.45;display:flex;flex-direction:column;gap:12px;align-items:flex-start}
 .cam-zoom{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:10px;align-items:center;background:rgba(0,0,0,.45);padding:6px 12px;border-radius:20px;font-size:13px}
 .cam-zoom input{width:min(320px,50vw)}
-.cam-bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:12px 16px;padding-bottom:max(14px,env(safe-area-inset-bottom))}
+.cam-review{position:absolute;inset:0;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:10px}
+.cam-rev-pic{max-width:100%;max-height:calc(100% - 70px);object-fit:contain}
+.cam-rev-bar{display:flex;gap:14px}
+.cam-rev-bar .btn{min-width:150px;justify-content:center;font-size:16px;padding:12px 18px}
+.cam.reviewing .cam-shot{visibility:hidden}
+.cam-bar{grid-area:bar;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:12px 16px;padding-bottom:max(14px,env(safe-area-inset-bottom))}
 .cam-side{display:flex;align-items:center;gap:10px}
 .cam-side.right{justify-content:flex-end}
+.cam-info{display:flex;align-items:center;gap:8px}
 .cam-shot{width:76px;height:76px;border-radius:50%;border:4px solid #fff;background:transparent;padding:5px;cursor:pointer;touch-action:manipulation}
 .cam-shot span{display:block;width:100%;height:100%;border-radius:50%;background:#fff;transition:transform .12s}
 .cam-shot:active span,.cam-shot.busy span{transform:scale(.86);background:#ddd}
 .cam-shot:disabled{opacity:.4;cursor:default}
 .cam-last{width:52px;height:52px;border-radius:8px;border:2px solid #fff;object-fit:cover}
 .cam-count{font-size:13px;opacity:.85;white-space:nowrap}
+@media (orientation:landscape){
+  .cam{grid-template-columns:1fr auto;grid-template-rows:auto 1fr;grid-template-areas:"top top" "view bar"}
+  .cam-bar{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:14px;padding:12px max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) 12px;min-width:132px}
+  .cam-side.left,.cam-side.right{display:contents}
+  .cam-info{order:1;flex-direction:column;gap:4px}
+  .cam-shot{order:2;margin:auto 0}
+  .cam-done{order:3}
+  .cam-sys{order:4}
+}
 .cam-opt{display:flex;gap:10px;align-items:flex-start;padding:8px 0;cursor:pointer}
 .cam-opt input{margin-top:3px;width:18px;height:18px;flex:none}
 .cam-opt>span{display:flex;flex-direction:column;gap:2px}
@@ -766,7 +781,7 @@ svg .pv-mark{stroke:#d9480f;stroke-width:6;stroke-linecap:round;vector-effect:no
 <div id="app"></div>
 <div id="toasts" aria-live="polite"></div>
 <script type="module">
-const APP_VERSION = '09.12.2026 13:05';
+const APP_VERSION = '09.12.2026 13:20';
 // ======================================================================
 // Platform layer: installable offline app (data on the device, sync via OneDrive)
 // ======================================================================
@@ -1758,25 +1773,70 @@ function openCamera({ onFiles, system, title = 'Foto aufnehmen' }) {
   const zoomBox = h('div', { class: 'cam-zoom hidden' });
   const sysB = system ? btn('Kamera-App', { icon: 'camera', sm: true, kind: 'ghost', cls: 'cam-sys', title: 'Kamera-App des Tablets verwenden (z. B. für Nachtaufnahmen)', onClick: () => { close(); system(); } }) : null;
   const doneB = btn('Fertig', { icon: 'check', kind: 'primary', cls: 'cam-done', onClick: () => close() });
+  // after each photo: keep it or take it again (the photo is shown as it will be saved)
+  const revPic = h('canvas', { class: 'cam-rev-pic' });
+  const retakeB = btn('Wiederholen', { icon: 'undo', kind: 'ghost', cls: 'cam-retake', onClick: () => decide(false) });
+  const keepB = btn('Übernehmen', { icon: 'check', kind: 'primary', cls: 'cam-keep', onClick: () => decide(true) });
+  const review = h('div', { class: 'cam-review hidden' }, revPic, h('div', { class: 'cam-rev-bar' }, retakeB, keepB));
+  // landscape: the shutter at the right edge (as in the camera app), portrait: at the bottom
   const el = h('div', { class: 'cam', role: 'dialog', 'aria-label': title },
     h('div', { class: 'cam-top' }, h('div', { class: 'cam-title grow' }, title), tools,
       btn('', { icon: 'x', kind: 'ghost', alt: 'Kamera schließen', cls: 'cam-x', onClick: () => close() })),
-    h('div', { class: 'cam-view' }, video, flashEl, msg, zoomBox),
-    h('div', { class: 'cam-bar' }, h('div', { class: 'cam-side' }, sysB), shot, h('div', { class: 'cam-side right' }, last, count, doneB)));
+    h('div', { class: 'cam-view' }, video, flashEl, msg, zoomBox, review),
+    h('div', { class: 'cam-bar' }, h('div', { class: 'cam-side left' }, sysB), shot, h('div', { class: 'cam-side right' }, h('div', { class: 'cam-info' }, last, count), doneB)));
   document.body.append(el);
   camMark('app');
   MemRelease.suspend(false);
   let stream = null, track = null, ic = null, n = 0, busy = false, closed = false, chain = Promise.resolve();
-  let flash = 'off', torch = false, noStill = false;
+  let flash = 'off', torch = false, noStill = false, pending = null;
   const setCount = () => { count.textContent = n ? `${n} ${n === 1 ? 'Foto' : 'Fotos'}` : ''; };
   const showMsg = (text, extra) => { msg.replaceChildren(h('div', null, text), extra || null); msg.classList.remove('hidden'); shot.disabled = true; };
   const onKey = (e) => {
+    if (pending) {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); decide(false); }
+      if (e.key === 'Enter' && document.activeElement?.tagName !== 'BUTTON') { e.preventDefault(); decide(true); }
+      return;
+    }
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); }
     if ((e.key === ' ' || e.key === 'Enter') && document.activeElement?.tagName !== 'BUTTON') { e.preventDefault(); take(); }
   };
+  function decide(keep) {
+    const p = pending;
+    if (!p) return;
+    pending = null;
+    // small picture of the kept photo next to the shutter
+    if (keep) {
+      try {
+        const ctx = last.getContext('2d'), w = revPic.width, hh = revPic.height, s = Math.min(w, hh);
+        if (s > 1) { ctx.drawImage(revPic, (w - s) / 2, (hh - s) / 2, s, s, 0, 0, last.width, last.height); last.classList.remove('hidden'); }
+      } catch { /* ignore */ }
+    }
+    review.classList.add('hidden');
+    revPic.width = revPic.height = 1; // free the preview
+    el.classList.remove('reviewing');
+    p(keep);
+  }
+  // shows the photo (turned upright, sized to the screen) and waits for "Übernehmen" or "Wiederholen"
+  async function ask(blob) {
+    try {
+      const info = await jpegInfo(blob);
+      const r = review.parentElement.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const opt = { imageOrientation: 'from-image' };
+      if (info) { const k = Math.min(1, (Math.max(r.width, r.height) * dpr) / Math.max(info.w, info.h)); opt.resizeWidth = Math.max(1, Math.round(info.w * k)); opt.resizeHeight = Math.max(1, Math.round(info.h * k)); }
+      const bm = await createImageBitmap(blob, opt);
+      revPic.width = bm.width; revPic.height = bm.height;
+      revPic.getContext('2d').drawImage(bm, 0, 0);
+      bm.close();
+    } catch (e) { console.warn('Vorschau', e); }
+    if (closed) return false;
+    review.classList.remove('hidden');
+    el.classList.add('reviewing');
+    return new Promise((res) => { pending = res; });
+  }
   document.addEventListener('keydown', onKey, true);
   function close() {
     if (closed) return;
+    if (pending) decide(false);
     closed = true;
     document.removeEventListener('keydown', onKey, true);
     try { stream?.getTracks().forEach((t) => t.stop()); } catch { /* ignore */ }
@@ -1805,17 +1865,22 @@ function openCamera({ onFiles, system, title = 'Foto aufnehmen' }) {
     return b;
   }
   async function take() {
-    if (busy || closed || !track || shot.disabled) return;
+    if (busy || closed || !track || shot.disabled || pending) return;
     busy = true; shot.classList.add('busy');
-    // small preview of the moment (from the live picture, cheap)
+    // the live picture of this moment, as shown: small preview, and the reference to turn the photo upright
+    const vw = video.videoWidth, vh = video.videoHeight;
+    const ref = document.createElement('canvas');
     try {
-      const ctx = last.getContext('2d'), vw = video.videoWidth, vh = video.videoHeight, s = Math.min(vw, vh);
-      if (s) { ctx.drawImage(video, (vw - s) / 2, (vh - s) / 2, s, s, 0, 0, last.width, last.height); last.classList.remove('hidden'); }
+      const k = 64 / Math.max(vw, vh);
+      ref.width = Math.max(1, Math.round(vw * k)); ref.height = Math.max(1, Math.round(vh * k));
+      ref.getContext('2d').drawImage(video, 0, 0, ref.width, ref.height);
     } catch { /* ignore */ }
     flashEl.classList.remove('on'); void flashEl.offsetWidth; flashEl.classList.add('on');
     try {
-      const blob = await capture();
+      let blob = await capture();
       if (!blob || !blob.size) throw new Error('leer');
+      blob = await camUpright(blob, ref);
+      if (!(await ask(blob))) return; // taken again
       const d = new Date(), p2 = (x) => String(x).padStart(2, '0');
       const file = new File([blob], `Foto_${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}_${p2(d.getHours())}${p2(d.getMinutes())}${p2(d.getSeconds())}.jpg`, { type: blob.type || 'image/jpeg' });
       n++; setCount();
@@ -1909,6 +1974,86 @@ function camSystemPick(o) {
   inp.addEventListener('change', () => { const files = [...(inp.files || [])]; disarm(); if (files.length) o.onFiles(files); });
   inp.addEventListener('cancel', () => disarm());
   inp.click();
+}
+
+// ---------- turning camera photos upright ----------
+// Some tablets deliver the still photo in the position of the camera sensor (e.g. on its side when the
+// tablet is held upright) without saying so in the file. The live picture is always shown upright, so the
+// photo is compared with it (small, in grey): the best matching turn is written into the file as EXIF
+// orientation – no quality loss, and every viewer (also OneDrive) shows the photo the right way round.
+const EXIF_TURN = { 1: 0, 6: 90, 3: 180, 8: 270 };
+const TURN_EXIF = { 0: 1, 90: 6, 180: 3, 270: 8 };
+async function camUpright(blob, ref) {
+  try {
+    if (!ref || !ref.width || !ref.height) return blob;
+    const info = await jpegInfo(blob);
+    if (!info || !(info.orient in EXIF_TURN)) return blob;
+    const refUp = ref.height > ref.width, picUp = info.h > info.w;
+    const cands = refUp === picUp ? [0, 180] : [90, 270];
+    const k = 64 / Math.max(info.w, info.h);
+    const bm = await createImageBitmap(blob, { imageOrientation: 'from-image', resizeWidth: Math.max(1, Math.round(info.w * k)), resizeHeight: Math.max(1, Math.round(info.h * k)) });
+    const tw = ref.width, th = ref.height;
+    const grey = (draw) => {
+      const c = document.createElement('canvas'); c.width = tw; c.height = th;
+      const ctx = c.getContext('2d', { willReadFrequently: true });
+      draw(ctx);
+      const d = ctx.getImageData(0, 0, tw, th).data, g = new Float32Array(tw * th);
+      let m = 0;
+      for (let i = 0; i < g.length; i++) { g[i] = d[i * 4] * 0.3 + d[i * 4 + 1] * 0.59 + d[i * 4 + 2] * 0.11; m += g[i]; }
+      m /= g.length;
+      let s = 0;
+      for (let i = 0; i < g.length; i++) { g[i] -= m; s += g[i] * g[i]; }
+      s = Math.sqrt(s) || 1;
+      for (let i = 0; i < g.length; i++) g[i] /= s;
+      return g;
+    };
+    const a = grey((ctx) => ctx.drawImage(ref, 0, 0, tw, th));
+    let best = cands[0], bv = -Infinity;
+    for (const r of cands) {
+      const b = grey((ctx) => {
+        ctx.translate(tw / 2, th / 2); ctx.rotate((r * Math.PI) / 180);
+        const w = r % 180 ? th : tw, hh = r % 180 ? tw : th;
+        ctx.drawImage(bm, -w / 2, -hh / 2, w, hh);
+      });
+      let v = 0;
+      for (let i = 0; i < a.length; i++) v += a[i] * b[i];
+      if (v > bv) { bv = v; best = r; }
+    }
+    bm.close();
+    if (!best) return blob;
+    return await jpegSetOrientation(blob, TURN_EXIF[(EXIF_TURN[info.orient] + best) % 360]);
+  } catch (e) {
+    console.warn('Ausrichtung', e);
+    return blob;
+  }
+}
+// writes the EXIF orientation into a JPEG (changes the tag, or adds a small EXIF block)
+async function jpegSetOrientation(blob, tag) {
+  const buf = new Uint8Array(await blob.arrayBuffer());
+  const dv = new DataView(buf.buffer);
+  const seg = () => {
+    const s = new Uint8Array([0xff, 0xe1, 0x00, 0x22, 0x45, 0x78, 0x69, 0x66, 0x00, 0x00, 0x4d, 0x4d, 0x00, 0x2a, 0x00, 0x00, 0x00, 0x08,
+      0x00, 0x01, 0x01, 0x12, 0x00, 0x03, 0x00, 0x00, 0x00, 0x01, 0x00, tag, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]);
+    return s;
+  };
+  let p = 2;
+  while (p + 4 < buf.length && buf[p] === 0xff) {
+    const m = buf[p + 1];
+    if (m === 0xda || m === 0xd9) break;
+    const len = dv.getUint16(p + 2);
+    if (m === 0xe1 && dv.getUint32(p + 4) === 0x45786966) {
+      const t = p + 10, le = dv.getUint16(t) === 0x4949;
+      const ifd = t + dv.getUint32(t + 4, le), n = dv.getUint16(ifd, le);
+      for (let i = 0; i < n; i++) {
+        const e = ifd + 2 + i * 12;
+        if (dv.getUint16(e, le) === 0x0112) { dv.setUint16(e + 8, tag, le); return new Blob([buf], { type: 'image/jpeg' }); }
+      }
+      // EXIF without orientation: replace the block by a small one with the orientation
+      return new Blob([buf.subarray(0, p), seg(), buf.subarray(p + 2 + len)], { type: 'image/jpeg' });
+    }
+    p += 2 + len;
+  }
+  return new Blob([buf.subarray(0, 2), seg(), buf.subarray(2)], { type: 'image/jpeg' });
 }
 
 // ======================================================================
