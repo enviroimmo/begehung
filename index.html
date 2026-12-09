@@ -731,6 +731,34 @@ svg .pv-mark{stroke:#d9480f;stroke-width:6;stroke-linecap:round;vector-effect:no
 /* component select with edit button; component dialog */
 .geo-btsel .btn{padding-left:8px;padding-right:8px}
 .modal.ea-itemdlg .mb{gap:10px}
+/* camera inside the app */
+.cam{position:fixed;inset:0;z-index:300;background:#000;color:#fff;display:flex;flex-direction:column;user-select:none;-webkit-user-select:none}
+.cam-top{display:flex;align-items:center;gap:8px;padding:8px 10px;padding-top:max(8px,env(safe-area-inset-top))}
+.cam-title{font-weight:600;font-size:15px;opacity:.9;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cam .btn.ghost{color:#fff;border-color:rgba(255,255,255,.35);background:rgba(255,255,255,.08)}
+.cam .btn.ghost.on{background:#ffd54a;color:#000;border-color:#ffd54a}
+.cam-tools{display:flex;gap:6px}
+.cam-view{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.cam-video{width:100%;height:100%;object-fit:contain;background:#000}
+.cam-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.cam-flash.on{animation:camflash .35s ease-out}
+@keyframes camflash{0%{opacity:.75}100%{opacity:0}}
+.cam-msg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:min(460px,86vw);background:rgba(20,24,30,.92);border-radius:12px;padding:16px 18px;line-height:1.45;display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.cam-zoom{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:10px;align-items:center;background:rgba(0,0,0,.45);padding:6px 12px;border-radius:20px;font-size:13px}
+.cam-zoom input{width:min(320px,50vw)}
+.cam-bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:12px 16px;padding-bottom:max(14px,env(safe-area-inset-bottom))}
+.cam-side{display:flex;align-items:center;gap:10px}
+.cam-side.right{justify-content:flex-end}
+.cam-shot{width:76px;height:76px;border-radius:50%;border:4px solid #fff;background:transparent;padding:5px;cursor:pointer;touch-action:manipulation}
+.cam-shot span{display:block;width:100%;height:100%;border-radius:50%;background:#fff;transition:transform .12s}
+.cam-shot:active span,.cam-shot.busy span{transform:scale(.86);background:#ddd}
+.cam-shot:disabled{opacity:.4;cursor:default}
+.cam-last{width:52px;height:52px;border-radius:8px;border:2px solid #fff;object-fit:cover}
+.cam-count{font-size:13px;opacity:.85;white-space:nowrap}
+.cam-opt{display:flex;gap:10px;align-items:flex-start;padding:8px 0;cursor:pointer}
+.cam-opt input{margin-top:3px;width:18px;height:18px;flex:none}
+.cam-opt>span{display:flex;flex-direction:column;gap:2px}
+.photo img.th:not([src]){visibility:hidden}
 
 </style>
 </head>
@@ -738,7 +766,7 @@ svg .pv-mark{stroke:#d9480f;stroke-width:6;stroke-linecap:round;vector-effect:no
 <div id="app"></div>
 <div id="toasts" aria-live="polite"></div>
 <script type="module">
-const APP_VERSION = '08.12.2026 16:34';
+const APP_VERSION = '09.12.2026 13:05';
 // ======================================================================
 // Platform layer: installable offline app (data on the device, sync via OneDrive)
 // ======================================================================
@@ -903,6 +931,7 @@ const PLATFORM = {
   lib: { pdfjs: './lib/pdf.min.mjs', pdfjsWorker: './lib/pdf.worker.min.mjs', pdflib: './lib/pdf-lib.min.js', docx: './lib/docx.iife.js', jszip: './lib/jszip.min.js' },
   cachePlans: false,
   keepOriginals: true, // photos are also kept in full camera quality (for the OneDrive folder)
+  inAppCamera: true, // camera inside the app (the app stays in the foreground while taking photos)
   maxPlanMB: 100,
   async boot() {
     if ('serviceWorker' in navigator && location.protocol !== 'file:') {
@@ -1547,18 +1576,28 @@ function busyBox(text) {
 // opens the system file dialog natively (works in sandboxed frames and app WebViews
 // that refuse script-triggered file dialogs).
 const ACCEPT_PLANS = 'application/pdf,.pdf,image/png,image/jpeg,image/webp';
+// With capture (camera): the camera inside the app opens instead, unless set to the camera app of the tablet.
 function fileBtn(label, o = {}) {
   const inp = h('input', { type: 'file', accept: o.accept || null, multiple: !!o.multiple, capture: o.capture || null, class: 'file-overlay', 'aria-label': label || o.alt || 'Datei wählen', title: o.title || label || o.alt || '' });
+  let disarm = null;
   inp.addEventListener('click', (e) => {
     e.stopPropagation();
     window._lastFilePick = Date.now(); // camera/file dialog open: do not leave the page meanwhile
-    if (o.check && o.check() === false) e.preventDefault();
+    if (o.check && o.check() === false) { e.preventDefault(); return; }
+    if (o.capture && camUseApp()) {
+      e.preventDefault();
+      openCamera({ onFiles: o.onFiles, title: o.camTitle || 'Foto aufnehmen', system: () => camSystemPick(o) });
+      return;
+    }
+    if (o.capture) disarm = camSystemArm(() => { disarm = null; });
   });
   inp.addEventListener('change', () => {
+    disarm?.();
     const files = [...(inp.files || [])];
     inp.value = '';
     if (files.length) o.onFiles(files);
   });
+  inp.addEventListener('cancel', () => disarm?.());
   const cls = ['btn', 'filebtn', o.kind, o.sm && 'sm', !label && 'icon', o.cls].filter(Boolean).join(' ');
   return h('label', { class: cls, title: o.title || (label ? null : o.alt) }, o.icon ? icon(o.icon) : null, label ? h('span', { class: 'lbl' }, label) : null, inp);
 }
@@ -1653,6 +1692,223 @@ function labelPoint(pts) {
     }
   }
   return best ? best.p : [cx, cy];
+}
+
+// ======================================================================
+// Camera inside the app. With the camera app of the tablet the app goes to the background,
+// and Android may end it when the working memory runs short – the photo is then lost.
+// The live picture shown inside the app keeps the app in the foreground.
+// ======================================================================
+const CAM_KEY = 'begehung.camera'; // 'app' (default) | 'system'
+const CAM_MARK = 'begehung.camOpen'; // set while a camera is open – found at start: the app was ended meanwhile
+const camLs = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch { /* ignore */ } return null; };
+const camAvailable = () => !!(PLATFORM.inAppCamera && navigator.mediaDevices?.getUserMedia && window.isSecureContext);
+const camMode = () => (camLs(CAM_KEY) === 'system' ? 'system' : 'app');
+const camUseApp = () => camAvailable() && camMode() === 'app';
+function camMark(kind) {
+  if (kind) camLs(CAM_MARK, JSON.stringify({ kind, ts: Date.now() }));
+  else camLs(CAM_MARK, null);
+}
+// at start: was the app ended while a camera was open? (photo lost)
+function camCheckLost() {
+  let m = null;
+  try { m = JSON.parse(camLs(CAM_MARK) || 'null'); } catch { /* ignore */ }
+  camMark(null);
+  if (!m || !m.ts || Date.now() - m.ts > 20 * 60e3) return false;
+  const app = m.kind === 'app';
+  modal({
+    title: app ? 'App wurde während der Aufnahme beendet' : 'Foto nicht angekommen',
+    body: h('div', null,
+      h('p', { style: { marginTop: 0 } }, app
+        ? 'Die App wurde neu gestartet, während die Kamera offen war. Bitte prüfe, ob alle Fotos angekommen sind, und nimm fehlende noch einmal auf.'
+        : 'Android hat die App beendet, während die Kamera-App des Tablets offen war – das zuletzt aufgenommene Foto ist dabei verloren gegangen. Bitte nimm es noch einmal auf.'),
+      !app && camAvailable() && camMode() === 'system'
+        ? h('p', { class: 'muted' }, 'Mit der Kamera in der App passiert das nicht, weil die App dabei im Vordergrund bleibt. Umstellen im Reiter „Projekt“ unter „Kamera“.')
+        : null),
+    actions: [{ label: 'OK', primary: true }],
+  });
+  return true;
+}
+
+// Free the working memory of the plans while a camera is open (deep: also close the PDF documents)
+const MemRelease = {
+  n: 0,
+  suspend(deep) {
+    this.n++;
+    for (const v of PlanViewer.live) v.suspend();
+    if (deep) PlanSrc.reset();
+  },
+  resume() {
+    if (!this.n) return;
+    this.n = 0;
+    for (const v of PlanViewer.live) v.resume();
+  },
+};
+
+// opens the camera; onFiles gets each photo as soon as it is taken; system() opens the camera app of the tablet
+function openCamera({ onFiles, system, title = 'Foto aufnehmen' }) {
+  const video = h('video', { class: 'cam-video', autoplay: true, playsinline: true, muted: true });
+  video.muted = true;
+  const msg = h('div', { class: 'cam-msg hidden' });
+  const count = h('span', { class: 'cam-count' });
+  const last = h('canvas', { class: 'cam-last hidden', width: 112, height: 112 });
+  const shot = h('button', { type: 'button', class: 'cam-shot', 'aria-label': 'Auslösen', title: 'Auslösen' }, h('span'));
+  const flashEl = h('div', { class: 'cam-flash' });
+  const tools = h('div', { class: 'cam-tools' });
+  const zoomBox = h('div', { class: 'cam-zoom hidden' });
+  const sysB = system ? btn('Kamera-App', { icon: 'camera', sm: true, kind: 'ghost', cls: 'cam-sys', title: 'Kamera-App des Tablets verwenden (z. B. für Nachtaufnahmen)', onClick: () => { close(); system(); } }) : null;
+  const doneB = btn('Fertig', { icon: 'check', kind: 'primary', cls: 'cam-done', onClick: () => close() });
+  const el = h('div', { class: 'cam', role: 'dialog', 'aria-label': title },
+    h('div', { class: 'cam-top' }, h('div', { class: 'cam-title grow' }, title), tools,
+      btn('', { icon: 'x', kind: 'ghost', alt: 'Kamera schließen', cls: 'cam-x', onClick: () => close() })),
+    h('div', { class: 'cam-view' }, video, flashEl, msg, zoomBox),
+    h('div', { class: 'cam-bar' }, h('div', { class: 'cam-side' }, sysB), shot, h('div', { class: 'cam-side right' }, last, count, doneB)));
+  document.body.append(el);
+  camMark('app');
+  MemRelease.suspend(false);
+  let stream = null, track = null, ic = null, n = 0, busy = false, closed = false, chain = Promise.resolve();
+  let flash = 'off', torch = false, noStill = false;
+  const setCount = () => { count.textContent = n ? `${n} ${n === 1 ? 'Foto' : 'Fotos'}` : ''; };
+  const showMsg = (text, extra) => { msg.replaceChildren(h('div', null, text), extra || null); msg.classList.remove('hidden'); shot.disabled = true; };
+  const onKey = (e) => {
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); }
+    if ((e.key === ' ' || e.key === 'Enter') && document.activeElement?.tagName !== 'BUTTON') { e.preventDefault(); take(); }
+  };
+  document.addEventListener('keydown', onKey, true);
+  function close() {
+    if (closed) return;
+    closed = true;
+    document.removeEventListener('keydown', onKey, true);
+    try { stream?.getTracks().forEach((t) => t.stop()); } catch { /* ignore */ }
+    video.srcObject = null;
+    el.remove();
+    // photos still being processed keep the mark until they are saved
+    chain.finally(() => camMark(null));
+    MemRelease.resume();
+  }
+  // still photo in full resolution where the browser offers it, else the current video picture
+  async function capture() {
+    if (ic && !noStill) {
+      // some cameras never answer: then the video picture from now on
+      const tm = new Promise((res) => setTimeout(() => res('timeout'), 6000));
+      try {
+        const b = await Promise.race([ic.takePhoto(flash !== 'off' ? { fillLightMode: flash } : {}), tm]);
+        if (b instanceof Blob && b.size) return b;
+        if (b === 'timeout') noStill = true;
+      } catch (e) { console.warn('takePhoto', e); }
+    }
+    const c = document.createElement('canvas');
+    c.width = video.videoWidth; c.height = video.videoHeight;
+    c.getContext('2d').drawImage(video, 0, 0);
+    const b = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.92));
+    c.width = c.height = 0;
+    return b;
+  }
+  async function take() {
+    if (busy || closed || !track || shot.disabled) return;
+    busy = true; shot.classList.add('busy');
+    // small preview of the moment (from the live picture, cheap)
+    try {
+      const ctx = last.getContext('2d'), vw = video.videoWidth, vh = video.videoHeight, s = Math.min(vw, vh);
+      if (s) { ctx.drawImage(video, (vw - s) / 2, (vh - s) / 2, s, s, 0, 0, last.width, last.height); last.classList.remove('hidden'); }
+    } catch { /* ignore */ }
+    flashEl.classList.remove('on'); void flashEl.offsetWidth; flashEl.classList.add('on');
+    try {
+      const blob = await capture();
+      if (!blob || !blob.size) throw new Error('leer');
+      const d = new Date(), p2 = (x) => String(x).padStart(2, '0');
+      const file = new File([blob], `Foto_${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}_${p2(d.getHours())}${p2(d.getMinutes())}${p2(d.getSeconds())}.jpg`, { type: blob.type || 'image/jpeg' });
+      n++; setCount();
+      // one photo after the other is processed and saved, the camera stays ready
+      chain = chain.then(() => onFiles([file])).catch((e) => { console.error(e); toast('Foto konnte nicht gespeichert werden.', 'error'); });
+    } catch (e) {
+      console.error(e);
+      toast('Foto konnte nicht aufgenommen werden.', 'error');
+    } finally {
+      busy = false; shot.classList.remove('busy');
+    }
+  }
+  shot.addEventListener('click', () => take());
+  // start the live picture
+  (async () => {
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1440 } } });
+    } catch (e) {
+      console.warn('getUserMedia', e);
+      if (closed) return;
+      const denied = e && (e.name === 'NotAllowedError' || e.name === 'SecurityError');
+      showMsg(denied ? 'Die App darf die Kamera nicht verwenden. Erlauben kannst du es in Chrome über das Schloss-Symbol bzw. unter Einstellungen → Website-Einstellungen → Kamera.'
+        : 'Die Kamera lässt sich in der App nicht starten.',
+      system ? btn('Kamera-App des Tablets öffnen', { icon: 'camera', kind: 'primary', onClick: () => { close(); system(); } }) : null);
+      return;
+    }
+    if (closed) { stream.getTracks().forEach((t) => t.stop()); return; }
+    video.srcObject = stream;
+    track = stream.getVideoTracks()[0];
+    try { await video.play(); } catch { /* autoplay muted */ }
+    if ('ImageCapture' in window) { try { ic = new ImageCapture(track); } catch { ic = null; } }
+    const caps = (() => { try { return track.getCapabilities?.() || {}; } catch { return {}; } })();
+    let pc = null;
+    if (ic) { try { pc = await ic.getPhotoCapabilities(); } catch { pc = null; } }
+    if (closed) return;
+    // flash of the still photo, or a steady light (dark technical rooms)
+    const fl = pc?.fillLightMode || [];
+    if (fl.includes('flash')) {
+      const modes = ['off', ...(fl.includes('auto') ? ['auto'] : []), 'flash'];
+      const label = { off: 'Blitz aus', auto: 'Blitz auto', flash: 'Blitz an' };
+      const fb = btn(label.off, { sm: true, kind: 'ghost', cls: 'cam-tool', onClick: () => { flash = modes[(modes.indexOf(flash) + 1) % modes.length]; fb.querySelector('.lbl').textContent = label[flash]; fb.classList.toggle('on', flash !== 'off'); } });
+      tools.append(fb);
+    }
+    if (caps.torch) {
+      const tb = btn('Licht', { sm: true, kind: 'ghost', cls: 'cam-tool', title: 'Dauerlicht', onClick: async () => {
+        torch = !torch;
+        try { await track.applyConstraints({ advanced: [{ torch }] }); } catch { torch = false; }
+        tb.classList.toggle('on', torch);
+      } });
+      tools.append(tb);
+    }
+    if (caps.zoom && caps.zoom.max > caps.zoom.min) {
+      const z = h('input', { type: 'range', min: caps.zoom.min, max: Math.min(caps.zoom.max, caps.zoom.min * 8), step: caps.zoom.step || 0.1, value: track.getSettings?.().zoom || caps.zoom.min, 'aria-label': 'Zoom' });
+      z.addEventListener('input', () => { track.applyConstraints({ advanced: [{ zoom: +z.value }] }).catch(() => {}); });
+      zoomBox.replaceChildren(h('span', null, 'Zoom'), z);
+      zoomBox.classList.remove('hidden');
+    }
+    shot.disabled = false;
+  })();
+  shot.disabled = true;
+  setCount();
+  return { close, take, el };
+}
+
+// camera app of the tablet: mark (for the note after a restart) and free the plans meanwhile;
+// returns disarm() – called when the photo arrives, the camera is cancelled or the app is visible again
+function camSystemArm(onDone) {
+  camMark('system');
+  MemRelease.suspend(true);
+  let t = null, done = false;
+  const disarm = () => {
+    if (done) return;
+    done = true;
+    clearTimeout(t);
+    document.removeEventListener('visibilitychange', onVis);
+    camMark(null);
+    MemRelease.resume();
+    onDone?.();
+  };
+  // back in the app without a photo (some browsers send no "cancel"): give the photo a moment to arrive
+  const onVis = () => { if (document.visibilityState === 'visible') { clearTimeout(t); t = setTimeout(disarm, 6000); } };
+  document.addEventListener('visibilitychange', onVis);
+  return disarm;
+}
+// opens the camera app of the tablet from inside the app camera (a tap there counts as the user's action)
+function camSystemPick(o) {
+  const inp = h('input', { type: 'file', accept: o.accept || 'image/*', capture: o.capture || 'environment', class: 'hidden-input' });
+  document.body.append(inp);
+  window._lastFilePick = Date.now();
+  const disarm = camSystemArm(() => setTimeout(() => inp.remove(), 60e3));
+  inp.addEventListener('change', () => { const files = [...(inp.files || [])]; disarm(); if (files.length) o.onFiles(files); });
+  inp.addEventListener('cancel', () => disarm());
+  inp.click();
 }
 
 // ======================================================================
@@ -1803,10 +2059,17 @@ const PQ = {
     for (const it of all) if (it && it.blob) { it.url = URL.createObjectURL(it.blob); this.items.set(it.id, it); }
   },
   async add(entry) {
+    const { url, ...persist } = entry;
+    const saved = await IDB.put('pending', persist);
+    // from now on use the copies in the device storage: waiting photos (and the camera originals)
+    // would otherwise stay in the working memory until they are uploaded
+    if (saved) {
+      const back = await IDB.get('pending', entry.id);
+      if (back?.blob instanceof Blob && back.blob.size === entry.blob.size) entry.blob = back.blob;
+      if (entry.full && back?.full instanceof Blob && back.full.size === entry.full.size) entry.full = back.full;
+    }
     entry.url = URL.createObjectURL(entry.blob);
     this.items.set(entry.id, entry);
-    const { url, ...persist } = entry;
-    await IDB.put('pending', persist);
     syncUI(); emit('pending');
     this.kick();
   },
@@ -1986,6 +2249,7 @@ function closeProjectData() {
   S.unsubs = [];
   S.pid = null; S.plans = new Map(); S.rooms = new Map(); S.photos = new Map(); S.heiz = new Map(); S.ea = new Map(); S.hl = new Map();
   PlanSrc.reset();
+  Thumbs.reset();
 }
 
 // ---------- derived helpers ----------
@@ -2070,11 +2334,17 @@ async function openPdf(bytes) {
   return lib.getDocument({ data: bytes, isEvalSupported: false, useSystemFonts: true, stopAtErrors: false }).promise;
 }
 
+// Only the plans shown in a viewer stay open, plus the one in use (e.g. while a report is made):
+// an open PDF takes much working memory.
 const PlanSrc = {
   docs: new Map(),
+  drop(id) {
+    const p = this.docs.get(id);
+    this.docs.delete(id);
+    p?.then((d) => { if (d.pdf) closePdf(d.pdf); try { d.bmp?.close?.(); } catch { /* ignore */ } }).catch(() => {});
+  },
   reset() {
-    for (const p of this.docs.values()) p.then((d) => d.pdf && closePdf(d.pdf)).catch(() => {});
-    this.docs.clear();
+    for (const id of [...this.docs.keys()]) this.drop(id);
   },
   async bytes(plan) {
     let buf = PLATFORM.cachePlans ? await IDB.get('files', plan.assetId) : null;
@@ -2086,13 +2356,16 @@ const PlanSrc = {
   },
   get(plan) {
     if (!this.docs.has(plan.id)) {
+      const keep = new Set([...PlanViewer.live].map((v) => v.cur?.planId).filter(Boolean));
+      for (const id of [...this.docs.keys()]) if (!keep.has(id)) this.drop(id);
       const p = (async () => {
         const buf = await this.bytes(plan);
         if (plan.kind === 'image') {
           const bmp = await createImageBitmap(new Blob([buf], { type: plan.mime || 'image/jpeg' }));
           return { kind: 'image', bmp };
         }
-        return { kind: 'pdf', pdf: await openPdf(new Uint8Array(buf.slice(0))) };
+        // the bytes go to the PDF worker without a copy (fetched fresh for each opening)
+        return { kind: 'pdf', pdf: await openPdf(new Uint8Array(buf)) };
       })();
       p.catch(() => this.docs.delete(plan.id));
       this.docs.set(plan.id, p);
@@ -2136,6 +2409,7 @@ const PlanSrc = {
 const PV_DEL_OFF = [24, -24];
 class PlanViewer {
   constructor(host, cb) {
+    PlanViewer.live.add(this);
     this.cb = cb;
     this.vp = h('div', { class: 'pv-viewport' });
     this.world = h('div', { class: 'pv-world' });
@@ -2158,10 +2432,29 @@ class PlanViewer {
     this.ro.observe(this.vp);
   }
   destroy() {
+    PlanViewer.live.delete(this);
     this.ro.disconnect();
     this.cancelDetail();
     this.baseTask?.cancel();
     this.loadToken = null;
+  }
+  // free the rendered plan (e.g. while the camera is open); resume() draws it again at the same place
+  suspend() {
+    if (this.suspended || !this.cur) return;
+    this.suspended = { vs: this.getViewState() };
+    this.loadToken = null;
+    this.cancelDetail();
+    this.baseTask?.cancel(); this.baseTask = null;
+    this.detail?.remove(); this.detail = null; this.detailInfo = null;
+    this.base.width = 1; this.base.height = 1;
+    this.src = null;
+  }
+  resume() {
+    const sp = this.suspended;
+    if (!sp) return;
+    this.suspended = null;
+    const plan = S.plans.get(this.cur.planId) || this.cur.plan;
+    if (plan) this.load(plan, this.cur.page, sp.vs).catch((e) => console.warn('Plan neu zeichnen', e));
   }
   getViewState() {
     const r = this.vp.getBoundingClientRect();
@@ -2186,6 +2479,8 @@ class PlanViewer {
   }
   async load(plan, pageIdx, viewState) {
     const token = (this.loadToken = Symbol('load'));
+    this.cur = { planId: plan.id, plan, page: pageIdx };
+    this.suspended = null;
     this.loadingEl.classList.remove('hidden');
     this.cancelDetail();
     this.baseTask?.cancel();
@@ -2658,6 +2953,7 @@ class PlanViewer {
     this.cb.onTap(this.hitRoom(w));
   }
 }
+PlanViewer.live = new Set(); // viewers on screen (their plans stay open, the camera frees them)
 
 // ======================================================================
 // App shell & navigation
@@ -3669,19 +3965,59 @@ function renderPlanTab(main, cfg = {}) {
 // ======================================================================
 // Room panel (inspection data entry)
 // ======================================================================
+// size and EXIF orientation of a JPEG from its first bytes (without decoding the picture)
+async function jpegInfo(file) {
+  try {
+    const b = new DataView(await file.slice(0, 1 << 20).arrayBuffer());
+    if (b.getUint16(0) !== 0xffd8) return null;
+    let p = 2, orient = 1;
+    while (p + 9 < b.byteLength) {
+      if (b.getUint8(p) !== 0xff) { p++; continue; }
+      const m = b.getUint8(p + 1);
+      if (m === 0xd8 || m === 0x01 || (m >= 0xd0 && m <= 0xd7)) { p += 2; continue; }
+      const len = b.getUint16(p + 2);
+      if (m === 0xe1 && b.getUint32(p + 4) === 0x45786966) { // APP1 "Exif"
+        const t = p + 10, le = b.getUint16(t) === 0x4949;
+        const u16 = (o) => b.getUint16(o, le), u32 = (o) => b.getUint32(o, le);
+        const ifd = t + u32(t + 4), n = u16(ifd);
+        for (let i = 0; i < n; i++) { const e = ifd + 2 + i * 12; if (e + 12 > b.byteLength) break; if (u16(e) === 0x0112) { orient = u16(e + 8); break; } }
+      }
+      if ((m >= 0xc0 && m <= 0xc3) || (m >= 0xc5 && m <= 0xc7) || (m >= 0xc9 && m <= 0xcb) || (m >= 0xcd && m <= 0xcf)) {
+        const h0 = b.getUint16(p + 5), w0 = b.getUint16(p + 7);
+        return orient >= 5 && orient <= 8 ? { w: h0, h: w0, orient } : { w: w0, h: h0, orient };
+      }
+      p += 2 + len;
+    }
+  } catch { /* not readable */ }
+  return null;
+}
 async function processPhoto(file) {
-  let src;
-  try { src = await createImageBitmap(file, { imageOrientation: 'from-image' }); }
-  catch {
-    src = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = URL.createObjectURL(file); });
+  let src = null;
+  // big camera photos: let the browser decode them at the target size where it can (less working memory)
+  const ji = /jpe?g/i.test(file.type || '') || /\.jpe?g$/i.test(file.name || '') ? await jpegInfo(file) : null;
+  if (ji && Math.max(ji.w, ji.h) > 2000) {
+    const k = 2000 / Math.max(ji.w, ji.h), tw = Math.round(ji.w * k), th = Math.round(ji.h * k);
+    try {
+      const bm = await createImageBitmap(file, { imageOrientation: 'from-image', resizeWidth: tw, resizeHeight: th, resizeQuality: 'high' });
+      if (bm.width === tw && bm.height === th) src = bm; else bm.close();
+    } catch { src = null; }
+  }
+  if (!src) {
+    try { src = await createImageBitmap(file, { imageOrientation: 'from-image' }); }
+    catch {
+      src = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = URL.createObjectURL(file); });
+    }
   }
   const W = src.width || src.naturalWidth, H = src.height || src.naturalHeight;
   const sc = Math.min(1, 2000 / Math.max(W, H));
   const c = document.createElement('canvas');
   c.width = Math.round(W * sc); c.height = Math.round(H * sc);
   c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);
+  try { src.close?.(); } catch { /* ignore */ }
   const blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.82));
-  return { blob, w: c.width, h: c.height };
+  const w = c.width, hh = c.height;
+  c.width = c.height = 0; // free the canvas memory right away
+  return { blob, w, h: hh };
 }
 
 class RoomPanel {
@@ -4044,6 +4380,66 @@ function fixRoomPhotoNumbers() {
   }
 }
 
+// Small previews (≈480 px) for the photo lists: a 2000 px photo takes about 12 MB of working memory
+// on screen, a preview well under 1 MB. Made one at a time and kept in the device storage.
+const THUMB_PX = 480;
+const Thumbs = {
+  urls: new Map(), q: [], busy: false,
+  key: (ph) => 'th:' + (ph.assetId || 'p:' + ph.id),
+  set(img, ph) {
+    const u = this.urls.get(this.key(ph));
+    if (u) { img.src = u; return; }
+    this.q.push({ img, ph });
+    this.run();
+  },
+  async run() {
+    if (this.busy) return;
+    this.busy = true;
+    await new Promise((r) => setTimeout(r, 0)); // the pictures are put on the page first
+    while (this.q.length) {
+      const { img, ph } = this.q.shift();
+      let u = this.urls.get(this.key(ph));
+      if (!u && img.isConnected) { try { u = await this.make(ph); } catch (e) { console.warn('Vorschau', e); u = null; } }
+      if (img.isConnected) img.src = u || ph.src; // without a preview: the photo itself
+    }
+    this.busy = false;
+  },
+  async make(ph) {
+    const k = this.key(ph);
+    let b = IDB.ok ? await IDB.get('files', k) : null;
+    if (!(b instanceof Blob)) {
+      const src = ph.blob || (ph.assetId ? await PLATFORM.fetchBlob(ph.assetId) : null);
+      if (!src) return null;
+      const bm = await createImageBitmap(src, { imageOrientation: 'from-image' });
+      const sc = Math.min(1, THUMB_PX / Math.max(bm.width, bm.height));
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(bm.width * sc)); c.height = Math.max(1, Math.round(bm.height * sc));
+      const ctx = c.getContext('2d');
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(bm, 0, 0, c.width, c.height);
+      bm.close();
+      b = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.8));
+      c.width = c.height = 0;
+      if (!b) return null;
+      if (IDB.ok && await IDB.put('files', b, k)) { const back = await IDB.get('files', k); if (back instanceof Blob) b = back; }
+    }
+    if (this.urls.has(k)) return this.urls.get(k);
+    const u = URL.createObjectURL(b);
+    this.urls.set(k, u);
+    return u;
+  },
+  drop(ph) {
+    const k = this.key(ph);
+    const u = this.urls.get(k);
+    if (u) { URL.revokeObjectURL(u); this.urls.delete(k); }
+    if (IDB.ok) IDB.del('files', k);
+  },
+  reset() {
+    for (const u of this.urls.values()) URL.revokeObjectURL(u);
+    this.urls.clear(); this.q = [];
+  },
+};
+
 // Photo thumbnails with caption, drawing button and lightbox
 class PhotoGrid {
   constructor(key, { title = '', cls = 'photos' } = {}) {
@@ -4091,7 +4487,8 @@ class PhotoGrid {
         // keep the field open while the "Fertig" button is being pressed
         setTimeout(() => { if (document.activeElement !== cap) card.classList.remove('cap-edit'); }, 120);
       });
-      const img = h('img', { src: ph.src, alt: ph.caption || 'Foto ' + (i + 1), loading: 'lazy' });
+      const img = h('img', { alt: ph.caption || 'Foto ' + (i + 1), class: 'th' });
+      Thumbs.set(img, ph);
       img.addEventListener('error', () => {
         if (!img.dataset.retried && ph.assetId && PLATFORM.retryImg(img, ph.assetId)) { img.dataset.retried = '1'; return; }
         img.replaceWith(h('div', { class: 'small muted', style: { padding: '12px' } }, 'Bild nicht verfügbar'));
@@ -4117,6 +4514,7 @@ function newSketchFor(key, onSaved) {
 }
 
 async function deletePhoto(ph) {
+  Thumbs.drop(ph);
   if (ph.pending) {
     const it = PQ.items.get(ph.id);
     await PQ.remove(ph.id);
@@ -10927,6 +11325,7 @@ function renderSettingsTab(main) {
         h('h2', null, 'Datensicherung'),
         h('div', { class: 'muted' }, 'Exportiert das Projekt mit allen Plänen, Räumen, Mängeln und Fotos als ZIP-Datei. Über „Sicherung importieren“ auf der Startseite lässt es sich wiederherstellen oder auf ein anderes Konto übertragen.'),
         h('div', { class: 'row', style: { marginTop: '10px' } }, btn('Sicherung exportieren (ZIP)', { icon: 'archive', onClick: () => exportBackup() }))),
+      camAvailable() ? cameraCard() : null,
       storageCard(),
       h('div', { class: 'card section' },
         h('h2', null, 'Projekt archivieren'),
@@ -10942,6 +11341,19 @@ function renderSettingsTab(main) {
   App.cleanup.push(onData((k) => { if (k.has('projects')) render(); }));
 }
 
+// which camera the photo buttons open (for all projects on this device)
+function cameraCard() {
+  const opt = (v, title, text) => {
+    const r = h('input', { type: 'radio', name: 'cam-mode', value: v, checked: camMode() === v });
+    r.addEventListener('change', () => { if (r.checked) { camLs(CAM_KEY, v === 'app' ? null : v); toast(v === 'app' ? 'Fotos werden mit der Kamera in der App aufgenommen.' : 'Fotos werden mit der Kamera-App des Tablets aufgenommen.', 'ok'); } });
+    return h('label', { class: 'cam-opt' }, r, h('span', null, h('b', null, title), h('span', { class: 'small muted' }, text)));
+  };
+  return h('div', { class: 'card section cam-card' },
+    h('h2', null, 'Kamera'),
+    opt('app', 'Kamera in der App (empfohlen)', 'Die App bleibt beim Fotografieren im Vordergrund und kann dabei nicht beendet werden. Mehrere Fotos hintereinander, Licht und Zoom, wenn das Tablet es kann.'),
+    opt('system', 'Kamera-App des Tablets', 'Alle Funktionen der Kamera-App (z. B. Nachtmodus). Android kann die App währenddessen beenden, wenn der Arbeitsspeicher knapp ist – das Foto geht dann verloren.'),
+    h('div', { class: 'small muted', style: { marginTop: '6px' } }, 'Gilt für alle Projekte auf diesem Gerät. In der Kamera der App gibt es außerdem den Knopf „Kamera-App“.'));
+}
 function storageCard() {
   const box = h('div', { class: 'muted' }, 'Wird ermittelt …');
   const card = h('div', { class: 'card section' }, h('h2', null, 'Speicherplatz'), box, h('div', { class: 'small muted', style: { marginTop: '8px' } }, 'App-Version: ' + APP_VERSION));
@@ -11212,7 +11624,9 @@ async function renderPlanPage(plan, page, rooms, maxPx = 2400) {
   await src.render(c, scale, 0, 0).promise;
   const ctx = c.getContext('2d');
   drawRoomsOnCanvas(ctx, rooms, W, H, { x0: 0, y0: 0 }, scale, { labelSize: Math.max(13, Math.round(c.width / 150)), line: Math.max(2, c.width / 1200) });
-  return { bytes: await canvasJpeg(c, 0.86), w: c.width, h: c.height };
+  const out = { bytes: await canvasJpeg(c, 0.86), w: c.width, h: c.height };
+  c.width = c.height = 0; // free the picture memory right away (reports draw many plans)
+  return out;
 }
 // the whole floor plan of a page (cut to the drawn rooms) with one room highlighted – sized like a photo
 async function renderPlanLocate(plan, page, room, allRooms, outPx = 1400) {
@@ -11233,7 +11647,9 @@ async function renderPlanRooms(plan, page, allRooms, { highlight = null, mode = 
   const big = Math.max(c.width, c.height);
   const labelSize = mode === 'locate' ? Math.max(18, Math.round(big / 24)) : Math.max(14, Math.round(big / 55));
   drawRoomsOnCanvas(c.getContext('2d'), allRooms, W, H, { x0, y0 }, scale, { highlight, labelSize, line: Math.max(2, big / 600), mode, color });
-  return { bytes: await canvasJpeg(c, 0.85), w: c.width, h: c.height };
+  const out = { bytes: await canvasJpeg(c, 0.85), w: c.width, h: c.height };
+  c.width = c.height = 0; // free the picture memory right away (reports draw many plans)
+  return out;
 }
 async function renderExcerpt(plan, page, room, allRooms, outPx = 900) {
   const src = await PlanSrc.page(plan, page);
@@ -13293,6 +13709,8 @@ async function start() {
   Q.kick(); PQ.kick();
   setInterval(() => { if (Q.items.size && !Q.running) Q.kick(); if (PQ.items.size && !PQ.running) PQ.kick(); }, 30000);
   const last = App.recall();
+  // ended while a camera was open? Say so once the project is shown again
+  setTimeout(() => camCheckLost(), 1500);
   if (last?.view === 'project' && last.pid) {
     bootScreen('Projekt wird geöffnet …');
     await waitFor(() => S.projectsLoaded, 12000);
@@ -13368,7 +13786,7 @@ const Auth = {
     if (Date.now() - (+lsGet('begehung.silentAt') || 0) < 10 * 60e3) return false; // tried a moment ago
     if (Date.now() - (+lsGet('begehung.silentFail') || 0) < 6 * 3600e3) return false; // Microsoft wants input – button instead
     if (Date.now() - (window._lastFilePick || 0) < 30 * 60e3) return false; // camera / file dialog may still deliver
-    if (document.querySelector('.notes-ed, .draw-ed, .modal-bg, .lightbox')) return false;
+    if (document.querySelector('.notes-ed, .draw-ed, .modal-bg, .lightbox, .cam')) return false;
     const a = document.activeElement;
     if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return false;
     return true;
