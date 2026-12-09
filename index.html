@@ -731,49 +731,43 @@ svg .pv-mark{stroke:#d9480f;stroke-width:6;stroke-linecap:round;vector-effect:no
 /* component select with edit button; component dialog */
 .geo-btsel .btn{padding-left:8px;padding-right:8px}
 .modal.ea-itemdlg .mb{gap:10px}
-/* camera inside the app (portrait: shutter at the bottom; landscape: at the right edge, as in the camera app) */
-.cam{position:fixed;inset:0;z-index:300;background:#000;color:#fff;display:grid;grid-template-columns:1fr;grid-template-rows:auto 1fr auto;grid-template-areas:"top" "view" "bar";user-select:none;-webkit-user-select:none}
-.cam-top{grid-area:top;display:flex;align-items:center;gap:8px;padding:8px 10px;padding-top:max(8px,env(safe-area-inset-top))}
-.cam-title{font-weight:600;font-size:15px;opacity:.9;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cam .btn.ghost{color:#fff;border-color:rgba(255,255,255,.35);background:rgba(255,255,255,.08)}
-.cam .btn.ghost.on{background:#ffd54a;color:#000;border-color:#ffd54a}
-.cam-tools{display:flex;gap:6px}
-.cam-view{grid-area:view;position:relative;min-height:0;min-width:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
-.cam-video{width:100%;height:100%;object-fit:contain;background:#000}
+/* camera inside the app: live picture full screen, controls on top in a layer that turns with the tablet,
+   shutter always at the right edge as seen by the user (as in the camera app) */
+.cam{position:fixed;inset:0;z-index:300;background:#000;color:#fff;overflow:hidden;user-select:none;-webkit-user-select:none}
+.cam-video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
 .cam-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
 .cam-flash.on{animation:camflash .35s ease-out}
 @keyframes camflash{0%{opacity:.75}100%{opacity:0}}
-.cam-msg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:min(460px,86vw);background:rgba(20,24,30,.92);border-radius:12px;padding:16px 18px;line-height:1.45;display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.cam-ui{position:absolute;left:50%;top:50%;display:flex;flex-direction:column;transition:transform .2s ease}
+.cam-top{display:flex;align-items:center;gap:8px;padding:8px 10px;background:linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,0))}
+.cam-title{font-weight:600;font-size:15px;opacity:.95;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.cam .btn.ghost{color:#fff;border-color:rgba(255,255,255,.4);background:rgba(0,0,0,.35)}
+.cam .btn.ghost.on{background:#ffd54a;color:#000;border-color:#ffd54a}
+.cam-tools{display:flex;gap:6px}
+.cam-main{flex:1;min-height:0;display:flex}
+.cam-space{position:relative;flex:1;min-width:0}
+.cam-msg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:min(460px,86%);background:rgba(20,24,30,.92);border-radius:12px;padding:16px 18px;line-height:1.45;display:flex;flex-direction:column;gap:12px;align-items:flex-start}
 .cam-zoom{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:10px;align-items:center;background:rgba(0,0,0,.45);padding:6px 12px;border-radius:20px;font-size:13px}
 .cam-zoom input{width:min(320px,50vw)}
 .cam-review{position:absolute;inset:0;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:10px}
-.cam-rev-pic{max-width:100%;max-height:calc(100% - 70px);object-fit:contain}
+.cam-rev-pic{max-width:100%;max-height:calc(100% - 100px);object-fit:contain}
 .cam-rev-bar{display:flex;gap:14px}
 .cam-rev-bar .btn{min-width:150px;justify-content:center;font-size:16px;padding:12px 18px}
 .cam.reviewing .cam-shot{visibility:hidden}
-.cam-bar{grid-area:bar;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:12px 16px;padding-bottom:max(14px,env(safe-area-inset-bottom))}
-.cam-side{display:flex;align-items:center;gap:10px}
-.cam-side.right{justify-content:flex-end}
-.cam-info{display:flex;align-items:center;gap:8px}
-.cam-shot{width:76px;height:76px;border-radius:50%;border:4px solid #fff;background:transparent;padding:5px;cursor:pointer;touch-action:manipulation}
+.cam-bar{display:flex;flex-direction:column;align-items:center;gap:14px;padding:12px 14px 14px;min-width:132px;background:rgba(0,0,0,.45)}
+.cam-info{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:74px}
+.cam-shot{width:76px;height:76px;border-radius:50%;border:4px solid #fff;background:transparent;padding:5px;cursor:pointer;touch-action:manipulation;margin:auto 0;flex:none}
 .cam-shot span{display:block;width:100%;height:100%;border-radius:50%;background:#fff;transition:transform .12s}
 .cam-shot:active span,.cam-shot.busy span{transform:scale(.86);background:#ddd}
 .cam-shot:disabled{opacity:.4;cursor:default}
 .cam-last{width:52px;height:52px;border-radius:8px;border:2px solid #fff;object-fit:cover}
-.cam-count{font-size:13px;opacity:.85;white-space:nowrap}
-@media (orientation:landscape){
-  .cam{grid-template-columns:1fr auto;grid-template-rows:auto 1fr;grid-template-areas:"top top" "view bar"}
-  .cam-bar{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:14px;padding:12px max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) 12px;min-width:132px}
-  .cam-side.left,.cam-side.right{display:contents}
-  .cam-info{order:1;flex-direction:column;gap:4px}
-  .cam-shot{order:2;margin:auto 0}
-  .cam-done{order:3}
-  .cam-sys{order:4}
-}
+.cam-count{font-size:13px;opacity:.9;white-space:nowrap}
 .cam-opt{display:flex;gap:10px;align-items:flex-start;padding:8px 0;cursor:pointer}
 .cam-opt input{margin-top:3px;width:18px;height:18px;flex:none}
 .cam-opt>span{display:flex;flex-direction:column;gap:2px}
 .photo img.th:not([src]){visibility:hidden}
+.cam-sub{border-top:1px solid var(--line);margin-top:6px;padding-top:4px}
+.cam-rev-info{font-size:13px;opacity:.85}
 
 </style>
 </head>
@@ -781,7 +775,7 @@ svg .pv-mark{stroke:#d9480f;stroke-width:6;stroke-linecap:round;vector-effect:no
 <div id="app"></div>
 <div id="toasts" aria-live="polite"></div>
 <script type="module">
-const APP_VERSION = '09.12.2026 13:20';
+const APP_VERSION = '09.12.2026 14:32';
 // ======================================================================
 // Platform layer: installable offline app (data on the device, sync via OneDrive)
 // ======================================================================
@@ -1716,10 +1710,14 @@ function labelPoint(pts) {
 // ======================================================================
 const CAM_KEY = 'begehung.camera'; // 'app' (default) | 'system'
 const CAM_MARK = 'begehung.camOpen'; // set while a camera is open – found at start: the app was ended meanwhile
+// shutter: 'fast' (default) takes the picture shown at the moment of pressing (no delay, no blur from moving on);
+// 'full' uses the photo mode of the camera (full resolution, but Chrome needs about 0.5–2 s)
+const CAM_SHOT = 'begehung.camShot';
 const camLs = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch { /* ignore */ } return null; };
 const camAvailable = () => !!(PLATFORM.inAppCamera && navigator.mediaDevices?.getUserMedia && window.isSecureContext);
 const camMode = () => (camLs(CAM_KEY) === 'system' ? 'system' : 'app');
 const camUseApp = () => camAvailable() && camMode() === 'app';
+const camShotMode = () => (camLs(CAM_SHOT) === 'full' ? 'full' : 'fast');
 function camMark(kind) {
   if (kind) camLs(CAM_MARK, JSON.stringify({ kind, ts: Date.now() }));
   else camLs(CAM_MARK, null);
@@ -1777,14 +1775,29 @@ function openCamera({ onFiles, system, title = 'Foto aufnehmen' }) {
   const revPic = h('canvas', { class: 'cam-rev-pic' });
   const retakeB = btn('Wiederholen', { icon: 'undo', kind: 'ghost', cls: 'cam-retake', onClick: () => decide(false) });
   const keepB = btn('Übernehmen', { icon: 'check', kind: 'primary', cls: 'cam-keep', onClick: () => decide(true) });
-  const review = h('div', { class: 'cam-review hidden' }, revPic, h('div', { class: 'cam-rev-bar' }, retakeB, keepB));
-  // landscape: the shutter at the right edge (as in the camera app), portrait: at the bottom
-  const el = h('div', { class: 'cam', role: 'dialog', 'aria-label': title },
+  const revInfo = h('div', { class: 'cam-rev-info' });
+  const review = h('div', { class: 'cam-review hidden' }, revPic, revInfo, h('div', { class: 'cam-rev-bar' }, retakeB, keepB));
+  // The live picture fills the screen as it is (a window onto the room). The controls lie on top and turn with
+  // the tablet – also when the screen rotation is locked –, so the shutter is always at the right edge as seen by the user.
+  const ui = h('div', { class: 'cam-ui' },
     h('div', { class: 'cam-top' }, h('div', { class: 'cam-title grow' }, title), tools,
       btn('', { icon: 'x', kind: 'ghost', alt: 'Kamera schließen', cls: 'cam-x', onClick: () => close() })),
-    h('div', { class: 'cam-view' }, video, flashEl, msg, zoomBox, review),
-    h('div', { class: 'cam-bar' }, h('div', { class: 'cam-side left' }, sysB), shot, h('div', { class: 'cam-side right' }, h('div', { class: 'cam-info' }, last, count), doneB)));
+    h('div', { class: 'cam-main' },
+      h('div', { class: 'cam-space' }, msg, zoomBox, review),
+      h('div', { class: 'cam-bar' }, h('div', { class: 'cam-info' }, last, count), shot, doneB, sysB)));
+  const el = h('div', { class: 'cam', role: 'dialog', 'aria-label': title }, video, flashEl, ui);
   document.body.append(el);
+  // how the tablet is held relative to the screen: 0 upright, 90 screen's right edge up, 180, 270 left edge up
+  let turn = 0;
+  const layout = () => {
+    const W = window.innerWidth, H = window.innerHeight, side = turn % 180 !== 0;
+    ui.style.width = (side ? H : W) + 'px'; ui.style.height = (side ? W : H) + 'px';
+    ui.style.transform = `translate(-50%, -50%) rotate(${turn}deg)`;
+    el.dataset.turn = String(turn);
+  };
+  const stopTilt = camTilt((t) => { turn = t; layout(); });
+  window.addEventListener('resize', layout);
+  layout();
   camMark('app');
   MemRelease.suspend(false);
   let stream = null, track = null, ic = null, n = 0, busy = false, closed = false, chain = Promise.resolve();
@@ -1820,10 +1833,13 @@ function openCamera({ onFiles, system, title = 'Foto aufnehmen' }) {
   async function ask(blob) {
     try {
       const info = await jpegInfo(blob);
-      const r = review.parentElement.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const r = review.parentElement.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2); // screen size, turned or not
       const opt = { imageOrientation: 'from-image' };
       if (info) { const k = Math.min(1, (Math.max(r.width, r.height) * dpr) / Math.max(info.w, info.h)); opt.resizeWidth = Math.max(1, Math.round(info.w * k)); opt.resizeHeight = Math.max(1, Math.round(info.h * k)); }
       const bm = await createImageBitmap(blob, opt);
+      // resolution and size of the photo as it will be saved
+      const pw = info ? info.w : bm.width, ph = info ? info.h : bm.height;
+      revInfo.textContent = `${pw} × ${ph} Pixel · ${(blob.size / 1048576).toLocaleString('de-DE', { maximumFractionDigits: 1, minimumFractionDigits: 1 })} MB`;
       revPic.width = bm.width; revPic.height = bm.height;
       revPic.getContext('2d').drawImage(bm, 0, 0);
       bm.close();
@@ -1838,6 +1854,8 @@ function openCamera({ onFiles, system, title = 'Foto aufnehmen' }) {
     if (closed) return;
     if (pending) decide(false);
     closed = true;
+    stopTilt();
+    window.removeEventListener('resize', layout);
     document.removeEventListener('keydown', onKey, true);
     try { stream?.getTracks().forEach((t) => t.stop()); } catch { /* ignore */ }
     video.srcObject = null;
@@ -1846,8 +1864,22 @@ function openCamera({ onFiles, system, title = 'Foto aufnehmen' }) {
     chain.finally(() => camMark(null));
     MemRelease.resume();
   }
-  // still photo in full resolution where the browser offers it, else the current video picture
-  async function capture() {
+  const fast = camShotMode() === 'fast';
+  // the picture shown right now, in the resolution of the live picture
+  function frameNow() {
+    const c = document.createElement('canvas');
+    c.width = video.videoWidth; c.height = video.videoHeight;
+    c.getContext('2d').drawImage(video, 0, 0);
+    return c;
+  }
+  async function toJpeg(c) {
+    const b = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.92));
+    c.width = c.height = 0;
+    return b;
+  }
+  // fast: the picture of the moment of pressing; full: the still photo of the camera where offered, else the live picture
+  async function capture(now) {
+    if (now) return toJpeg(now);
     if (ic && !noStill) {
       // some cameras never answer: then the video picture from now on
       const tm = new Promise((res) => setTimeout(() => res('timeout'), 6000));
@@ -1857,16 +1889,14 @@ function openCamera({ onFiles, system, title = 'Foto aufnehmen' }) {
         if (b === 'timeout') noStill = true;
       } catch (e) { console.warn('takePhoto', e); }
     }
-    const c = document.createElement('canvas');
-    c.width = video.videoWidth; c.height = video.videoHeight;
-    c.getContext('2d').drawImage(video, 0, 0);
-    const b = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.92));
-    c.width = c.height = 0;
-    return b;
+    return toJpeg(frameNow());
   }
   async function take() {
     if (busy || closed || !track || shot.disabled || pending) return;
     busy = true; shot.classList.add('busy');
+    // fast shutter: keep this very moment before anything else
+    let now = null;
+    if (fast) { try { now = frameNow(); } catch { now = null; } }
     // the live picture of this moment, as shown: small preview, and the reference to turn the photo upright
     const vw = video.videoWidth, vh = video.videoHeight;
     const ref = document.createElement('canvas');
@@ -1877,9 +1907,10 @@ function openCamera({ onFiles, system, title = 'Foto aufnehmen' }) {
     } catch { /* ignore */ }
     flashEl.classList.remove('on'); void flashEl.offsetWidth; flashEl.classList.add('on');
     try {
-      let blob = await capture();
+      const held = turn; // how the tablet was held at the moment of the photo
+      let blob = await capture(now);
       if (!blob || !blob.size) throw new Error('leer');
-      blob = await camUpright(blob, ref);
+      blob = await camUpright(blob, ref, held);
       if (!(await ask(blob))) return; // taken again
       const d = new Date(), p2 = (x) => String(x).padStart(2, '0');
       const file = new File([blob], `Foto_${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}_${p2(d.getHours())}${p2(d.getMinutes())}${p2(d.getSeconds())}.jpg`, { type: blob.type || 'image/jpeg' });
@@ -1897,7 +1928,9 @@ function openCamera({ onFiles, system, title = 'Foto aufnehmen' }) {
   // start the live picture
   (async () => {
     try {
-      stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1440 } } });
+      // fast shutter: the live picture in a high resolution (up to about 8 MP, as far as the tablet offers it)
+      const size = fast ? { width: { ideal: 3264 }, height: { ideal: 2448 } } : { width: { ideal: 1920 }, height: { ideal: 1440 } };
+      stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, ...size } });
     } catch (e) {
       console.warn('getUserMedia', e);
       if (closed) return;
@@ -1911,7 +1944,8 @@ function openCamera({ onFiles, system, title = 'Foto aufnehmen' }) {
     video.srcObject = stream;
     track = stream.getVideoTracks()[0];
     try { await video.play(); } catch { /* autoplay muted */ }
-    if ('ImageCapture' in window) { try { ic = new ImageCapture(track); } catch { ic = null; } }
+    // photo mode only for the full resolution (the flash belongs to it); the fast shutter needs neither
+    if (!fast && 'ImageCapture' in window) { try { ic = new ImageCapture(track); } catch { ic = null; } }
     const caps = (() => { try { return track.getCapabilities?.() || {}; } catch { return {}; } })();
     let pc = null;
     if (ic) { try { pc = await ic.getPhotoCapabilities(); } catch { pc = null; } }
@@ -1977,55 +2011,121 @@ function camSystemPick(o) {
 }
 
 // ---------- turning camera photos upright ----------
-// Some tablets deliver the still photo in the position of the camera sensor (e.g. on its side when the
-// tablet is held upright) without saying so in the file. The live picture is always shown upright, so the
-// photo is compared with it (small, in grey): the best matching turn is written into the file as EXIF
-// orientation – no quality loss, and every viewer (also OneDrive) shows the photo the right way round.
+// 1) Some tablets deliver the still photo in the position of the camera sensor (on its side) without saying so
+//    in the file. The live picture is shown the right way round on the screen, so the photo is compared with it
+//    (small, in grey) and turned to match the screen.
+// 2) How the tablet is held (gravity sensor): with the screen rotation locked the screen stays in landscape while
+//    the tablet is held upright – the photo is then turned by the way it was held.
+// The turn is written into the file as EXIF orientation: no quality loss, every viewer (also OneDrive) shows it upright.
 const EXIF_TURN = { 1: 0, 6: 90, 3: 180, 8: 270 };
 const TURN_EXIF = { 0: 1, 90: 6, 180: 3, 270: 8 };
-async function camUpright(blob, ref) {
+async function camUpright(blob, ref, held = 0) {
   try {
-    if (!ref || !ref.width || !ref.height) return blob;
     const info = await jpegInfo(blob);
-    if (!info || !(info.orient in EXIF_TURN)) return blob;
-    const refUp = ref.height > ref.width, picUp = info.h > info.w;
-    const cands = refUp === picUp ? [0, 180] : [90, 270];
-    const k = 64 / Math.max(info.w, info.h);
-    const bm = await createImageBitmap(blob, { imageOrientation: 'from-image', resizeWidth: Math.max(1, Math.round(info.w * k)), resizeHeight: Math.max(1, Math.round(info.h * k)) });
-    const tw = ref.width, th = ref.height;
-    const grey = (draw) => {
-      const c = document.createElement('canvas'); c.width = tw; c.height = th;
-      const ctx = c.getContext('2d', { willReadFrequently: true });
-      draw(ctx);
-      const d = ctx.getImageData(0, 0, tw, th).data, g = new Float32Array(tw * th);
-      let m = 0;
-      for (let i = 0; i < g.length; i++) { g[i] = d[i * 4] * 0.3 + d[i * 4 + 1] * 0.59 + d[i * 4 + 2] * 0.11; m += g[i]; }
-      m /= g.length;
-      let s = 0;
-      for (let i = 0; i < g.length; i++) { g[i] -= m; s += g[i] * g[i]; }
-      s = Math.sqrt(s) || 1;
-      for (let i = 0; i < g.length; i++) g[i] /= s;
-      return g;
-    };
-    const a = grey((ctx) => ctx.drawImage(ref, 0, 0, tw, th));
-    let best = cands[0], bv = -Infinity;
-    for (const r of cands) {
-      const b = grey((ctx) => {
-        ctx.translate(tw / 2, th / 2); ctx.rotate((r * Math.PI) / 180);
-        const w = r % 180 ? th : tw, hh = r % 180 ? tw : th;
-        ctx.drawImage(bm, -w / 2, -hh / 2, w, hh);
-      });
-      let v = 0;
-      for (let i = 0; i < a.length; i++) v += a[i] * b[i];
-      if (v > bv) { bv = v; best = r; }
-    }
+    if (info && !(info.orient in EXIF_TURN)) return blob; // mirrored: leave as it is
+    let dims = info;
+    if (!dims) { const bm = await createImageBitmap(blob); dims = { w: bm.width, h: bm.height, orient: 1 }; bm.close(); }
+    let align = 0;
+    if (ref && ref.width && ref.height) align = await camAlign(blob, dims, ref);
+    // seen by the user, "up" is where the screen's right edge (held 90) or left edge (270) is
+    const total = (align + (360 - held)) % 360;
+    if (!total) return blob;
+    if (info) return await jpegSetOrientation(blob, TURN_EXIF[(EXIF_TURN[info.orient] + total) % 360]);
+    // not a JPEG (rare): turn the picture itself
+    const bm = await createImageBitmap(blob);
+    const c = document.createElement('canvas'), side = total % 180 !== 0;
+    c.width = side ? bm.height : bm.width; c.height = side ? bm.width : bm.height;
+    const ctx = c.getContext('2d');
+    ctx.translate(c.width / 2, c.height / 2); ctx.rotate((total * Math.PI) / 180); ctx.drawImage(bm, -bm.width / 2, -bm.height / 2);
     bm.close();
-    if (!best) return blob;
-    return await jpegSetOrientation(blob, TURN_EXIF[(EXIF_TURN[info.orient] + best) % 360]);
+    const out = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.92));
+    c.width = c.height = 0;
+    return out || blob;
   } catch (e) {
     console.warn('Ausrichtung', e);
     return blob;
   }
+}
+// turn (clockwise) that makes the photo match the live picture on the screen; 0 when unclear
+async function camAlign(blob, info, ref) {
+  const refUp = ref.height > ref.width, picUp = info.h > info.w;
+  const cands = refUp === picUp ? [0, 180] : [90, 270];
+  const k = 64 / Math.max(info.w, info.h);
+  const bm = await createImageBitmap(blob, { imageOrientation: 'from-image', resizeWidth: Math.max(1, Math.round(info.w * k)), resizeHeight: Math.max(1, Math.round(info.h * k)) });
+  const tw = ref.width, th = ref.height;
+  const grey = (draw) => {
+    const c = document.createElement('canvas'); c.width = tw; c.height = th;
+    const ctx = c.getContext('2d', { willReadFrequently: true });
+    draw(ctx);
+    const d = ctx.getImageData(0, 0, tw, th).data, g = new Float32Array(tw * th);
+    let m = 0;
+    for (let i = 0; i < g.length; i++) { g[i] = d[i * 4] * 0.3 + d[i * 4 + 1] * 0.59 + d[i * 4 + 2] * 0.11; m += g[i]; }
+    m /= g.length;
+    let s = 0;
+    for (let i = 0; i < g.length; i++) { g[i] -= m; s += g[i] * g[i]; }
+    s = Math.sqrt(s) || 1;
+    for (let i = 0; i < g.length; i++) g[i] /= s;
+    return g;
+  };
+  const a = grey((ctx) => ctx.drawImage(ref, 0, 0, tw, th));
+  const v = cands.map((r) => {
+    const b = grey((ctx) => {
+      ctx.translate(tw / 2, th / 2); ctx.rotate((r * Math.PI) / 180);
+      const w = r % 180 ? th : tw, hh = r % 180 ? tw : th;
+      ctx.drawImage(bm, -w / 2, -hh / 2, w, hh);
+    });
+    let x = 0;
+    for (let i = 0; i < a.length; i++) x += a[i] * b[i];
+    return x;
+  });
+  bm.close();
+  const bi = v[0] >= v[1] ? 0 : 1;
+  // a clear match only (plain walls give no answer): else keep the photo as it is, or the first quarter turn
+  if (v[bi] < 0.3 || Math.abs(v[0] - v[1]) < 0.1) return cands[0];
+  return cands[bi];
+}
+// how the tablet is held relative to the screen (gravity): 0 upright, 90 right edge up, 180 upside down, 270 left edge up.
+// Lying flat keeps the last value. Returns stop().
+function camTilt(onTurn) {
+  let last = 0, cand = null, candT = 0, sensor = null, viaSensor = false;
+  const apply = (sx, sy, sz) => { // "up" in screen coordinates (x right, y up)
+    const g = Math.hypot(sx, sy, sz) || 1, dx = Math.abs(sx), dy = Math.abs(sy);
+    if (Math.hypot(sx, sy) < 0.45 * g) return; // flat on the table: keep
+    const t = dy >= dx ? (sy > 0 ? 0 : 180) : (sx > 0 ? 90 : 270);
+    if (t === last) { cand = null; return; }
+    if (Math.max(dx, dy) < 1.4 * Math.min(dx, dy)) return; // in between: wait
+    // a short moment held steadily before the controls turn
+    const now = Date.now();
+    if (cand !== t) { cand = t; candT = now; return; }
+    if (now - candT < 250) return;
+    last = t; cand = null;
+    onTurn(t);
+  };
+  const angle = () => ((screen.orientation?.angle ?? window.orientation ?? 0) + 360) % 360;
+  const onMotion = (e) => {
+    if (viaSensor) return;
+    const a = e.accelerationIncludingGravity;
+    if (!a || a.x == null || a.y == null) return;
+    // device axes (natural orientation) to screen axes
+    const al = (angle() * Math.PI) / 180, c = Math.cos(al), s = Math.sin(al);
+    apply(a.x * c - a.y * s, a.x * s + a.y * c, a.z || 0);
+  };
+  window.addEventListener('devicemotion', onMotion);
+  if ('GravitySensor' in window) {
+    try {
+      sensor = new GravitySensor({ frequency: 10, referenceFrame: 'screen' });
+      sensor.addEventListener('reading', () => {
+        if (Math.hypot(sensor.x || 0, sensor.y || 0, sensor.z || 0) < 3) return; // no real values (no sensor)
+        viaSensor = true; apply(sensor.x, sensor.y, sensor.z);
+      });
+      sensor.addEventListener('error', () => { viaSensor = false; });
+      sensor.start();
+    } catch { sensor = null; }
+  }
+  return () => {
+    window.removeEventListener('devicemotion', onMotion);
+    try { sensor?.stop(); } catch { /* ignore */ }
+  };
 }
 // writes the EXIF orientation into a JPEG (changes the tag, or adds a small EXIF block)
 async function jpegSetOrientation(blob, tag) {
@@ -11493,10 +11593,18 @@ function cameraCard() {
     r.addEventListener('change', () => { if (r.checked) { camLs(CAM_KEY, v === 'app' ? null : v); toast(v === 'app' ? 'Fotos werden mit der Kamera in der App aufgenommen.' : 'Fotos werden mit der Kamera-App des Tablets aufgenommen.', 'ok'); } });
     return h('label', { class: 'cam-opt' }, r, h('span', null, h('b', null, title), h('span', { class: 'small muted' }, text)));
   };
+  const shotOpt = (v, title, text) => {
+    const r = h('input', { type: 'radio', name: 'cam-shot', value: v, checked: camShotMode() === v });
+    r.addEventListener('change', () => { if (r.checked) { camLs(CAM_SHOT, v === 'fast' ? null : v); toast(v === 'fast' ? 'Sofortauslöser eingestellt.' : 'Volle Auflösung eingestellt – beim Auslösen das Tablet kurz ruhig halten.', 'ok'); } });
+    return h('label', { class: 'cam-opt' }, r, h('span', null, h('b', null, title), h('span', { class: 'small muted' }, text)));
+  };
   return h('div', { class: 'card section cam-card' },
     h('h2', null, 'Kamera'),
     opt('app', 'Kamera in der App (empfohlen)', 'Die App bleibt beim Fotografieren im Vordergrund und kann dabei nicht beendet werden. Mehrere Fotos hintereinander, Licht und Zoom, wenn das Tablet es kann.'),
     opt('system', 'Kamera-App des Tablets', 'Alle Funktionen der Kamera-App (z. B. Nachtmodus). Android kann die App währenddessen beenden, wenn der Arbeitsspeicher knapp ist – das Foto geht dann verloren.'),
+    h('div', { class: 'cam-sub' }, h('div', { class: 'small', style: { fontWeight: 600, margin: '6px 0 0' } }, 'Auslöser der Kamera in der App'),
+      shotOpt('fast', 'Sofort (empfohlen)', 'Nimmt genau das Bild, das beim Drücken zu sehen ist – ohne Verzögerung, nichts verwischt. Auflösung je nach Tablet etwa 3–8 Megapixel.'),
+      shotOpt('full', 'Volle Auflösung', 'Fotomodus der Kamera mit voller Auflösung und Blitz. Chrome braucht dafür etwa 0,5–2 Sekunden – das Tablet beim Auslösen ruhig halten.')),
     h('div', { class: 'small muted', style: { marginTop: '6px' } }, 'Gilt für alle Projekte auf diesem Gerät. In der Kamera der App gibt es außerdem den Knopf „Kamera-App“.'));
 }
 function storageCard() {
