@@ -775,7 +775,7 @@ svg .pv-mark{stroke:#d9480f;stroke-width:6;stroke-linecap:round;vector-effect:no
 <div id="app"></div>
 <div id="toasts" aria-live="polite"></div>
 <script type="module">
-const APP_VERSION = '09.12.2026 14:32';
+const APP_VERSION = '11.12.2026 12:20';
 // ======================================================================
 // Platform layer: installable offline app (data on the device, sync via OneDrive)
 // ======================================================================
@@ -5942,7 +5942,9 @@ const HZ_MATRIX2 = [
   { k: 'r_63', l: '§ 63 – Raumweise Regelung der Raumtemperatur', src: [['hk', 'c_raumweise']] },
   { k: 'r_69', l: '§ 69 Abs. 2 – Dämmung ungedämmter Leitungen in unbeheizten Räumen', src: [['daemm', 'c_69']] },
   { k: 'r_56', l: '§ 56 – Gebäudeautomation und Beleuchtungssteuerung', src: [['ga', 'c_ga']], show: (c) => c.nwg() },
-  { k: 'r_74', l: '§§ 74–76 – Inspektion von Klima- und Lüftungsanlagen', src: [['rlt', 'c_insp'], ['rlt', 'c_rltbetrieb']], show: (c) => c.s('objekt', 'rltVorh') === 'Ja' },
+  // §§ 74–76 cover only the energy inspection; operating times and setbacks of the ventilation get a row of their own
+  { k: 'r_74', l: '§§ 74–76 – Energetische Inspektion von Klima- und Lüftungsanlagen', src: [['rlt', 'c_insp']], show: (c) => c.s('objekt', 'rltVorh') === 'Ja' },
+  { k: 'r_rlt', l: 'Ergänzend – Betrieb von Lüftungs- und Klimaanlagen (Betriebszeiten, Absenkung, Heizregister)', src: [['rlt', 'c_rltbetrieb']], show: (c) => c.s('objekt', 'rltVorh') === 'Ja' },
   { k: 'r_betr', l: '§§ 58–60 – Betrieb, Bedienung und Wartung', src: [['betr', 'c_betrieb']] },
   { k: 'r_sich', l: 'Sicherheit – Auffälligkeiten bei der Begehung', src: [['beg', 'c_sicherheit']] },
 ];
@@ -7092,6 +7094,8 @@ class HeizUI {
     const f = { befund, status: 'offen', prio: st === 'S' ? 'hoch' : 'mittel' };
     if (st === 'O') {
       if (/§ 6[13]|§ 69|§ 56|§§ 7/.test(this.refLabel(ref))) f.einstufung = 'gesetzliche Pflicht (andere Vorschrift)';
+      // ventilation and air conditioning are not part of the heating optimisation under § 60b
+      else if (hzDoc(ref.split(':')[1] || '')?.kind === 'rlt') f.einstufung = 'Optimierung';
       else if (hzBasis(hzCtx('objekt', hzSecDef('objekt'))).pflicht) { f.einstufung = 'Optimierung nach § 60b (Frist 1 Jahr)'; if (d) f.termin = hzAddYears(d, 1); }
       else f.einstufung = 'Optimierung';
     }
