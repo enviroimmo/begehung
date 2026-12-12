@@ -265,6 +265,11 @@ textarea.notes{min-height:150px;font-size:16.5px;line-height:1.5;border:1.5px so
   .lastbtn .lbl{display:none}
   .lastbtn{width:var(--tap);padding:0}
 }
+/* many tabs: only the active one keeps its label (the others show the name as tooltip) */
+@media (max-width:1440px){
+  .tab:not(.active) .lbl{display:none}
+  .tab:not(.active){padding:0 11px}
+}
 @media (max-width:1000px){
   .tab .lbl{display:none}
   .tab{padding:0 12px}
@@ -769,13 +774,74 @@ svg .pv-mark{stroke:#d9480f;stroke-width:6;stroke-linecap:round;vector-effect:no
 .cam-sub{border-top:1px solid var(--line);margin-top:6px;padding-top:4px}
 .cam-rev-info{font-size:13px;opacity:.85}
 
+/* ---------- floor plans (Grundriss) ---------- */
+.gr{display:grid;grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:auto minmax(0,1fr);height:100%;min-height:0}
+.gr .pv-toolbar select{min-width:140px;max-width:260px}
+.gr-sep{flex:none;width:1px;align-self:stretch;margin:4px 4px;background:var(--line)}
+.gr-stage{position:relative;min-width:0;min-height:0;background:#fff;overflow:hidden}
+.gr-cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
+.gr-cv.cross{cursor:crosshair}
+.gr-hint{position:absolute;left:10px;top:8px;right:10px;font-size:13px;color:var(--muted);pointer-events:none}
+.gr-hint span{background:rgba(255,255,255,.92);padding:2px 7px;border-radius:6px}
+.gr-side{background:var(--surface);border-left:1px solid var(--line);overflow:auto;padding:0 16px 40px;min-height:0;-webkit-overflow-scrolling:touch}
+.gr-ph{display:flex;align-items:center;gap:8px;min-height:54px;position:sticky;top:0;background:var(--surface);z-index:1}
+.gr-ph h3{margin:0;font-size:18px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gr-ph small{color:var(--muted);font-weight:400;font-size:13px;margin-left:8px}
+.gr-big{font-size:34px;font-weight:700;line-height:1.05;font-variant-numeric:tabular-nums;margin:2px 0 4px}
+.gr-big small{font-size:16px;font-weight:550}
+.gr-kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;margin:12px 0}
+.gr-kv div{border-top:1px solid var(--line);padding-top:5px}
+.gr-kv span{display:block;font-size:12.5px;color:var(--muted)}
+.gr-kv b{font-size:16px;font-variant-numeric:tabular-nums}
+.gr-wl{display:grid;grid-template-columns:36px minmax(0,1fr) 64px;gap:8px;align-items:center;margin:5px 0}
+.gr-wl span{font-size:13.5px;color:var(--muted)}
+.gr-wl input{min-height:40px}
+.gr-dir{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0}
+.gr-acts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.gr-list{list-style:none;margin:10px 0;padding:0}
+.gr-list li{border-top:1px solid var(--line)}
+.gr-list li:last-child{border-bottom:1px solid var(--line)}
+.gr-list button{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:44px;border:0;background:transparent;padding:0 4px;cursor:pointer;text-align:left}
+.gr-list button:hover{background:var(--surface-2)}
+.gr-list b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.gr-note{font-size:13px;color:var(--muted);margin:6px 0}
+.gr-sub{font-weight:650;font-size:14px;margin-bottom:4px}
+.gr-side hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+.gr-side .gr-snap{margin-top:6px;font-size:14px}
+.gr-side input[type=range]{width:100%;accent-color:var(--primary);height:40px}
+.gr-exp{display:grid;gap:8px}
+.gr-exp .btn{justify-content:flex-start}
+.gr-min{display:none!important}
+@media (max-width:900px){
+  .gr{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
+  .gr-side{border-left:0;border-top:1px solid var(--line);max-height:42vh;box-shadow:0 -8px 24px rgba(0,0,0,.08)}
+  .gr-side.min{max-height:54px;overflow:hidden}
+  .gr-min{display:inline-flex!important}
+  .gr-side.min .gr-min .ico{transform:rotate(180deg)}
+}
+/* camera measuring (WebXR overlay) */
+.gr-ar{position:fixed;inset:0;z-index:300;background:transparent;color:#fff;user-select:none;-webkit-user-select:none}
+.gr-ar>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.gr-ar-top{position:absolute;left:0;right:0;top:0;padding:16px 18px 30px;background:linear-gradient(rgba(0,0,0,.65),transparent);text-shadow:0 1px 3px #000}
+.gr-ar-top b{display:block;font-size:24px;font-variant-numeric:tabular-nums}
+.gr-ar-info{font-size:16px;margin-top:4px}
+.gr-ar-bot{position:absolute;left:0;right:0;bottom:0;padding:30px 14px 18px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;background:linear-gradient(transparent,rgba(0,0,0,.65))}
+.gr-ar-bot .btn{background:rgba(255,255,255,.94);color:#111;border-color:#fff;height:56px;padding:0 20px;font-size:16px}
+.gr-ar-bot .btn.primary{background:var(--primary);color:#fff;border-color:var(--primary)}
+.gr-ar-cross{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;pointer-events:none;border-radius:50%;border:3px solid rgba(255,255,255,.5)}
+.gr-ar-cross::before,.gr-ar-cross::after{content:"";position:absolute;background:rgba(255,255,255,.7)}
+.gr-ar-cross::before{left:50%;top:-12px;bottom:-12px;width:2px;margin-left:-1px}
+.gr-ar-cross::after{top:50%;left:-12px;right:-12px;height:2px;margin-top:-1px}
+.gr-ar-cross.ok{border-color:#ffe600}
+.gr-ar-cross.ok::before,.gr-ar-cross.ok::after{background:#ffe600}
+
 </style>
 </head>
 <body>
 <div id="app"></div>
 <div id="toasts" aria-live="polite"></div>
 <script type="module">
-const APP_VERSION = '11.12.2026 12:20';
+const APP_VERSION = '12.12.2026 17:11';
 // ======================================================================
 // Platform layer: installable offline app (data on the device, sync via OneDrive)
 // ======================================================================
@@ -1088,6 +1154,8 @@ const ICONS = {
   thermo: '<path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z"/><path d="M12 9v7"/>',
   window: '<rect x="4" y="3" width="16" height="18" rx="1"/><path d="M12 3v18M4 12h16"/>',
   copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/>',
+  floor: '<path d="M3 4h11v7h7v9H3z"/><path d="M10 4v5M3 13h5M14 15v5"/>',
+  door: '<path d="M3 21h18"/><path d="M6 21V3h10v18"/><path d="M13 12h.01"/>',
   draw: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/><path d="M14 6l4 4"/>',
 };
 function icon(name) {
@@ -2395,8 +2463,8 @@ const PQ = {
 // ======================================================================
 const S = {
   projects: new Map(), projectsLoaded: false, projectsSlow: false,
-  pid: null, plans: new Map(), rooms: new Map(), photos: new Map(), heiz: new Map(), ea: new Map(), hl: new Map(),
-  loaded: { plans: false, rooms: false, photos: false, heiz: false, ea: false, hl: false }, slow: false,
+  pid: null, plans: new Map(), rooms: new Map(), photos: new Map(), heiz: new Map(), ea: new Map(), hl: new Map(), gr: new Map(),
+  loaded: { plans: false, rooms: false, photos: false, heiz: false, ea: false, hl: false, gr: false }, slow: false,
   unsubs: [],
   tb: new Map(), // text blocks (Einstellungen), for all projects
 };
@@ -2425,6 +2493,7 @@ function mapFor(path) {
     if (p[2] === 'heiz') return ['heiz', S.heiz, p[3]];
     if (p[2] === 'ea') return ['ea', S.ea, p[3]];
     if (p[2] === 'hl') return ['hl', S.hl, p[3]];
+    if (p[2] === 'gr') return ['gr', S.gr, p[3]];
   }
   return [null, null, null];
 }
@@ -2471,7 +2540,7 @@ function subscribeProjects() {
 function openProjectData(pid) {
   closeProjectData();
   S.pid = pid;
-  S.loaded = { plans: false, rooms: false, photos: false, heiz: false, ea: false, hl: false };
+  S.loaded = { plans: false, rooms: false, photos: false, heiz: false, ea: false, hl: false, gr: false };
   const base = `projects/${pid}`;
   const slow = (v) => { S.slow = v; emit('project'); };
   S.unsubs.push(subscribeCollection(base + '/plans', (m) => { S.plans = m; S.loaded.plans = true; }, 'plans', slow));
@@ -2480,6 +2549,7 @@ function openProjectData(pid) {
   S.unsubs.push(subscribeCollection(base + '/heiz', (m) => { S.heiz = m; S.loaded.heiz = true; }, 'heiz', slow));
   S.unsubs.push(subscribeCollection(base + '/ea', (m) => { S.ea = m; S.loaded.ea = true; }, 'ea', slow));
   S.unsubs.push(subscribeCollection(base + '/hl', (m) => { S.hl = m; S.loaded.hl = true; }, 'hl', slow));
+  S.unsubs.push(subscribeCollection(base + '/gr', (m) => { S.gr = m; S.loaded.gr = true; }, 'gr', slow));
   // once all data is there: give older photos (from before fixed numbers) their fixed number
   const offFix = onData(() => {
     if (S.pid !== pid) { offFix(); return; }
@@ -2492,7 +2562,7 @@ function openProjectData(pid) {
 function closeProjectData() {
   for (const u of S.unsubs) { try { u(); } catch { /* ignore */ } }
   S.unsubs = [];
-  S.pid = null; S.plans = new Map(); S.rooms = new Map(); S.photos = new Map(); S.heiz = new Map(); S.ea = new Map(); S.hl = new Map();
+  S.pid = null; S.plans = new Map(); S.rooms = new Map(); S.photos = new Map(); S.heiz = new Map(); S.ea = new Map(); S.hl = new Map(); S.gr = new Map();
   PlanSrc.reset();
   Thumbs.reset();
 }
@@ -3488,11 +3558,12 @@ function showTab(tab) {
     const withHeiz = tab === 'heiz' || S.plans.size > 0 || S.heiz.size > 0;
     const withEa = tab === 'ea' || S.plans.size > 0 || eaStarted();
     const withHl = tab === 'hl' || S.plans.size > 0 || S.hl.size > 0;
-    const tabs = [['plan', 'Pläne', 'map'], ['rooms', 'Räume', 'list'], withHeiz ? ['heiz', 'Heizung', 'flame'] : null, withEa ? ['ea', 'Energieausweis', 'energy'] : null, withHl ? ['hl', 'Heizlast', 'thermo'] : null, ['report', 'Bericht', 'report'], ['settings', 'Projekt', 'settings']].filter(Boolean);
+    const withGr = tab === 'gr' || S.plans.size > 0 || S.gr.size > 0;
+    const tabs = [['plan', 'Pläne', 'map'], ['rooms', 'Räume', 'list'], withHeiz ? ['heiz', 'Heizung', 'flame'] : null, withEa ? ['ea', 'Energieausweis', 'energy'] : null, withHl ? ['hl', 'Heizlast', 'thermo'] : null, withGr ? ['gr', 'Grundriss', 'floor'] : null, ['report', 'Bericht', 'report'], ['settings', 'Projekt', 'settings']].filter(Boolean);
     const sig = tabs.map((t) => t[0]).join();
     if (tabsEl.dataset.sig === sig) return;
     tabsEl.dataset.sig = sig;
-    tabsEl.replaceChildren(...tabs.map(([id, label, ic]) => h('button', { type: 'button', class: 'tab' + (id === tab ? ' active' : ''), 'data-tab': id, onclick: () => showTab(id) }, icon(ic), h('span', { class: 'lbl' }, label))));
+    tabsEl.replaceChildren(...tabs.map(([id, label, ic]) => h('button', { type: 'button', class: 'tab' + (id === tab ? ' active' : ''), 'data-tab': id, title: label, onclick: () => showTab(id) }, icon(ic), h('span', { class: 'lbl' }, label))));
   };
   renderTabs();
   const top = h('div', { class: 'topbar' },
@@ -3506,7 +3577,7 @@ function showTab(tab) {
   const banner = RT.canWrite === false ? h('div', { class: 'banner' }, 'Nur Lesezugriff – Änderungen werden nicht gespeichert.') : null;
   setScreen(top, main, banner);
   App.cleanup.push(onData((k) => {
-    if (k.has('plans') || k.has('heiz') || k.has('ea') || k.has('hl')) renderTabs();
+    if (k.has('plans') || k.has('heiz') || k.has('ea') || k.has('hl') || k.has('gr')) renderTabs();
     if (k.has('projects')) {
       if (!S.projects.has(S.pid) && S.projectsLoaded) { toast('Das Projekt wurde gelöscht.'); showHome(); return; }
       const cur = S.projects.get(S.pid);
@@ -3520,6 +3591,7 @@ function showTab(tab) {
   else if (tab === 'heiz') renderHeizTab(main);
   else if (tab === 'ea') renderEaTab(main);
   else if (tab === 'hl') renderHlTab(main);
+  else if (tab === 'gr') renderGrTab(main);
   else if (tab === 'report') renderReportTab(main);
   else renderSettingsTab(main);
 }
@@ -3797,7 +3869,8 @@ function renderPlanTab(main, cfg = {}) {
           h('div', { class: 'row', style: { justifyContent: 'center' } },
             btn('Energieausweis', { icon: 'energy', onClick: () => showTab('ea') }),
             btn('Heizungsoptimierung', { icon: 'flame', onClick: () => showTab('heiz') }),
-            btn('Heizlast', { icon: 'thermo', onClick: () => { App.hlView = 'list'; showTab('hl'); } }))));
+            btn('Heizlast', { icon: 'thermo', onClick: () => { App.hlView = 'list'; showTab('hl'); } }),
+            btn('Grundriss', { icon: 'floor', onClick: () => showTab('gr') }))));
     dropZone(card, /pdf|png|jpe?g|webp/i, (f) => uploadPlans(f));
     main.append(h('div', { class: 'page' }, h('div', { class: 'page-inner' }, card)));
     const off = onData((k) => { if (k.has('plans')) { off(); if (App.tab === myTab && App.view === 'project') showTab(myTab); } });
@@ -11419,6 +11492,1228 @@ function hlPickRoomOnPlan(o) {
 }
 
 // ======================================================================
+// Grundriss: floor plans as a module of their own – rooms by tapping corners or by wall lengths,
+// doors and windows, a background (plan page of the project or a picture) with scale,
+// export (PDF to scale, PNG, CSV) and measuring corners with the camera
+// (WebXR "immersive-ar" with hit test: Chrome on Android with ARCore, installable app only).
+// Data: projects/<pid>/gr/<id> = { name, teil, h, rooms:[{id,name,h,pts:[{x,y}]}],
+//   opens:[{id,type:'door'|'win',room,wall,off,w,h,bh,hinge,out}], bg, order, createdAt, updatedAt }
+// Coordinates in metres (inner dimensions), y downwards as on screen.
+// ======================================================================
+const GR = (() => {
+  const G = 0.05; // snap grid and step for lengths (m)
+  const C = { ink: '#18212d', fill: '#eef1f4', mut: '#5b6676', g1: '#eef0f3', g2: '#d9dde3', bg: '#fff', pri: '#0b6b61', band: 'rgba(11,107,97,.32)', selFill: 'rgba(11,107,97,.14)' };
+  const DEF = { door: { w: 0.885, h: 2.01, bh: 0 }, win: { w: 1.01, h: 1.26, bh: 0.9 } };
+  const docPath = (id) => `projects/${S.pid}/gr/${id}`;
+  const lsKey = () => 'begehung.gr.' + S.pid;
+  const floors = () => [...S.gr.values()].sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || (a.createdAt || 0) - (b.createdAt || 0));
+  const floorLabel = (g) => [g.name || 'Grundriss', g.teil].filter(Boolean).join(' · ');
+
+  // ---------- numbers ----------
+  const f2 = (v, d = 2) => (Math.round((+v || 0) * 10 ** d) / 10 ** d).toFixed(d).replace('.', ',');
+  const fT = (v) => f2(v, 3).replace(/0+$/, '').replace(/,$/, '');
+  const cm = (v) => String(Math.round(v * 1000) / 10).replace('.', ',');
+  const num = (x) => { const v = parseFloat(String(x ?? '').trim().replace(/\s/g, '').replace(',', '.')); return Number.isFinite(v) ? v : NaN; };
+  const r6 = (v) => Math.round(v * 1e6) / 1e6;
+  const esc = (x) => String(x ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  // ---------- geometry ----------
+  const vs = (a, b) => ({ x: a.x - b.x, y: a.y - b.y }), va = (a, b) => ({ x: a.x + b.x, y: a.y + b.y }), vm = (a, k) => ({ x: a.x * k, y: a.y * k });
+  const vl = (a) => Math.hypot(a.x, a.y), vd = (a, b) => a.x * b.x + a.y * b.y;
+  const sarea = (p) => { let a = 0; for (let i = 0; i < p.length; i++) { const q = p[i], r = p[(i + 1) % p.length]; a += q.x * r.y - r.x * q.y; } return a / 2; };
+  const areaOf = (p) => Math.abs(sarea(p));
+  const perim = (p) => p.reduce((t, q, i) => t + vl(vs(p[(i + 1) % p.length], q)), 0);
+  function inPoly(pt, p) { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { const a = p[i], b = p[j]; if ((a.y > pt.y) !== (b.y > pt.y) && pt.x < (b.x - a.x) * (pt.y - a.y) / (b.y - a.y) + a.x) c = !c; } return c; }
+  function segDist(pt, a, b) { const ab = vs(b, a), L2 = vd(ab, ab); const t = L2 ? clamp(vd(vs(pt, a), ab) / L2, 0, 1) : 0; return { d: vl(vs(pt, va(a, vm(ab, t)))), t }; }
+  // wall i of a room: start a, end b, length L, direction u, normal n pointing into the room
+  function wallOf(r, i) { const a = r.pts[i], b = r.pts[(i + 1) % r.pts.length], v = vs(b, a), L = vl(v) || 1e-9, u = vm(v, 1 / L), sg = sarea(r.pts) > 0 ? 1 : -1; return { a, b, L, u, n: { x: -u.y * sg, y: u.x * sg } }; }
+  const labelAt = (p) => { const [x, y] = labelPoint(p.map((q) => [q.x, q.y])); return { x, y }; };
+  const roomIn = (st, id) => st.rooms.find((r) => r.id === id);
+  function openGeo(st, o) {
+    const r = o && roomIn(st, o.room);
+    if (!r || o.wall >= r.pts.length) return null;
+    const g = wallOf(r, o.wall), w = Math.min(o.w, g.L), off = clamp(o.off, w / 2, g.L - w / 2), c = va(g.a, vm(g.u, off));
+    return { ...g, w, off, c, p1: va(c, vm(g.u, -w / 2)), p2: va(c, vm(g.u, w / 2)) };
+  }
+  function stats(st, r) {
+    const A = areaOf(r.pts), U = perim(r.pts), os = st.opens.filter((o) => o.room === r.id);
+    const fw = os.filter((o) => o.type === 'win'), dr = os.filter((o) => o.type === 'door');
+    const fa = fw.reduce((t, o) => t + o.w * o.h, 0), da = dr.reduce((t, o) => t + o.w * o.h, 0);
+    return { A, U, V: A * r.h, W: Math.max(0, U * r.h - fa - da), fn: fw.length, fa, dn: dr.length, da };
+  }
+  // Make a measured outline right-angled: every wall within 12° of a multiple of 90° (relative to the
+  // first wall), opposite sides scaled to their mean so the outline closes. null if not right-angled.
+  function rectify(pts) {
+    const n = pts.length;
+    if (n < 4) return null;
+    const e = pts.map((p, i) => vs(pts[(i + 1) % n], p));
+    const a0 = Math.atan2(e[0].y, e[0].x), Q = Math.PI / 2;
+    const dirs = [];
+    for (const v of e) {
+      const L = vl(v);
+      if (L < 1e-6) continue;
+      let d = Math.atan2(v.y, v.x) - a0;
+      d = Math.atan2(Math.sin(d), Math.cos(d));
+      const q = Math.round(d / Q);
+      if (Math.abs(d - q * Q) > (12 * Math.PI) / 180) return null;
+      dirs.push({ q: ((q % 4) + 4) % 4, L });
+    }
+    const m = [];
+    for (const d of dirs) { const l = m[m.length - 1]; if (l && l.q === d.q) l.L += d.L; else m.push({ ...d }); }
+    let start = pts[0];
+    if (m.length > 1 && m[0].q === m[m.length - 1].q) { const last = m.pop(); m[0].L += last.L; start = va(pts[0], vm(e[n - 1], -1)); }
+    if (m.length < 4 || m.some((d, i) => (d.q + 2) % 4 === m[(i + 1) % m.length].q)) return null;
+    const sum = [0, 0, 0, 0];
+    for (const d of m) sum[d.q] += d.L;
+    if (!sum.every((x) => x > 0)) return null;
+    const ax = (sum[0] + sum[2]) / 2, ay = (sum[1] + sum[3]) / 2, f = [ax / sum[0], ay / sum[1], ax / sum[2], ay / sum[3]];
+    const U = [[1, 0], [0, 1], [-1, 0], [0, -1]], ca = Math.cos(a0), sa = Math.sin(a0);
+    let c = { x: start.x, y: start.y };
+    const out = [c];
+    for (let i = 0; i < m.length - 1; i++) {
+      const d = m[i], L = d.L * f[d.q], [ux, uy] = U[d.q];
+      c = { x: c.x + L * (ux * ca - uy * sa), y: c.y + L * (ux * sa + uy * ca) };
+      out.push(c);
+    }
+    return out.map((p) => ({ x: r6(p.x), y: r6(p.y) }));
+  }
+  // camera points (WebXR "local" space, y up) -> plan points (x, z seen from above), first wall along +x
+  function arToPlan(p3) {
+    const p = p3.map((q) => ({ x: q.x, y: q.z }));
+    if (p.length < 2) return p.map((q) => ({ x: 0, y: 0 }));
+    const a = Math.atan2(p[1].y - p[0].y, p[1].x - p[0].x), ca = Math.cos(-a), sa = Math.sin(-a);
+    return p.map((q) => { const d = vs(q, p[0]); return { x: r6(d.x * ca - d.y * sa), y: r6(d.x * sa + d.y * ca) }; });
+  }
+  const HEAD = ['Raum', 'Fläche m²', 'Umfang m', 'Höhe m', 'Volumen m³', 'Wandfläche netto m²', 'Fenster', 'Fensterfläche m²', 'Türen'];
+  function tableRows(st) {
+    const rows = st.rooms.map((r) => { const t = stats(st, r); return [r.name, f2(t.A), f2(t.U), f2(r.h), f2(t.V), f2(t.W), t.fn, f2(t.fa), t.dn]; });
+    const A = st.rooms.reduce((t, r) => t + areaOf(r.pts), 0), V = st.rooms.reduce((t, r) => t + areaOf(r.pts) * r.h, 0);
+    return [...rows, ['Summe', f2(A), '', '', f2(V), '', '', '', '']];
+  }
+
+  // ---------- camera measuring (WebXR) ----------
+  let arOk = null;
+  function arCheck() {
+    if (arOk !== null) return Promise.resolve(arOk);
+    try {
+      if (!window.isSecureContext || !navigator.xr?.isSessionSupported) return Promise.resolve((arOk = false));
+      return navigator.xr.isSessionSupported('immersive-ar').then((v) => (arOk = !!v), () => (arOk = false));
+    } catch { return Promise.resolve((arOk = false)); }
+  }
+  // opens the camera; resolves with the measured floor corners ({x,y,z} in m) or null
+  async function arMeasure() {
+    const pts = [];
+    let cur = null, ended = false, result = null, sess = null, hts = null, ref = null, lastView = null;
+    const sv = s('svg', {});
+    const info = h('div', { class: 'gr-ar-info' }, 'Kamera wird gestartet …');
+    const val = h('b', null, '');
+    const setB = btn('Punkt setzen', { icon: 'plus', kind: 'primary', onClick: () => add() });
+    const backB = btn('Zurück', { icon: 'undo', onClick: () => { pts.pop(); navigator.vibrate?.(15); } });
+    const doneB = btn('Fertig', { icon: 'check', onClick: () => finish() });
+    const quitB = btn('Abbrechen', { icon: 'x', onClick: () => { result = null; stop(); } });
+    const top = h('div', { class: 'gr-ar-top' }, val, info);
+    const bot = h('div', { class: 'gr-ar-bot' }, quitB, backB, setB, doneB);
+    const cross = h('div', { class: 'gr-ar-cross' });
+    const ov = h('div', { class: 'gr-ar' }, sv, cross, top, bot);
+    for (const el of [top, bot]) el.addEventListener('beforexrselect', (e) => e.preventDefault());
+    document.body.append(ov);
+    const flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+    const add = () => {
+      if (!cur) { navigator.vibrate?.([20, 40, 20]); return; }
+      if (pts.length >= 3 && flat(cur, pts[0]) < 0.15) { finish(); return; }
+      pts.push({ x: cur.x, y: cur.y, z: cur.z });
+      navigator.vibrate?.(30);
+    };
+    const finish = () => {
+      if (pts.length < 3) { info.textContent = 'Mindestens 3 Ecken setzen.'; return; }
+      result = pts.slice(); stop();
+    };
+    const stop = () => { if (sess && !ended) sess.end().catch(() => {}); else cleanup(); };
+    let done;
+    const out = new Promise((r) => { done = r; });
+    const cleanup = () => { if (ov.isConnected) ov.remove(); try { hts?.cancel(); } catch { /* ignore */ } done(result); };
+    // project a point into the overlay (CSS px); null behind the camera
+    const proj = (p) => {
+      if (!lastView) return null;
+      const m = lastView.V, P = lastView.P;
+      const vx = m[0] * p.x + m[4] * p.y + m[8] * p.z + m[12], vy = m[1] * p.x + m[5] * p.y + m[9] * p.z + m[13], vz = m[2] * p.x + m[6] * p.y + m[10] * p.z + m[14], vw = m[3] * p.x + m[7] * p.y + m[11] * p.z + m[15];
+      const cx = P[0] * vx + P[4] * vy + P[8] * vz + P[12] * vw, cy = P[1] * vx + P[5] * vy + P[9] * vz + P[13] * vw, cw = P[3] * vx + P[7] * vy + P[11] * vz + P[15] * vw;
+      if (cw <= 0.01) return null;
+      return { x: ((cx / cw + 1) / 2) * ov.clientWidth, y: ((1 - cy / cw) / 2) * ov.clientHeight };
+    };
+    const draw = () => {
+      let d = '';
+      const all = cur ? [...pts, cur] : pts;
+      const sp = all.map(proj);
+      for (let i = 1; i < sp.length; i++) if (sp[i - 1] && sp[i]) d += `<line x1="${sp[i - 1].x}" y1="${sp[i - 1].y}" x2="${sp[i].x}" y2="${sp[i].y}" stroke="#fff" stroke-width="4"/><line x1="${sp[i - 1].x}" y1="${sp[i - 1].y}" x2="${sp[i].x}" y2="${sp[i].y}" stroke="${C.pri}" stroke-width="2"/>`;
+      sp.slice(0, pts.length).forEach((q, i) => { if (q) d += `<circle cx="${q.x}" cy="${q.y}" r="${i === 0 ? 10 : 6}" fill="${i === 0 ? '#ffe600' : '#fff'}" stroke="#111" stroke-width="2"/>`; });
+      sv.innerHTML = d;
+      cross.classList.toggle('ok', !!cur);
+      if (!cur) info.textContent = pts.length ? 'Boden nicht erkannt – Tablet langsam bewegen' : 'Boden suchen: Tablet langsam über den Boden schwenken';
+      else if (pts.length >= 3 && flat(cur, pts[0]) < 0.15) info.textContent = 'Am Startpunkt – tippen schließt den Raum';
+      else info.textContent = pts.length ? 'Kreuz auf die nächste Ecke am Boden, dann tippen' : 'Kreuz auf die erste Raumecke am Boden, dann tippen';
+      const last = pts[pts.length - 1];
+      const plan = (cur && pts.length >= 2) ? arToPlan([...pts, cur]) : pts.length >= 3 ? arToPlan(pts) : null;
+      val.textContent = [cur && last ? f2(flat(cur, last)) + ' m' : '', pts.length ? pts.length + (pts.length === 1 ? ' Ecke' : ' Ecken') : '', plan && plan.length >= 3 ? f2(areaOf(plan)) + ' m²' : ''].filter(Boolean).join(' · ') || 'Raum messen';
+      doneB.disabled = pts.length < 3; backB.disabled = !pts.length;
+    };
+    try {
+      sess = await navigator.xr.requestSession('immersive-ar', { requiredFeatures: ['hit-test'], optionalFeatures: ['dom-overlay'], domOverlay: { root: ov } });
+    } catch (e) {
+      cleanup();
+      toast('Kamera-Messung konnte nicht starten: ' + (e?.message || e), 'error', 6000);
+      return null;
+    }
+    sess.addEventListener('end', () => { ended = true; if (result === null && pts.length >= 3 && !sess.domOverlayState) result = pts.slice(); cleanup(); });
+    sess.addEventListener('select', () => add());
+    try {
+      const cv = document.createElement('canvas');
+      const gl = cv.getContext('webgl', { xrCompatible: true, alpha: true });
+      if (!gl) throw new Error('WebGL ist auf diesem Gerät nicht verfügbar.');
+      await gl.makeXRCompatible?.();
+      sess.updateRenderState({ baseLayer: new XRWebGLLayer(sess, gl) });
+      ref = await sess.requestReferenceSpace('local');
+      hts = await sess.requestHitTestSource({ space: await sess.requestReferenceSpace('viewer') });
+      const frameCb = (t, frame) => {
+        if (ended) return;
+        sess.requestAnimationFrame(frameCb);
+        const layer = sess.renderState.baseLayer;
+        gl.bindFramebuffer(gl.FRAMEBUFFER, layer.framebuffer);
+        gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+        const pose = frame.getViewerPose(ref);
+        if (!pose) { cur = null; draw(); return; }
+        const v = pose.views[0];
+        lastView = { P: v.projectionMatrix, V: v.transform.inverse.matrix };
+        const hit = frame.getHitTestResults(hts)[0];
+        const pp = hit?.getPose(ref)?.transform.position;
+        cur = pp ? { x: pp.x, y: pp.y, z: pp.z } : null;
+        draw();
+      };
+      sess.requestAnimationFrame(frameCb);
+    } catch (e) {
+      console.error(e);
+      toast('Kamera-Messung nicht möglich: ' + (e?.message || e), 'error', 6000);
+      result = null; stop();
+    }
+    return out;
+  }
+
+  // ---------- tab ----------
+  function render(main) {
+    if (!S.loaded.gr && !S.gr.size) {
+      main.append(h('div', { class: 'page' }, h('div', { class: 'empty' }, h('div', { class: 'spinner', style: { margin: '0 auto 12px' } }), 'Grundrisse werden geladen …')));
+      const off = onData((k) => { if (k.has('gr') || k.has('project')) { off(); if (App.tab === 'gr' && App.view === 'project') showTab('gr'); } });
+      App.cleanup.push(off);
+      return;
+    }
+    const list = floors();
+    if (!list.length) {
+      const card = h('div', { class: 'card empty' },
+        h('div', { class: 'big' }, 'Noch kein Grundriss'),
+        h('div', null, 'Räume durch Antippen der Ecken zeichnen oder Wandlängen eingeben, Türen und Fenster in die Wände setzen. Fläche, Umfang, Volumen und Wandflächen rechnet die App mit.'),
+        h('div', { style: { marginTop: '14px' } }, btn('Grundriss anlegen', { icon: 'plus', kind: 'primary', onClick: () => floorDialog() })),
+        h('div', { class: 'small muted', style: { marginTop: '12px' } }, 'Ein Plan aus dem Reiter „Pläne“ oder ein Foto kann als Hintergrund zum Nachzeichnen dienen. Mit der installierten App auf einem Android-Tablet lassen sich Raumecken auch mit der Kamera messen.'));
+      main.append(h('div', { class: 'page' }, h('div', { class: 'page-inner' }, card)));
+      App.cleanup.push(onData((k) => { if (k.has('gr') && S.gr.size && App.tab === 'gr') showTab('gr'); }));
+      return;
+    }
+    const want = lsGetSafe(lsKey());
+    editor(main, (list.find((g) => g.id === want) || list[0]).id);
+  }
+
+  function floorDialog(existing) {
+    const g = existing || {};
+    const f = {
+      name: h('input', { type: 'text', value: g.name || '', autofocus: true, placeholder: 'z. B. EG, 1. OG, Keller' }),
+      teil: h('input', { type: 'text', value: g.teil || '', placeholder: 'optional' }),
+      h: h('input', { type: 'text', inputmode: 'decimal', value: fT(g.h || 2.5) }),
+    };
+    modal({
+      title: existing ? 'Grundriss bearbeiten' : 'Neuer Grundriss',
+      body: h('div', { class: 'grid2' }, h('label', { class: 'fld' }, 'Bezeichnung', f.name), h('label', { class: 'fld' }, 'Gebäudeteil', f.teil), h('label', { class: 'fld' }, 'Raumhöhe für neue Räume (m)', f.h)),
+      actions: [{ label: 'Abbrechen' }, {
+        label: existing ? 'Speichern' : 'Anlegen', primary: true, onClick: () => {
+          const hh = num(f.h.value);
+          const data = { name: f.name.value.trim() || (existing ? g.name : 'Grundriss ' + (S.gr.size + 1)), teil: f.teil.value.trim(), h: hh > 0.5 && hh < 30 ? hh : 2.5, updatedAt: Date.now() };
+          if (existing) { patchDoc(docPath(existing.id), data); return; }
+          const nid = uid('gr');
+          saveDoc(docPath(nid), { ...data, rooms: [], opens: [], bg: null, order: floors().length, createdAt: Date.now() });
+          lsSetSafe(lsKey(), nid);
+          setTimeout(() => showTab('gr'), 30);
+        },
+      }],
+    });
+  }
+
+  // ---------- editor ----------
+  function editor(main, id) {
+    lsSetSafe(lsKey(), id);
+    const d0 = S.gr.get(id);
+    const st = { rooms: clone(d0.rooms || []), opens: clone(d0.opens || []), bg: clone(d0.bg || null) };
+    let savedAt = d0.updatedAt || 0;
+    let view = { s: 50, tx: 40, ty: 40 }, tool = 'sel', sel = null, draft = [], hover = null, cal = [], act = null, needFit = true;
+    let snapOn = lsGetSafe('begehung.gr.snap') !== '0';
+    const undoS = [], redoS = [], ptrs = new Map();
+    const lastDim = clone(DEF);
+    const ro = RT.canWrite === false;
+    const meta = () => S.gr.get(id) || d0;
+    const defH = () => meta().h || (st.rooms.length ? st.rooms[st.rooms.length - 1].h : 2.5);
+    const room = (rid) => roomIn(st, rid);
+    const opening = (oid) => st.opens.find((o) => o.id === oid);
+
+    // ----- DOM -----
+    const svg = s('svg', { class: 'gr-cv', role: 'application', 'aria-label': 'Zeichenfläche für den Grundriss' });
+    const lg = s('g', {}), bgi = s('image', { preserveAspectRatio: 'none' }), lm = s('g', {});
+    bgi.style.display = 'none';
+    svg.append(lg, bgi, lm);
+    const hintT = h('span');
+    const hint = h('div', { class: 'gr-hint' }, hintT);
+    const stage = h('div', { class: 'gr-stage' }, svg, hint);
+    const side = h('aside', { class: 'gr-side', 'aria-label': 'Eigenschaften' });
+    const floorSel = h('select', { title: 'Grundriss wählen' });
+    const fillSel = () => { floorSel.replaceChildren(...floors().map((g) => h('option', { value: g.id }, floorLabel(g)))); floorSel.value = id; };
+    floorSel.addEventListener('change', () => { lsSetSafe(lsKey(), floorSel.value); showTab('gr'); });
+    const tb = {
+      sel: btn('Auswahl', { icon: 'hand', sm: true, title: 'Auswählen und verschieben (V)', onClick: () => setTool('sel') }),
+      room: btn('Raum', { icon: 'poly', sm: true, title: 'Raum durch Antippen der Ecken zeichnen (R)', onClick: () => setTool('room') }),
+      door: btn('Tür', { icon: 'door', sm: true, title: 'Tür in eine Wand setzen (T)', onClick: () => setTool('door') }),
+      win: btn('Fenster', { icon: 'window', sm: true, title: 'Fenster in eine Wand setzen (F)', onClick: () => setTool('win') }),
+      cal: btn('Maßstab', { icon: 'ruler', sm: true, title: 'Maßstab des Hintergrunds festlegen', onClick: () => setTool('cal') }),
+    };
+    const undoB = btn('', { icon: 'undo', sm: true, alt: 'Rückgängig (Strg+Z)', onClick: () => undo() });
+    const redoB = btn('', { icon: 'undo', sm: true, cls: 'flip', alt: 'Wiederholen (Strg+Y)', onClick: () => redo() });
+    const camB = btn('Kamera', { icon: 'camera', sm: true, title: 'Raumecken mit der Kamera messen', onClick: () => measure() });
+    camB.style.display = 'none';
+    const toolbar = h('div', { class: 'pv-toolbar' },
+      floorSel, btn('', { icon: 'plus', sm: true, alt: 'Neuer Grundriss', onClick: () => floorDialog() }),
+      h('span', { class: 'gr-sep' }), ...Object.values(tb), camB,
+      h('span', { class: 'gr-sep' }), undoB, redoB, btn('', { icon: 'fit', sm: true, alt: 'Alles zeigen', onClick: () => fit() }),
+      btn('Export', { icon: 'download', sm: true, title: 'PDF im Maßstab, Bild oder Raumliste', onClick: () => exportMenu() }));
+    if (ro) for (const k of ['room', 'door', 'win', 'cal']) tb[k].disabled = true;
+    main.append(h('div', { class: 'gr' }, toolbar, stage, side));
+    fillSel();
+
+    // ----- view -----
+    const Sx = (p) => ({ x: p.x * view.s + view.tx, y: p.y * view.s + view.ty });
+    const Wd = (x, y) => ({ x: (x - view.tx) / view.s, y: (y - view.ty) / view.s });
+    const wallPx = () => clamp(0.14 * view.s, 2.5, 16);
+    const P2 = (p) => p.x.toFixed(1) + ',' + p.y.toFixed(1);
+    const ln = (a, b, c, w, ex = '') => `<line x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}" stroke="${c}" stroke-width="${w}"${ex}/>`;
+    const poly = (r) => r.pts.map((p) => P2(Sx(p))).join(' ');
+    const txt = (p, t, o) => { const { size = 12.5, w = 500, c = C.ink, rot = 0 } = o || {}; return `<text x="${p.x.toFixed(1)}" y="${p.y.toFixed(1)}" font-size="${size}" font-weight="${w}" fill="${c}" stroke="${C.bg}" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round" text-anchor="middle" dominant-baseline="central"${rot ? ` transform="rotate(${rot.toFixed(1)} ${p.x.toFixed(1)} ${p.y.toFixed(1)})"` : ''}>${esc(t)}</text>`; };
+    const upright = (u) => { let a = (Math.atan2(u.y, u.x) * 180) / Math.PI; if (a > 89.99) a -= 180; else if (a < -90.01) a += 180; return a; };
+
+    function gridSVG(W, H) {
+      const a = Wd(0, 0), b = Wd(W, H), sp = [0.1, 0.25, 0.5, 1, 2, 5, 10, 20, 50].find((v) => v * view.s >= 14) || 50, maj = sp < 1 ? 1 : sp * 5;
+      let d1 = '', d2 = '';
+      for (let k = Math.floor(a.x / sp); k * sp <= b.x; k++) { const x = k * sp, X = (x * view.s + view.tx).toFixed(1), seg = `M${X} 0V${H}`; if (Math.abs(x / maj - Math.round(x / maj)) < 1e-6) d2 += seg; else d1 += seg; }
+      for (let k = Math.floor(a.y / sp); k * sp <= b.y; k++) { const y = k * sp, Y = (y * view.s + view.ty).toFixed(1), seg = `M0 ${Y}H${W}`; if (Math.abs(y / maj - Math.round(y / maj)) < 1e-6) d2 += seg; else d1 += seg; }
+      return `<path d="${d1}" stroke="${C.g1}" stroke-width="1" fill="none"/><path d="${d2}" stroke="${C.g2}" stroke-width="1" fill="none"/>`;
+    }
+    function drawPlan(exp) {
+      const ws = wallPx(), hf = ws / 2, fo = st.bg && !exp ? 0.5 : 1, sl = exp ? null : sel;
+      let o = '';
+      for (const r of st.rooms) { const on = sl && sl.room === r.id && sl.kind !== 'open'; o += `<polygon points="${poly(r)}" fill="${on ? C.selFill : C.fill}" fill-opacity="${on ? 1 : fo}"/>`; }
+      if (sl) {
+        const r = room(sl.room);
+        if (r && sl.kind === 'wall') { const g = wallOf(r, sl.i); o += ln(Sx(g.a), Sx(g.b), C.band, ws + 12, ' stroke-linecap="round"'); }
+        else if (r && (sl.kind === 'room' || sl.kind === 'corner')) o += `<polygon points="${poly(r)}" fill="none" stroke="${C.band}" stroke-width="${ws + 10}" stroke-linejoin="round"/>`;
+        else if (sl.kind === 'open') { const g = openGeo(st, opening(sl.open)); if (g) o += ln(Sx(g.p1), Sx(g.p2), C.band, ws + 16); }
+      }
+      for (const r of st.rooms) o += `<polygon points="${poly(r)}" fill="none" stroke="${C.ink}" stroke-width="${ws}" stroke-linejoin="miter" stroke-miterlimit="4"/>`;
+      for (const q of st.opens) {
+        const g = openGeo(st, q);
+        if (!g) continue;
+        const a = Sx(g.p1), b = Sx(g.p2), n = g.n, of = (p, k) => ({ x: p.x + n.x * k, y: p.y + n.y * k });
+        o += ln(a, b, C.bg, ws + 1.5) + ln(of(a, -hf), of(a, hf), C.ink, 1.5) + ln(of(b, -hf), of(b, hf), C.ink, 1.5);
+        if (q.type === 'win') o += ln(of(a, -hf * 0.7), of(b, -hf * 0.7), C.ink, 1.2) + ln(of(a, hf * 0.7), of(b, hf * 0.7), C.ink, 1.2) + ln(a, b, C.ink, 1);
+        else {
+          const hp = q.hinge ? b : a, fp = q.hinge ? a : b, R = g.w * view.s, le = of(hp, (q.out ? -1 : 1) * R), cr = (fp.x - hp.x) * (le.y - hp.y) - (fp.y - hp.y) * (le.x - hp.x);
+          o += `<path d="M${P2(fp)} A${R.toFixed(1)} ${R.toFixed(1)} 0 0 ${cr > 0 ? 1 : 0} ${P2(le)}" fill="none" stroke="${C.ink}" stroke-width="1" stroke-dasharray="4 3"/>` + ln(hp, le, C.ink, 2.2);
+        }
+      }
+      for (const r of st.rooms) for (let i = 0; i < r.pts.length; i++) {
+        const g = wallOf(r, i);
+        if (g.L * view.s < 46) continue;
+        const m = Sx(vm(va(g.a, g.b), 0.5));
+        o += txt({ x: m.x + g.n.x * (hf + 11), y: m.y + g.n.y * (hf + 11) }, f2(g.L), { rot: upright(g.u) });
+      }
+      if (view.s >= 55) for (const q of st.opens) {
+        const g = openGeo(st, q);
+        if (!g) continue;
+        const m = Sx(g.c), k = q.type === 'win' ? -(hf + 11) : -(q.out ? -1 : 1) * (hf + 24);
+        o += txt({ x: m.x + g.n.x * k, y: m.y + g.n.y * k }, cm(g.w) + '/' + cm(q.h), { size: 11.5, w: 400, c: C.mut, rot: upright(g.u) });
+      }
+      for (const r of st.rooms) {
+        const c = Sx(labelAt(r.pts)), A = areaOf(r.pts);
+        if (Math.sqrt(A) * view.s < 80) o += txt(c, r.name + ' ' + f2(A, 1) + ' m²', { size: 11.5, w: 700 });
+        else o += txt({ x: c.x, y: c.y - 9 }, r.name, { size: 14.5, w: 700 }) + txt({ x: c.x, y: c.y + 9 }, f2(A) + ' m²', { size: 13 });
+      }
+      return o;
+    }
+    function overlay() {
+      let o = '';
+      const ws = wallPx();
+      if (sel && sel.kind !== 'open') { const r = room(sel.room); if (r) r.pts.forEach((p, i) => { const q = Sx(p), on = sel.kind === 'corner' && sel.i === i; o += `<circle cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="${on ? 9 : 7}" fill="${on ? C.pri : '#fff'}" stroke="${C.pri}" stroke-width="2.5"/>`; }); }
+      if (tool === 'room') {
+        const pts = draft.map(Sx), hv = hover ? Sx(hover) : null;
+        if (pts.length) {
+          let d = 'M' + pts.map(P2).join(' L');
+          if (hv) d += ' L' + P2(hv);
+          o += `<path d="${d}" fill="none" stroke="${C.ink}" stroke-width="${ws}" stroke-linejoin="miter" opacity=".85"/>`;
+          for (let i = 1; i < draft.length; i++) { const m = Sx(vm(va(draft[i - 1], draft[i]), 0.5)); o += txt({ x: m.x, y: m.y - 14 }, f2(vl(vs(draft[i], draft[i - 1])))); }
+          const f = pts[0], cl = hover && hover.close;
+          o += `<circle cx="${f.x.toFixed(1)}" cy="${f.y.toFixed(1)}" r="${cl ? 14 : 10}" fill="${cl ? C.pri : 'none'}" stroke="${C.pri}" stroke-width="2.5"/>`;
+          pts.forEach((p) => { o += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="${C.ink}"/>`; });
+        }
+        if (hv) {
+          o += `<circle cx="${hv.x.toFixed(1)}" cy="${hv.y.toFixed(1)}" r="6" fill="#fff" stroke="${C.pri}" stroke-width="2.5"/>`;
+          if (draft.length) {
+            const t = f2(vl(vs(hover, draft[draft.length - 1]))) + ' m', w = t.length * 7.8 + 18, y = hv.y < 70 ? hv.y + 30 : hv.y - 44;
+            o += `<rect x="${(hv.x - w / 2).toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="26" rx="8" fill="${C.pri}"/><text x="${hv.x.toFixed(1)}" y="${(y + 13).toFixed(1)}" font-size="14" font-weight="700" fill="#fff" text-anchor="middle" dominant-baseline="central">${esc(t)}</text>`;
+          }
+        }
+      }
+      if (tool === 'cal' && cal.length) {
+        if (cal[1]) o += ln(Sx(cal[0]), Sx(cal[1]), '#fff', 5) + ln(Sx(cal[0]), Sx(cal[1]), C.pri, 2.5);
+        for (const p of cal) { const q = Sx(p); o += `<circle cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="7" fill="#fff" stroke="${C.pri}" stroke-width="2.5"/>`; }
+      }
+      return o;
+    }
+    function scaleBar(H) {
+      const L = [0.5, 1, 2, 5, 10, 20, 50].find((v) => v * view.s >= 60) || 50, px = L * view.s, x = 14, y = H - 14;
+      return `<path d="M${x} ${y - 6}V${y}H${(x + px).toFixed(1)}V${y - 6}" fill="none" stroke="${C.ink}" stroke-width="2"/>` + txt({ x: x + px / 2, y: y - 14 }, String(L).replace('.', ',') + ' m', { size: 12 });
+    }
+    function hintText() {
+      if (tool === 'room') { if (draft.length >= 2 && hover && !hover.close) return 'Fläche bisher: ' + f2(areaOf([...draft, hover])) + ' m²'; return draft.length ? 'Tipp auf den ersten Punkt schließt den Raum' : 'Ecken nacheinander antippen · mit zwei Fingern verschieben und zoomen'; }
+      if (tool === 'door') return 'Auf eine Wand tippen, um eine Tür einzusetzen';
+      if (tool === 'win') return 'Auf eine Wand tippen, um ein Fenster einzusetzen';
+      if (tool === 'cal') return 'Zwei Punkte mit bekanntem Abstand auf dem Hintergrund antippen';
+      if (tool === 'bgmove') return 'Hintergrund ziehen, um ihn unter die Räume zu schieben';
+      return sel ? '' : 'Tippen wählt aus · Ausgewähltes lässt sich ziehen';
+    }
+    function draw() {
+      const W = svg.clientWidth, H = svg.clientHeight;
+      if (!W) return;
+      lg.innerHTML = gridSVG(W, H);
+      if (st.bg && bgUrl) {
+        const p = Sx({ x: st.bg.x, y: st.bg.y });
+        if (bgi.getAttribute('href') !== bgUrl) bgi.setAttribute('href', bgUrl);
+        bgi.setAttribute('x', p.x); bgi.setAttribute('y', p.y);
+        bgi.setAttribute('width', Math.max(1, st.bg.w * view.s)); bgi.setAttribute('height', Math.max(1, st.bg.w * st.bg.ar * view.s));
+        bgi.setAttribute('opacity', st.bg.op ?? 0.5); bgi.style.display = '';
+      } else bgi.style.display = 'none';
+      lm.innerHTML = drawPlan(false) + overlay() + scaleBar(H);
+      const t = hintText();
+      hintT.textContent = t; hint.style.display = t ? '' : 'none';
+    }
+
+    // ----- background -----
+    let bgUrl = null, bgKey = '';
+    App.cleanup.push(() => { if (bgUrl) URL.revokeObjectURL(bgUrl); bgUrl = null; });
+    async function planPageBlob(planId, page) {
+      const plan = S.plans.get(planId);
+      if (!plan) throw new Error('Der Plan ist nicht mehr im Projekt.');
+      const pg = await PlanSrc.page(plan, page);
+      const k = Math.min(4, 2400 / Math.max(pg.W, pg.H));
+      const c = document.createElement('canvas');
+      c.width = Math.round(pg.W * k); c.height = Math.round(pg.H * k);
+      await pg.render(c, k, 0, 0).promise;
+      const b = await new Promise((res) => c.toBlob(res, 'image/jpeg', 0.85));
+      c.width = c.height = 0;
+      if (!b) throw new Error('Plan konnte nicht gezeichnet werden.');
+      return { blob: b, ar: pg.H / pg.W };
+    }
+    async function loadBg() {
+      const b = st.bg, key = b ? (b.kind === 'plan' ? `p:${b.planId}:${b.page}` : 'a:' + b.assetId) : '';
+      if (key === bgKey) return;
+      bgKey = key;
+      if (bgUrl) { URL.revokeObjectURL(bgUrl); bgUrl = null; }
+      draw();
+      if (!b) return;
+      try {
+        const blob = b.kind === 'plan' ? (await planPageBlob(b.planId, b.page)).blob : await PLATFORM.fetchBlob(b.assetId);
+        if (bgKey !== key || !svg.isConnected) return;
+        bgUrl = URL.createObjectURL(blob);
+        draw();
+      } catch (e) { console.warn(e); if (bgKey === key) toast('Hintergrund konnte nicht geladen werden: ' + (e?.message || e), 'error', 5000); }
+    }
+    function bgPlace(ar, wM) {
+      const a = Wd(0, 0), b = Wd(svg.clientWidth, svg.clientHeight);
+      let w = wM || (b.x - a.x) * 0.85;
+      if (!wM && w * ar > (b.y - a.y) * 0.85) w = ((b.y - a.y) * 0.85) / ar;
+      const bb = st.rooms.length ? bbox() : null;
+      const cx = bb ? (bb.x0 + bb.x1) / 2 : (a.x + b.x) / 2, cy = bb ? (bb.y0 + bb.y1) / 2 : (a.y + b.y) / 2;
+      return { x: r6(cx - w / 2), y: r6(cy - (w * ar) / 2), w: r6(w), ar };
+    }
+    function pickPlanPage() {
+      const plans = plansSorted();
+      if (!plans.length) { toast('Im Projekt sind noch keine Pläne hochgeladen (Reiter „Pläne“).'); return; }
+      const sl = h('select');
+      for (const p of plans) for (let i = 0; i < (p.pageCount || 1); i++) {
+        const pm = (p.pages || [])[i] || {};
+        sl.append(h('option', { value: p.id + '|' + i }, p.name + (pageLabel(p, i) ? ' – ' + pageLabel(p, i) : '') + (pm.scale ? ' (mit Maßstab)' : '')));
+      }
+      if (st.bg?.kind === 'plan') sl.value = st.bg.planId + '|' + st.bg.page;
+      modal({
+        title: 'Plan als Hintergrund',
+        body: h('div', null, h('label', { class: 'fld' }, 'Plan und Seite', sl),
+          h('div', { class: 'small muted', style: { marginTop: '10px' } }, 'Hat die Seite im Reiter „Pläne“ einen Maßstab, übernimmt der Grundriss ihn. Sonst legst du den Maßstab danach über zwei Punkte mit bekanntem Abstand fest.')),
+        actions: [{ label: 'Abbrechen' }, { label: 'Hinterlegen', primary: true, onClick: () => { const [pl, pg] = sl.value.split('|'); setPlanBg(pl, +pg); } }],
+      });
+    }
+    async function setPlanBg(planId, page) {
+      const bb = busyBox('Plan wird vorbereitet …');
+      try {
+        const plan = S.plans.get(planId), pg = await PlanSrc.page(plan, page), ar = pg.H / pg.W;
+        const sc = geoPageMeta(planId, page).scale, k = sc ? geoPlanK(sc) : null;
+        pushUndo();
+        st.bg = { kind: 'plan', planId, page, ...bgPlace(ar, k ? sc.W * k : 0), op: 0.5 };
+        commit(); loadBg(); fit();
+        if (k) toast('Plan mit Maßstab hinterlegt.', 'ok');
+        else { setTool('cal'); toast('Plan hinterlegt – jetzt den Maßstab festlegen.'); }
+      } catch (e) { console.error(e); toast('Plan konnte nicht hinterlegt werden: ' + (e?.message || e), 'error', 6000); } finally { bb.close(); }
+    }
+    async function pickImageBg() {
+      if (!canUpload()) return;
+      const [file] = await pickFile('image/png,image/jpeg,image/webp');
+      if (!file) return;
+      const bb = busyBox('Bild wird vorbereitet …');
+      try {
+        const bmp = await createImageBitmap(file);
+        const k = Math.min(1, 2400 / Math.max(bmp.width, bmp.height)), c = document.createElement('canvas');
+        c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+        const x = c.getContext('2d');
+        x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(bmp, 0, 0, c.width, c.height);
+        bmp.close?.();
+        const blob = await new Promise((res) => c.toBlob(res, 'image/jpeg', 0.85));
+        const ar = c.height / c.width;
+        const up = await withTimeout(RT.assets.upload(blob, { type: 'image/jpeg' }), 120000);
+        pushUndo();
+        st.bg = { kind: 'img', assetId: up.id, ...bgPlace(ar, 0), op: 0.5 };
+        commit(); loadBg(); setTool('cal');
+        toast('Bild hinterlegt – jetzt den Maßstab festlegen.');
+      } catch (e) { console.error(e); toast('Bild konnte nicht hinterlegt werden: ' + (e?.message || e), 'error', 6000); } finally { bb.close(); }
+    }
+    function applyCal() {
+      const inp = side.querySelector('#gr-cald'), v = num(inp?.value);
+      if (!(v > 0)) { toast('Abstand in Metern eingeben.'); inp?.focus(); return; }
+      const m = vl(vs(cal[1], cal[0]));
+      if (m < 1e-6 || !st.bg) return;
+      const f = v / m, c = cal[0], b = st.bg;
+      pushUndo();
+      b.x = r6(c.x + (b.x - c.x) * f); b.y = r6(c.y + (b.y - c.y) * f); b.w = r6(b.w * f);
+      cal = []; tool = 'room'; syncTools(); commit(); fit();
+      toast('Maßstab übernommen – jetzt die Räume nachzeichnen.', 'ok');
+    }
+
+    // ----- side panel -----
+    const fld = (fid, label, v, cls = '') => `<label class="hl-f${cls ? ' ' + cls : ''}"><span>${label}</span><input type="text" inputmode="decimal" id="${fid}" value="${esc(v)}" autocomplete="off"${ro ? ' disabled' : ''}></label>`;
+    const B = (a, label, cls = '', extra = '') => `<button type="button" class="btn sm${cls ? ' ' + cls : ''}" data-a="${a}"${extra}${ro && !/^(min|desel|toroom|selroom|selopen|tool-sel|copy|csv)$/.test(a) ? ' disabled' : ''}>${esc(label)}</button>`;
+    const minB = '<button type="button" class="btn sm ghost icon gr-min" data-a="min" aria-label="Bereich ein- oder ausklappen" title="Ein- oder ausklappen">' + icon('down').outerHTML + '</button>';
+    const head = (t, sub) => `<div class="gr-ph"><h3 id="gr-pt">${esc(t)}<small id="gr-ps">${esc(sub || '')}</small></h3>${minB}</div>`;
+    function pAll() {
+      const g = meta(), n = st.rooms.length, A = st.rooms.reduce((t, r) => t + areaOf(r.pts), 0), V = st.rooms.reduce((t, r) => t + areaOf(r.pts) * r.h, 0);
+      let o = head(floorLabel(g), n + (n === 1 ? ' Raum' : ' Räume'));
+      if (n) {
+        o += `<div class="gr-big"><span id="gr-at">${f2(A)}</span> <small>m²</small></div><div class="gr-note">Summe der Raumflächen (Innenmaße) · <span id="gr-av">${f2(V, 1)}</span> m³</div>`;
+        o += `<ul class="gr-list">${st.rooms.map((r) => `<li><button type="button" data-a="selroom" data-id="${esc(r.id)}"><span>${esc(r.name)}</span><b>${f2(areaOf(r.pts))} m²</b></button></li>`).join('')}</ul>`;
+        o += `<div class="gr-acts">${B('copy', 'Raumliste kopieren')}${B('tool-room', 'Raum zeichnen')}</div>`;
+      } else o += `<p class="gr-note">Noch keine Räume. Wähle oben „Raum“ und tippe die Ecken an – oder gib die Wandlängen ein${arOk ? ', oder miss die Ecken mit der Kamera' : ''}.</p><div class="gr-acts">${B('tool-room', 'Ersten Raum zeichnen', 'primary')}${arOk ? B('cam', 'Mit Kamera messen') : ''}</div>`;
+      o += `<label class="fld check gr-snap"><input type="checkbox" id="gr-snap"${snapOn ? ' checked' : ''}> Fangen: 5-cm-Raster, rechte Winkel, Ecken</label>`;
+      o += '<hr><div class="gr-sub">Hintergrund</div>';
+      if (st.bg) {
+        const pl = st.bg.kind === 'plan' ? S.plans.get(st.bg.planId) : null;
+        o += `<div class="gr-note">${st.bg.kind === 'plan' ? esc((pl?.name || 'Plan') + (pl && pageLabel(pl, st.bg.page) ? ' – ' + pageLabel(pl, st.bg.page) : '')) : 'Bild'} · Deckkraft</div><input type="range" id="gr-bgop" min="0.1" max="1" step="0.05" value="${st.bg.op ?? 0.5}" aria-label="Deckkraft des Hintergrunds"${ro ? ' disabled' : ''}>`;
+        o += `<div class="gr-acts">${B('tool-cal', 'Maßstab festlegen')}${B('tool-bgmove', tool === 'bgmove' ? 'Verschieben beenden' : 'Verschieben', tool === 'bgmove' ? 'on' : '')}${B('bgdel', 'Entfernen', 'danger')}</div>`;
+      } else o += `<div class="gr-acts">${B('bgplan', 'Plan aus dem Projekt')}${B('bgimg', 'Bild oder Foto')}</div><div class="gr-note">Zum maßstäblichen Nachzeichnen. Ein Plan mit Maßstab aus dem Reiter „Pläne“ passt sofort.</div>`;
+      o += `<hr><div class="gr-acts">${B('floor-edit', 'Bezeichnung und Höhe')}${B('floor-dup', 'Duplizieren')}${B('floor-del', 'Grundriss löschen', 'danger')}</div>`;
+      return o;
+    }
+    function pRoom(r) {
+      const t = stats(st, r);
+      let o = head(r.name, 'Raum');
+      o += `<div class="gr-big"><span id="gr-ra">${f2(t.A)}</span> <small>m²</small></div>`;
+      o += `<div class="gr-kv"><div><span>Umfang</span><b id="gr-ru">${f2(t.U)} m</b></div><div><span>Volumen</span><b id="gr-rv">${f2(t.V, 1)} m³</b></div><div><span>Wandfläche netto</span><b id="gr-rw">${f2(t.W, 1)} m²</b></div><div><span>Fenster · Türen</span><b id="gr-ro">${t.fn} (${f2(t.fa)} m²) · ${t.dn}</b></div></div>`;
+      o += `<div class="hl-row"><label class="hl-f hl-wide"><span>Name</span><input type="text" id="gr-rn" value="${esc(r.name)}" autocomplete="off"${ro ? ' disabled' : ''}></label>${fld('gr-rh', 'Raumhöhe m', fT(r.h))}</div>`;
+      o += '<div class="gr-note" style="margin-top:12px">Wandlängen in m (Innenmaß). Eine neue Länge streckt den Raum in Wandrichtung.</div>';
+      o += r.pts.map((p, i) => { const n = st.opens.filter((q) => q.room === r.id && q.wall === i).length; return `<div class="gr-wl"><span>W${i + 1}</span><input type="text" inputmode="decimal" id="gr-wl-${i}" value="${f2(wallOf(r, i).L)}" aria-label="Länge Wand ${i + 1}" autocomplete="off"${ro ? ' disabled' : ''}><span id="gr-wo-${i}">${n ? n + ' Öffn.' : ''}</span></div>`; }).join('');
+      return o + `<div class="gr-acts">${B('dup', 'Duplizieren')}${B('delroom', 'Löschen', 'danger')}${B('desel', 'Fertig')}</div><div class="gr-note">Ausgewählten Raum ziehen verschiebt ihn, Ecken ziehen ändert die Form. Eine Wand antippen für Türen und Fenster.</div>`;
+    }
+    function pWall(r, i) {
+      const g = wallOf(r, i), os = st.opens.filter((q) => q.room === r.id && q.wall === i);
+      let o = head('Wand ' + (i + 1), r.name);
+      o += `<div class="hl-row">${fld('gr-wlen', 'Länge m (Innenmaß)', f2(g.L), 'hl-wide')}</div>`;
+      o += `<div class="gr-acts">${B('addwin', '+ Fenster')}${B('adddoor', '+ Tür')}${B('split', 'Wand teilen')}${B('toroom', 'Zum Raum')}</div>`;
+      if (os.length) o += `<ul class="gr-list">${os.map((q) => `<li><button type="button" data-a="selopen" data-id="${esc(q.id)}"><span>${q.type === 'win' ? 'Fenster' : 'Tür'} ${cm(q.w)}/${cm(q.h)}</span><b>${f2(q.w * q.h)} m²</b></button></li>`).join('')}</ul>`;
+      return o + '<div class="gr-note">Ausgewählte Wand ziehen verschiebt sie parallel.</div>';
+    }
+    function pCorner(r, i) {
+      return head('Ecke ' + (i + 1), r.name) + `<p class="gr-note">Ziehen zum Verschieben. Die Ecke rastet am Raster, an Nachbarecken und an anderen Räumen ein.</p><div class="gr-acts">${r.pts.length > 3 ? B('delcorner', 'Ecke löschen', 'danger') : ''}${B('toroom', 'Zum Raum')}</div>`;
+    }
+    function pOpen(q) {
+      const r = room(q.room), g = openGeo(st, q), win = q.type === 'win';
+      let o = head(win ? 'Fenster' : 'Tür', r.name + ' · Wand ' + (q.wall + 1));
+      o += `<div class="seg" role="group" aria-label="Art der Öffnung"><button type="button" data-a="otype" data-v="win" class="${win ? 'active' : ''}"${ro ? ' disabled' : ''}>Fenster</button><button type="button" data-a="otype" data-v="door" class="${win ? '' : 'active'}"${ro ? ' disabled' : ''}>Tür</button></div>`;
+      o += `<div class="hl-row" style="margin-top:10px">${fld('gr-ow', 'Breite m', fT(q.w))}${fld('gr-oh', 'Höhe m', fT(q.h))}${win ? fld('gr-ob', 'Brüstung m', fT(q.bh)) : ''}</div>`;
+      o += `<div class="hl-row">${fld('gr-oe', 'Abstand zur Ecke ' + (q.wall + 1) + ' m', fT(g ? g.off - g.w / 2 : 0), 'hl-wide')}</div>`;
+      o += `<div class="gr-note">Fläche <b id="gr-oa">${f2(q.w * q.h)} m²</b> · im Plan als Breite/Höhe in cm</div>`;
+      if (!win) o += `<div class="gr-acts">${B('hinge', 'Anschlag wechseln')}<button type="button" class="btn sm" data-a="swing"${ro ? ' disabled' : ''}><span id="gr-os">${q.out ? 'Öffnet nach außen' : 'Öffnet nach innen'}</span></button></div>`;
+      return o + `<div class="gr-acts">${B('delopen', 'Löschen', 'danger')}${B('toroom', 'Zum Raum')}${B('desel', 'Fertig')}</div>`;
+    }
+    function pNew() {
+      const d = lastDim[tool];
+      return head(tool === 'door' ? 'Tür einsetzen' : 'Fenster einsetzen') + `<p class="gr-note">Tippe im Plan auf eine Wand. Die Öffnung bekommt diese Maße, du kannst sie danach ändern.</p><div class="hl-row">${fld('gr-nw', 'Breite m', fT(d.w))}${fld('gr-nh', 'Höhe m', fT(d.h))}${tool === 'win' ? fld('gr-nb', 'Brüstung m', fT(d.bh)) : ''}</div>`;
+    }
+    function pDraw() {
+      const n = draft.length;
+      let o = head('Raum zeichnen', n ? n + (n === 1 ? ' Ecke' : ' Ecken') : '');
+      o += `<p class="gr-note">${n ? 'Weitere Ecken antippen. Tipp auf den ersten Punkt schließt den Raum.' : 'Erste Ecke im Plan antippen – oder Wandlängen eingeben, z. B. vom Laser-Entfernungsmesser.'}</p>`;
+      if (arOk && !n) o += `<div class="gr-acts">${B('cam', 'Ecken mit der Kamera messen', 'primary')}</div>`;
+      o += `<div class="hl-row">${fld('gr-dlen', n ? 'Nächste Wand m' : 'Erste Wand m (Start in der Bildmitte)', '', 'hl-wide')}</div>`;
+      o += `<div class="gr-dir">${[['right', 1, 0, 'nach rechts'], ['down', 0, 1, 'nach unten'], ['left', -1, 0, 'nach links'], ['up', 0, -1, 'nach oben']].map(([k, x, y, t]) => `<button type="button" class="btn" data-a="dir" data-x="${x}" data-y="${y}" aria-label="Wand ${t} anlegen" title="Wand ${t}">${icon(k).outerHTML}</button>`).join('')}</div>`;
+      o += `<div class="gr-acts">${B('close', 'Raum schließen', 'primary', n < 3 ? ' disabled' : '')}${B('back', 'Letzte Ecke weg', '', n ? '' : ' disabled')}${B('cancel', 'Abbrechen')}</div>`;
+      return o + `<hr><div class="gr-sub">Rechteckraum aus Maßen</div><div class="hl-row">${fld('gr-rw', 'Breite m', '')}${fld('gr-rd', 'Tiefe m', '')}</div><div class="gr-acts">${B('rect', 'Rechteck anlegen')}</div>`;
+    }
+    function pCal() {
+      let o = head('Maßstab festlegen', 'Hintergrund');
+      if (!st.bg) return o + `<p class="gr-note">Zuerst einen Hintergrund hinterlegen.</p><div class="gr-acts">${B('bgplan', 'Plan aus dem Projekt')}${B('bgimg', 'Bild oder Foto')}</div>`;
+      o += '<p class="gr-note">Tippe zwei Punkte auf dem Hintergrund an, deren Abstand du kennst – etwa die Enden einer bemaßten Wand.</p>';
+      o += cal.length === 2 ? `<div class="hl-row">${fld('gr-cald', 'Tatsächlicher Abstand m', '', 'hl-wide')}</div><div class="gr-acts">${B('calok', 'Übernehmen', 'primary')}${B('calreset', 'Neu setzen')}</div>` : `<p class="gr-note">${cal.length} von 2 Punkten gesetzt</p>`;
+      return o + `<div class="gr-acts">${B('tool-sel', 'Fertig')}</div>`;
+    }
+    function panelHTML() {
+      if (tool === 'room') return pDraw();
+      if (tool === 'cal') return pCal();
+      const q = sel?.kind === 'open' && opening(sel.open);
+      if (q) return pOpen(q);
+      const r = sel && room(sel.room);
+      if (r && sel.kind === 'wall') return pWall(r, sel.i);
+      if (r && sel.kind === 'corner') return pCorner(r, sel.i);
+      if (r) return pRoom(r);
+      if (tool === 'door' || tool === 'win') return pNew();
+      return pAll();
+    }
+    let pk = '';
+    const pkey = () => [tool, sel?.kind, sel?.room, sel?.i, sel?.open, sel && room(sel.room) ? room(sel.room).pts.length : '', st.rooms.length, st.opens.length, draft.length, cal.length, !!st.bg, arOk].join('|');
+    function renderPanel() {
+      const k = pkey(), o = panelHTML();
+      if (k === pk) {
+        const t = document.createElement('template');
+        t.innerHTML = o;
+        for (const n of t.content.querySelectorAll('[id]')) {
+          const e = side.querySelector('#' + CSS.escape(n.id));
+          if (!e) continue;
+          if (e.tagName === 'INPUT') { if (e !== document.activeElement && e.type === 'text') e.value = n.value; } else e.innerHTML = n.innerHTML;
+        }
+        return;
+      }
+      pk = k;
+      side.innerHTML = o;
+    }
+    function syncTools() {
+      for (const [k, b] of Object.entries(tb)) b.classList.toggle('on', k === tool || (k === 'cal' && tool === 'bgmove'));
+      tb.cal.style.display = st.bg ? '' : 'none';
+      undoB.disabled = !undoS.length; redoB.disabled = !redoS.length;
+      svg.classList.toggle('cross', tool !== 'sel' && tool !== 'bgmove');
+    }
+    function renderAll() { draw(); renderPanel(); syncTools(); }
+
+    // ----- state, undo, save -----
+    const snap = () => JSON.stringify({ rooms: st.rooms, opens: st.opens, bg: st.bg });
+    function pushUndo() { undoS.push(snap()); if (undoS.length > 150) undoS.shift(); redoS.length = 0; }
+    function restore(x) { const o = JSON.parse(x); st.rooms = o.rooms; st.opens = o.opens; st.bg = o.bg; draft = []; cal = []; fixSel(); loadBg(); }
+    function undo() { if (!undoS.length) return; redoS.push(snap()); restore(undoS.pop()); commit(); }
+    function redo() { if (!redoS.length) return; undoS.push(snap()); restore(redoS.pop()); commit(); }
+    function fixSel() {
+      if (!sel) return;
+      const r = room(sel.room);
+      if (!r) { sel = null; return; }
+      if (sel.kind === 'open' && !opening(sel.open)) sel = { kind: 'room', room: r.id };
+      if ((sel.kind === 'wall' || sel.kind === 'corner') && sel.i >= r.pts.length) sel = { kind: 'room', room: r.id };
+    }
+    function commit() {
+      if (!ro) { savedAt = Date.now(); patchDoc(docPath(id), { rooms: st.rooms, opens: st.opens, bg: st.bg, updatedAt: savedAt }); }
+      renderAll();
+    }
+    App.cleanup.push(onData((k) => {
+      if (!k.has('gr') && !k.has('plans')) return;
+      const d = S.gr.get(id);
+      if (!d) { if (S.loaded.gr && App.tab === 'gr') showTab('gr'); return; }
+      if (k.has('gr')) fillSel();
+      if (k.has('gr') && (d.updatedAt || 0) !== savedAt && !act) {
+        st.rooms = clone(d.rooms || []); st.opens = clone(d.opens || []); st.bg = clone(d.bg || null);
+        savedAt = d.updatedAt || 0; draft = []; fixSel(); loadBg(); renderAll();
+      } else if (k.has('gr')) renderPanel();
+    }));
+
+    // ----- snapping -----
+    function snapPoint(w, ref, skip) {
+      const tw = 12 / view.s;
+      if (tool === 'room' && draft.length >= 3 && vl(vs(w, draft[0])) < tw * 1.4) return { x: draft[0].x, y: draft[0].y, close: true };
+      if (!snapOn) return { x: w.x, y: w.y };
+      const all = [];
+      for (const r of st.rooms) r.pts.forEach((p, i) => { if (!(skip && skip.room === r.id && skip.i === i)) all.push(p); });
+      all.push(...draft);
+      let best = null, bd = tw;
+      for (const p of all) { const d = vl(vs(w, p)); if (d < bd) { bd = d; best = p; } }
+      if (best) return { x: best.x, y: best.y };
+      let out = null, lockX = false, lockY = false;
+      if (ref) {
+        const v = vs(w, ref), L = vl(v);
+        if (L > 1e-6) {
+          const ang = Math.atan2(v.y, v.x), q = Math.round(ang / (Math.PI / 4)) * (Math.PI / 4);
+          if (Math.abs(ang - q) < 0.07) {
+            const Ls = Math.round(L / G) * G, c = Math.round(Math.cos(q) * 1e9) / 1e9, sn = Math.round(Math.sin(q) * 1e9) / 1e9;
+            out = { x: ref.x + c * Ls, y: ref.y + sn * Ls }; lockY = sn === 0; lockX = c === 0;
+            if (!lockX && !lockY) return { x: r6(out.x), y: r6(out.y) };
+          }
+        }
+      }
+      if (!out) out = { x: Math.round(w.x / G) * G, y: Math.round(w.y / G) * G };
+      const t = 8 / view.s;
+      let ax = null, ay = null, bx = t, by = t;
+      for (const p of all) { const ex = Math.abs(out.x - p.x), ey = Math.abs(out.y - p.y); if (!lockX && ex < bx) { bx = ex; ax = p.x; } if (!lockY && ey < by) { by = ey; ay = p.y; } }
+      if (ax !== null) out.x = ax;
+      if (ay !== null) out.y = ay;
+      return { x: r6(out.x), y: r6(out.y) };
+    }
+
+    // ----- editing -----
+    function remap(r, fn) {
+      const os = st.opens.filter((q) => q.room === r.id).map((q) => ({ q, g: openGeo(st, q) }));
+      fn();
+      for (const { q, g } of os) {
+        if (!g) continue;
+        let bi = 0, bd = 1e9, bt = 0;
+        for (let i = 0; i < r.pts.length; i++) { const w = wallOf(r, i), x = segDist(g.c, w.a, w.b); if (x.d < bd) { bd = x.d; bi = i; bt = x.t * w.L; } }
+        q.wall = bi; q.off = bt;
+      }
+    }
+    function setWallLen(r, i, L) {
+      const g = wallOf(r, i), d = L - g.L;
+      if (Math.abs(d) < 1e-6) return;
+      const pe = vd(vs(g.b, g.a), g.u);
+      pushUndo();
+      r.pts = r.pts.map((p) => (vd(vs(p, g.a), g.u) >= pe - 1e-6 ? { x: r6(p.x + g.u.x * d), y: r6(p.y + g.u.y * d) } : p));
+      commit();
+    }
+    function addOpening(r, i, off, type) {
+      const g = wallOf(r, i), d = lastDim[type], w = Math.min(d.w, g.L);
+      if (snapOn) off = Math.round((off - w / 2) / G) * G + w / 2;
+      pushUndo();
+      const q = { id: uid('o'), type, room: r.id, wall: i, off: r6(clamp(off, w / 2, g.L - w / 2)), w, h: d.h, bh: d.bh, hinge: 0, out: 0 };
+      st.opens.push(q);
+      sel = { kind: 'open', room: r.id, open: q.id };
+      commit();
+    }
+    function placeOpening(P, tol) {
+      const w = Wd(P.x, P.y);
+      for (const q of st.opens) { const g = openGeo(st, q); if (g && segDist(P, Sx(g.p1), Sx(g.p2)).d < tol) { sel = { kind: 'open', room: q.room, open: q.id }; renderAll(); return; } }
+      let best = null, bs = tol;
+      for (const r of st.rooms) for (let i = 0; i < r.pts.length; i++) {
+        const g = wallOf(r, i), x = segDist(P, Sx(g.a), Sx(g.b)), sc = x.d - (inPoly(w, r.pts) ? 2 : 0) - (sel && sel.room === r.id ? 3 : 0);
+        if (x.d < tol && sc < bs) { bs = sc; best = { r, i, L: g.L, t: x.t }; }
+      }
+      if (!best) { toast('Tippe direkt auf eine Wand.'); return; }
+      addOpening(best.r, best.i, best.t * best.L, tool === 'door' ? 'door' : 'win');
+      toast(tool === 'door' ? 'Tür eingesetzt.' : 'Fenster eingesetzt.', 'ok');
+    }
+    function newRoom(pts, name) {
+      pushUndo();
+      const r = { id: uid('r'), name: name || 'Raum ' + (st.rooms.length + 1), h: defH(), pts: pts.map((p) => ({ x: r6(p.x), y: r6(p.y) })) };
+      st.rooms.push(r);
+      draft = []; hover = null; sel = { kind: 'room', room: r.id }; tool = 'sel';
+      commit();
+      return r;
+    }
+    function finishRoom() {
+      if (draft.length >= 4 && vl(vs(draft[draft.length - 1], draft[0])) < 0.011) draft.pop();
+      if (draft.length < 3) { toast('Ein Raum braucht mindestens 3 Ecken.'); return; }
+      if (areaOf(draft) < 0.05) { toast('Die Fläche ist zu klein.'); return; }
+      const r = newRoom(draft);
+      toast(`${r.name}: ${f2(areaOf(r.pts))} m² – Namen eintragen`, 'ok');
+    }
+    function addDraftPoint(p) { if (p.close) { finishRoom(); return; } const l = draft[draft.length - 1]; if (l && vl(vs(p, l)) < 0.02) return; draft.push({ x: r6(p.x), y: r6(p.y) }); }
+    function ensureVisible(p) { const q = Sx(p), W = svg.clientWidth, H = svg.clientHeight; if (q.x < 30 || q.y < 30 || q.x > W - 30 || q.y > H - 30) { view.tx += W / 2 - q.x; view.ty += H / 2 - q.y; } }
+    function viewCenter() { const c = Wd(svg.clientWidth / 2, svg.clientHeight / 2); return { x: r6(Math.round(c.x / G) * G), y: r6(Math.round(c.y / G) * G) }; }
+    function addByLen(dx, dy) {
+      const inp = side.querySelector('#gr-dlen'), L = num(inp?.value);
+      if (!(L > 0.01)) { toast('Zuerst eine Länge eingeben.'); inp?.focus(); return; }
+      if (!draft.length) draft.push(viewCenter());
+      const l = draft[draft.length - 1], p = { x: r6(l.x + dx * L), y: r6(l.y + dy * L) };
+      if (draft.length >= 3 && vl(vs(p, draft[0])) < 0.011) { finishRoom(); return; }
+      draft.push(p); hover = null; ensureVisible(p); renderAll();
+      side.querySelector('#gr-dlen')?.focus();
+    }
+    function addRect() {
+      const w = num(side.querySelector('#gr-rw')?.value), d = num(side.querySelector('#gr-rd')?.value);
+      if (!(w > 0.1 && d > 0.1)) { toast('Breite und Tiefe eingeben.'); return; }
+      const c = viewCenter(), x = r6(Math.round((c.x - w / 2) / G) * G), y = r6(Math.round((c.y - d / 2) / G) * G);
+      const r = newRoom([{ x, y }, { x: x + w, y }, { x: x + w, y: y + d }, { x, y: y + d }]);
+      toast(`${r.name}: ${f2(w * d)} m² – zum Platzieren ziehen`, 'ok');
+    }
+    async function delSel() {
+      if (!sel || ro) return;
+      const r = room(sel.room);
+      if (sel.kind === 'open') { const q = opening(sel.open); if (!q) return; pushUndo(); st.opens = st.opens.filter((x) => x !== q); sel = { kind: 'wall', room: q.room, i: q.wall }; commit(); return; }
+      if (!r) return;
+      if (sel.kind === 'corner') { if (r.pts.length <= 3) { toast('Ein Raum braucht mindestens 3 Ecken.'); return; } pushUndo(); const i = sel.i; remap(r, () => r.pts.splice(i, 1)); sel = { kind: 'room', room: r.id }; commit(); return; }
+      if (sel.kind === 'wall') { toast('Wände gehören zum Raum – Ecke oder Raum löschen.'); return; }
+      pushUndo(); st.rooms = st.rooms.filter((x) => x !== r); st.opens = st.opens.filter((x) => x.room !== r.id); sel = null; commit();
+      toast('Raum gelöscht · Rückgängig möglich');
+    }
+    async function measure() {
+      if (ro) return;
+      const p3 = await arMeasure();
+      if (!p3 || p3.length < 3) return;
+      const raw = arToPlan(p3), rect = rectify(raw), c = viewCenter();
+      const place = (pts) => { const bb = pts.reduce((b, p) => ({ x0: Math.min(b.x0, p.x), y0: Math.min(b.y0, p.y), x1: Math.max(b.x1, p.x), y1: Math.max(b.y1, p.y) }), { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity }); return pts.map((p) => ({ x: p.x - (bb.x0 + bb.x1) / 2 + c.x, y: p.y - (bb.y0 + bb.y1) / 2 + c.y })); };
+      const take = (pts) => { const r = newRoom(place(pts)); fitIfNeeded(r); toast(`${r.name}: ${f2(areaOf(r.pts))} m² aus der Kamera-Messung – Namen eintragen`, 'ok', 5000); };
+      if (!rect) { take(raw); return; }
+      modal({
+        title: 'Raum aus der Kamera-Messung',
+        body: h('div', null,
+          h('div', null, `${raw.length} Ecken gemessen. Die Wände stehen fast rechtwinklig zueinander.`),
+          h('div', { class: 'gr-kv' }, h('div', null, h('span', null, 'Wie gemessen'), h('b', null, f2(areaOf(raw)) + ' m²')), h('div', null, h('span', null, 'Rechtwinklig ausgeglichen'), h('b', null, f2(areaOf(rect)) + ' m²'))),
+          h('div', { class: 'small muted' }, 'Beim Ausgleich werden die Winkel auf 90° gesetzt und gegenüberliegende Wände auf ihren Mittelwert gebracht. Längen kannst du danach noch mit dem Laser korrigieren.')),
+        actions: [{ label: 'Wie gemessen', onClick: (close) => { close(); take(raw); return false; } }, { label: 'Rechtwinklig übernehmen', primary: true, onClick: () => take(rect) }],
+      });
+    }
+    function fitIfNeeded(r) { const q = r.pts.map(Sx), W = svg.clientWidth, H = svg.clientHeight; if (q.some((p) => p.x < 0 || p.y < 0 || p.x > W || p.y > H)) fit(); }
+
+    // ----- moving -----
+    function moveCorner(w) {
+      const r = room(act.hit.room), i = act.hit.i, n = r.pts.length, p = snapPoint(w, null, { room: r.id, i });
+      if (snapOn) { const t = 8 / view.s; for (const q of [r.pts[(i + n - 1) % n], r.pts[(i + 1) % n]]) { if (Math.abs(p.x - q.x) < t) p.x = q.x; if (Math.abs(p.y - q.y) < t) p.y = q.y; } }
+      r.pts[i] = { x: r6(p.x), y: r6(p.y) };
+    }
+    function moveWall(w) {
+      const r = room(act.room), i = act.i, n = act.orig.length, g = wallOf({ pts: act.orig }, i);
+      let k = vd(vs(w, act.w0), g.n);
+      if (snapOn) {
+        k = Math.round(k / G) * G;
+        const t = 10 / view.s, a0 = va(act.orig[i], vm(g.n, k));
+        let be = t, adj = 0;
+        for (const o of st.rooms) { if (o === r) continue; for (const c of o.pts) { const e = vd(vs(c, a0), g.n), al = vd(vs(c, a0), g.u); if (Math.abs(e) < be && al > -1 && al < g.L + 1) { be = Math.abs(e); adj = e; } } }
+        k += adj;
+      }
+      r.pts = act.orig.map((p, j) => (j === i || j === (i + 1) % n ? { x: r6(p.x + g.n.x * k), y: r6(p.y + g.n.y * k) } : p));
+    }
+    function moveRoom(w) {
+      const r = room(act.room);
+      let d = vs(w, act.w0);
+      if (snapOn) {
+        d = { x: Math.round(d.x / G) * G, y: Math.round(d.y / G) * G };
+        const t = 10 / view.s;
+        let bx = null, by = null, ex0 = t, ey0 = t;
+        for (const p of act.orig) { const q = va(p, d); for (const o of st.rooms) { if (o === r) continue; for (const c of o.pts) { const ex = Math.abs(c.x - q.x), ey = Math.abs(c.y - q.y); if (ex < ex0) { ex0 = ex; bx = c.x - p.x; } if (ey < ey0) { ey0 = ey; by = c.y - p.y; } } } }
+        if (bx !== null) d.x = bx;
+        if (by !== null) d.y = by;
+      }
+      r.pts = act.orig.map((p) => ({ x: r6(p.x + d.x), y: r6(p.y + d.y) }));
+    }
+    function moveOpen(w) { const q = opening(act.hit.open), g = openGeo(st, q); if (!g) return; let off = act.off0 + vd(vs(w, act.w0), g.u); if (snapOn) off = Math.round((off - g.w / 2) / G) * G + g.w / 2; q.off = r6(clamp(off, g.w / 2, g.L - g.w / 2)); }
+    function hitTest(P, tol) {
+      const w = Wd(P.x, P.y), sr = sel && room(sel.room);
+      if (sr && sel.kind !== 'open') for (let i = 0; i < sr.pts.length; i++) { const q = Sx(sr.pts[i]); if (Math.hypot(q.x - P.x, q.y - P.y) < tol + 3) return { kind: 'corner', room: sr.id, i }; }
+      let best = null, bs = tol;
+      for (const q of st.opens) { const g = openGeo(st, q); if (!g) continue; const d = segDist(P, Sx(g.p1), Sx(g.p2)).d; if (d < bs) { bs = d; best = { kind: 'open', room: q.room, open: q.id }; } }
+      if (best) return best;
+      bs = tol;
+      for (const r of st.rooms) for (let i = 0; i < r.pts.length; i++) {
+        const g = wallOf(r, i), d = segDist(P, Sx(g.a), Sx(g.b)).d;
+        if (d >= tol) continue;
+        const sc = d - (inPoly(w, r.pts) ? 2 : 0) - (r === sr ? 3 : 0);
+        if (sc < bs) { bs = sc; best = { kind: 'wall', room: r.id, i }; }
+      }
+      if (best) return best;
+      if (sr && inPoly(w, sr.pts)) return { kind: 'room', room: sr.id };
+      for (let k = st.rooms.length - 1; k >= 0; k--) if (inPoly(w, st.rooms[k].pts)) return { kind: 'room', room: st.rooms[k].id };
+      return null;
+    }
+
+    // ----- pointer -----
+    const loc = (e) => { const b = svg.getBoundingClientRect(); return { x: e.clientX - b.left, y: e.clientY - b.top }; };
+    const two = () => { const [p, q] = [...ptrs.values()]; return { d: Math.hypot(p.x - q.x, p.y - q.y) || 1, m: { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 } }; };
+    const EDIT = ['corner', 'wall', 'room', 'open', 'bgmove'];
+    svg.addEventListener('pointerdown', (e) => {
+      const P = loc(e);
+      try { svg.setPointerCapture(e.pointerId); } catch { /* ignore */ }
+      ptrs.set(e.pointerId, P);
+      if (e.pointerType === 'mouse') e.preventDefault();
+      if (ptrs.size === 2) { if (act?.moved && EDIT.includes(act.type)) commit(); const t = two(); act = { type: 'pinch', d0: t.d, m0: t.m, v0: { ...view } }; hover = null; draw(); return; }
+      if (ptrs.size > 2) return;
+      const w = Wd(P.x, P.y), tol = e.pointerType === 'mouse' ? 10 : 18, base = { x0: P.x, y0: P.y, v0: { ...view }, w0: w, moved: false, tol };
+      if (e.button === 1 || e.button === 2) { act = { type: 'pan', ...base, free: true }; return; }
+      if (tool === 'room') { act = { type: 'place', ...base }; hover = snapPoint(w, draft[draft.length - 1]); draw(); return; }
+      if (tool === 'door' || tool === 'win') { act = { type: 'tapOpen', ...base }; return; }
+      if (tool === 'cal') { act = { type: 'tapCal', ...base }; return; }
+      if (tool === 'bgmove' && st.bg) { act = { type: 'bgmove', ...base, bx: st.bg.x, by: st.bg.y }; return; }
+      const hit = ro ? null : hitTest(P, tol), ss = sel, same = hit && ss && hit.room === ss.room && ss.kind !== 'open';
+      let type = 'pan';
+      if (hit) {
+        if (hit.kind === 'corner') type = 'corner';
+        else if (hit.kind === 'open' && ss?.kind === 'open' && ss.open === hit.open) type = 'open';
+        else if (hit.kind === 'wall' && same) type = 'wall';
+        else if (hit.kind === 'room' && same) type = 'room';
+      }
+      act = { type, hit: ro ? hitTest(P, tol) : hit, ...base };
+      if (type === 'corner' || type === 'wall') sel = hit;
+      if (type === 'wall' || type === 'room') { const r = room(hit.room); act.orig = r.pts.map((p) => ({ ...p })); act.room = r.id; act.i = hit.i; }
+      if (type === 'open') act.off0 = opening(hit.open).off;
+      draw();
+    });
+    svg.addEventListener('pointermove', (e) => {
+      const P = loc(e);
+      if (ptrs.has(e.pointerId)) ptrs.set(e.pointerId, P);
+      if (!act) { if (tool === 'room' && e.pointerType === 'mouse') { hover = snapPoint(Wd(P.x, P.y), draft[draft.length - 1]); draw(); } return; }
+      if (act.type === 'pinch') { if (ptrs.size < 2) return; const t = two(), sc = clamp((act.v0.s * t.d) / act.d0, 4, 800), wx = (act.m0.x - act.v0.tx) / act.v0.s, wy = (act.m0.y - act.v0.ty) / act.v0.s; view = { s: sc, tx: t.m.x - wx * sc, ty: t.m.y - wy * sc }; draw(); return; }
+      if (act.type === 'none') return;
+      if (act.type === 'place') { hover = snapPoint(Wd(P.x, P.y), draft[draft.length - 1]); draw(); return; }
+      if (!act.moved && Math.hypot(P.x - act.x0, P.y - act.y0) < 6) return;
+      if (!act.moved) { act.moved = true; if (EDIT.includes(act.type)) pushUndo(); }
+      const w = Wd(P.x, P.y);
+      if (act.type === 'corner') moveCorner(w);
+      else if (act.type === 'wall') moveWall(w);
+      else if (act.type === 'room') moveRoom(w);
+      else if (act.type === 'open') moveOpen(w);
+      else if (act.type === 'bgmove') { const d = vs(w, act.w0); st.bg.x = r6(act.bx + d.x); st.bg.y = r6(act.by + d.y); }
+      else { view.tx = act.v0.tx + (P.x - act.x0); view.ty = act.v0.ty + (P.y - act.y0); }
+      draw();
+    });
+    function up(e) {
+      if (!ptrs.has(e.pointerId)) return;
+      ptrs.delete(e.pointerId);
+      if (!act) return;
+      if (act.type === 'pinch' || act.type === 'none') { act = ptrs.size ? { type: 'none' } : null; return; }
+      const a = act;
+      act = null;
+      if (e.type === 'pointercancel') { hover = null; if (a.moved && EDIT.includes(a.type)) commit(); else draw(); return; }
+      const P = loc(e);
+      if (a.type === 'place') { addDraftPoint(snapPoint(Wd(P.x, P.y), draft[draft.length - 1])); if (e.pointerType !== 'mouse') hover = null; renderAll(); return; }
+      if (a.type === 'tapOpen') { if (!a.moved) placeOpening(P, a.tol); return; }
+      if (a.type === 'tapCal') { if (!a.moved) { if (cal.length >= 2) cal = []; cal.push(Wd(P.x, P.y)); renderAll(); if (cal.length === 2) side.querySelector('#gr-cald')?.focus(); } return; }
+      if (a.type === 'pan' || (ro && !a.moved)) { if (!a.moved && !a.free) { sel = a.hit ? { ...a.hit } : null; renderAll(); } return; }
+      if (!a.moved) { sel = a.hit ? { ...a.hit } : null; renderAll(); return; }
+      commit();
+    }
+    svg.addEventListener('pointerup', up);
+    svg.addEventListener('pointercancel', up);
+    svg.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && !act && hover) { hover = null; draw(); } });
+    svg.addEventListener('contextmenu', (e) => e.preventDefault());
+    svg.addEventListener('wheel', (e) => { e.preventDefault(); const P = loc(e), k = Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0015)), sc = clamp(view.s * k, 4, 800), w = Wd(P.x, P.y); view = { s: sc, tx: P.x - w.x * sc, ty: P.y - w.y * sc }; draw(); }, { passive: false });
+
+    function bbox() {
+      const pts = st.rooms.flatMap((r) => r.pts);
+      if (st.bg) pts.push({ x: st.bg.x, y: st.bg.y }, { x: st.bg.x + st.bg.w, y: st.bg.y + st.bg.w * st.bg.ar });
+      if (!pts.length) return null;
+      return { x0: Math.min(...pts.map((p) => p.x)), x1: Math.max(...pts.map((p) => p.x)), y0: Math.min(...pts.map((p) => p.y)), y1: Math.max(...pts.map((p) => p.y)) };
+    }
+    function fit() {
+      const W = svg.clientWidth, H = svg.clientHeight;
+      if (!W) return;
+      const b = bbox();
+      if (!b) { view = { s: 50, tx: W / 2, ty: H / 2 }; draw(); return; }
+      const pad = 40, top = 58, bot = 46, sc = clamp(Math.min((W - 2 * pad) / Math.max(b.x1 - b.x0, 1), (H - top - bot) / Math.max(b.y1 - b.y0, 1)), 4, 800);
+      view = { s: sc, tx: W / 2 - ((b.x0 + b.x1) / 2) * sc, ty: top + (H - top - bot) / 2 - ((b.y0 + b.y1) / 2) * sc };
+      draw();
+    }
+    function setTool(t) {
+      if (ro && t !== 'sel') return;
+      if (tool === 'room' && t !== 'room' && draft.length) { draft = []; toast('Unfertiger Raum verworfen.'); }
+      tool = t; hover = null; cal = [];
+      if (t === 'room' || t === 'cal' || t === 'bgmove') sel = null;
+      if ((t === 'door' || t === 'win') && sel?.kind === 'corner') sel = { kind: 'room', room: sel.room };
+      side.classList.remove('min');
+      renderAll();
+    }
+
+    // ----- export -----
+    const fileBase = () => `${safeName(project()?.name || 'Projekt')} – Grundriss ${safeName(floorLabel(meta()))}`;
+    function exportSVG() {
+      if (!st.rooms.length) return null;
+      const b = st.rooms.flatMap((r) => r.pts), x0 = Math.min(...b.map((p) => p.x)), x1 = Math.max(...b.map((p) => p.x)), y0 = Math.min(...b.map((p) => p.y)), y1 = Math.max(...b.map((p) => p.y));
+      const sc = clamp(1400 / Math.max(x1 - x0, y1 - y0, 1), 40, 100), pad = 70, W = Math.round((x1 - x0) * sc + 2 * pad), H = Math.round((y1 - y0) * sc + 2 * pad + 30), v0 = view;
+      view = { s: sc, tx: pad - x0 * sc, ty: pad - y0 * sc };
+      let body;
+      try { body = drawPlan(true); } finally { view = v0; }
+      const A = st.rooms.reduce((t, r) => t + areaOf(r.pts), 0), L = [0.5, 1, 2, 5].find((v) => v * sc >= 60) || 5, by = H - 28;
+      return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="Arial, Helvetica, sans-serif"><rect width="100%" height="100%" fill="#fff"/>${body}<path d="M${pad} ${by - 6}V${by}H${pad + L * sc}V${by - 6}" fill="none" stroke="#111" stroke-width="2"/><text x="${pad + L * sc + 12}" y="${by - 3}" font-size="13" fill="#111">${String(L).replace('.', ',')} m · ${esc(floorLabel(meta()))} · ${st.rooms.length} Räume · ${f2(A)} m² Raumfläche (Innenmaße)</text></svg>`;
+    }
+    function exportPNG() {
+      const sv = exportSVG();
+      if (!sv) { toast('Noch keine Räume.'); return; }
+      const im = new Image();
+      im.onload = () => {
+        try {
+          const c = document.createElement('canvas'), k = 2;
+          c.width = im.width * k; c.height = im.height * k;
+          const x = c.getContext('2d');
+          x.scale(k, k); x.drawImage(im, 0, 0);
+          c.toBlob((b) => (b ? saveFile(fileBase() + '.png', b) : toast('Bild-Export nicht möglich.', 'error')), 'image/png');
+        } catch (e) { toast('Bild-Export nicht möglich: ' + (e?.message || e), 'error'); }
+      };
+      im.onerror = () => toast('Bild-Export nicht möglich.', 'error');
+      im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(sv);
+    }
+    function exportCSV() {
+      if (!st.rooms.length) { toast('Noch keine Räume.'); return; }
+      saveFile(fileBase() + ' – Raumliste.csv', toCSV([HEAD, ...tableRows(st)]));
+    }
+    function copyList() {
+      if (!st.rooms.length) { toast('Noch keine Räume.'); return; }
+      const t = [HEAD, ...tableRows(st)].map((r) => r.map((c) => String(c).replace(/[\t\n]/g, ' ')).join('\t')).join('\r\n');
+      navigator.clipboard.writeText(t).then(() => toast('Raumliste kopiert – in Excel einfügen.', 'ok'), () => toast('Kopieren ist hier nicht möglich.'));
+    }
+    async function exportPDF() {
+      if (!st.rooms.length) { toast('Noch keine Räume.'); return; }
+      const bb = busyBox('PDF wird erstellt …');
+      try {
+        const bytes = await buildPdf(st, meta(), project());
+        bb.close();
+        await saveFile(fileBase() + '.pdf', new Blob([bytes], { type: 'application/pdf' }));
+      } catch (e) { bb.close(); console.error(e); toast('PDF konnte nicht erstellt werden: ' + (e?.message || e), 'error', 6000); }
+    }
+    function exportMenu() {
+      const m = modal({
+        title: 'Grundriss exportieren',
+        body: h('div', { class: 'gr-exp' },
+          btn('PDF im Maßstab', { icon: 'file', onClick: () => { m.close(); exportPDF(); } }), h('div', { class: 'small muted' }, 'Grundriss 1:50, 1:100 oder 1:200 auf A4/A3 mit Maßen, dazu die Raumliste.'),
+          btn('Bild (PNG)', { icon: 'image', onClick: () => { m.close(); exportPNG(); } }),
+          btn('Raumliste (CSV)', { icon: 'list', onClick: () => { m.close(); exportCSV(); } }), h('div', { class: 'small muted' }, 'Fläche, Umfang, Höhe, Volumen, Netto-Wandfläche, Fenster und Türen je Raum.')),
+        actions: [{ label: 'Schließen' }],
+      });
+    }
+
+    // ----- side panel events -----
+    side.addEventListener('click', async (e) => {
+      const b = e.target.closest('[data-a]');
+      if (!b || b.disabled) return;
+      const a = b.dataset.a, r = sel && room(sel.room), q = sel?.kind === 'open' && opening(sel.open);
+      switch (a) {
+        case 'min': side.classList.toggle('min'); return;
+        case 'tool-room': setTool('room'); return;
+        case 'tool-cal': setTool('cal'); return;
+        case 'tool-sel': setTool('sel'); return;
+        case 'tool-bgmove': setTool(tool === 'bgmove' ? 'sel' : 'bgmove'); return;
+        case 'cam': measure(); return;
+        case 'selroom': sel = { kind: 'room', room: b.dataset.id }; break;
+        case 'selopen': sel = { kind: 'open', room: sel.room, open: b.dataset.id }; break;
+        case 'desel': sel = null; break;
+        case 'toroom': if (r) sel = { kind: 'room', room: r.id }; break;
+        case 'dup': {
+          if (!r) return;
+          pushUndo();
+          const n = { id: uid('r'), name: r.name + ' (Kopie)', h: r.h, pts: r.pts.map((p) => ({ x: r6(p.x + 0.5), y: r6(p.y + 0.5) })) };
+          st.rooms.push(n);
+          st.opens.filter((x) => x.room === r.id).forEach((x) => st.opens.push({ ...x, id: uid('o'), room: n.id }));
+          sel = { kind: 'room', room: n.id }; commit(); toast('Raum dupliziert – zum Platzieren ziehen'); return;
+        }
+        case 'delroom': case 'delcorner': case 'delopen': delSel(); return;
+        case 'addwin': case 'adddoor': if (r) addOpening(r, sel.i, wallOf(r, sel.i).L / 2, a === 'addwin' ? 'win' : 'door'); return;
+        case 'split': {
+          if (!r) return;
+          pushUndo();
+          const i = sel.i;
+          remap(r, () => { const g = wallOf(r, i); r.pts.splice(i + 1, 0, { x: r6((g.a.x + g.b.x) / 2), y: r6((g.a.y + g.b.y) / 2) }); });
+          sel = { kind: 'corner', room: r.id, i: i + 1 }; commit(); toast('Neue Ecke in der Wandmitte – zum Formen ziehen'); return;
+        }
+        case 'otype': if (q && q.type !== b.dataset.v) { pushUndo(); q.type = b.dataset.v; q.h = lastDim[q.type].h; q.bh = lastDim[q.type].bh; commit(); } return;
+        case 'hinge': if (q) { pushUndo(); q.hinge = q.hinge ? 0 : 1; commit(); } return;
+        case 'swing': if (q) { pushUndo(); q.out = q.out ? 0 : 1; commit(); } return;
+        case 'dir': addByLen(+b.dataset.x, +b.dataset.y); return;
+        case 'close': finishRoom(); return;
+        case 'back': draft.pop(); break;
+        case 'cancel': draft = []; setTool('sel'); return;
+        case 'rect': addRect(); return;
+        case 'copy': copyList(); return;
+        case 'bgplan': pickPlanPage(); return;
+        case 'bgimg': pickImageBg(); return;
+        case 'bgdel': pushUndo(); st.bg = null; if (tool === 'cal' || tool === 'bgmove') tool = 'sel'; commit(); loadBg(); toast('Hintergrund entfernt · Rückgängig möglich'); return;
+        case 'calok': applyCal(); return;
+        case 'calreset': cal = []; break;
+        case 'floor-edit': floorDialog(meta()); return;
+        case 'floor-dup': {
+          const g = meta(), nid = uid('gr');
+          saveDoc(docPath(nid), { name: (g.name || 'Grundriss') + ' (Kopie)', teil: g.teil || '', h: g.h || 2.5, rooms: clone(st.rooms), opens: clone(st.opens), bg: clone(st.bg), order: floors().length, createdAt: Date.now(), updatedAt: Date.now() });
+          lsSetSafe(lsKey(), nid); toast('Grundriss dupliziert.', 'ok'); setTimeout(() => showTab('gr'), 30); return;
+        }
+        case 'floor-del': {
+          if (!(await confirmBox(`„${floorLabel(meta())}“ löschen?`, 'Der Grundriss mit allen Räumen, Türen und Fenstern wird gelöscht. Pläne und Räume der anderen Reiter bleiben unberührt.', 'Löschen', true))) return;
+          removeDoc(docPath(id)); lsSetSafe(lsKey(), null); setTimeout(() => showTab('gr'), 30); return;
+        }
+        default: return;
+      }
+      renderAll();
+    });
+    side.addEventListener('input', (e) => { if (e.target.id === 'gr-bgop' && st.bg) { st.bg.op = +e.target.value; draw(); } });
+    side.addEventListener('change', (e) => {
+      const t = e.target, fid = t.id, r = sel && room(sel.room), q = sel?.kind === 'open' && opening(sel.open);
+      if (fid === 'gr-snap') { snapOn = t.checked; lsSetSafe('begehung.gr.snap', snapOn ? null : '0'); return; }
+      if (fid === 'gr-bgop') { if (st.bg) commit(); return; }
+      if (['gr-dlen', 'gr-rw', 'gr-rd', 'gr-cald'].includes(fid)) return;
+      if (fid === 'gr-rn' && r) { const v = t.value.trim().slice(0, 80); if (v && v !== r.name) { pushUndo(); r.name = v; commit(); } return; }
+      const v = num(t.value), bad = () => { toast('Bitte eine gültige Zahl eingeben.'); renderPanel(); };
+      if (fid === 'gr-rh' && r) { if (v > 0.5 && v < 30) { pushUndo(); r.h = v; commit(); } else bad(); return; }
+      if (fid.startsWith('gr-wl-') && r) { if (v > 0.01 && v < 1000) setWallLen(r, +fid.slice(6), v); else bad(); return; }
+      if (fid === 'gr-wlen' && r) { if (v > 0.01 && v < 1000) setWallLen(r, sel.i, v); else bad(); return; }
+      if (q && ['gr-ow', 'gr-oh', 'gr-ob', 'gr-oe'].includes(fid)) {
+        const g = openGeo(st, q);
+        if (!(v >= 0 && v < 100) || ((fid === 'gr-ow' || fid === 'gr-oh') && v < 0.1)) { bad(); return; }
+        pushUndo();
+        if (fid === 'gr-ow') { const edge = g ? g.off - g.w / 2 : 0; q.w = v; q.off = edge + v / 2; } else if (fid === 'gr-oh') q.h = v; else if (fid === 'gr-ob') q.bh = v; else q.off = v + (g ? g.w : q.w) / 2;
+        lastDim[q.type] = { w: q.w, h: q.h, bh: q.bh };
+        commit(); return;
+      }
+      if (['gr-nw', 'gr-nh', 'gr-nb'].includes(fid) && lastDim[tool]) { if (!(v >= 0 && v < 100)) { bad(); return; } lastDim[tool][{ 'gr-nw': 'w', 'gr-nh': 'h', 'gr-nb': 'bh' }[fid]] = v; }
+    });
+    side.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter') return;
+      const fid = e.target.id;
+      if (fid === 'gr-rw' || fid === 'gr-rd') { e.preventDefault(); addRect(); } else if (fid === 'gr-cald') { e.preventDefault(); applyCal(); } else if (fid !== 'gr-dlen' && e.target.tagName === 'INPUT') e.target.blur();
+    });
+    const onKey = (e) => {
+      if (App.tab !== 'gr' || _modals.length || document.querySelector('.gr-ar')) return;
+      const ae = document.activeElement;
+      if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return;
+      const k = e.key.toLowerCase();
+      if ((e.ctrlKey || e.metaKey) && k === 'z') { e.preventDefault(); if (e.shiftKey) redo(); else undo(); return; }
+      if ((e.ctrlKey || e.metaKey) && k === 'y') { e.preventDefault(); redo(); return; }
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === 'Escape') { if (tool === 'room' && draft.length) { draft = []; renderAll(); } else if (tool !== 'sel') setTool('sel'); else { sel = null; renderAll(); } return; }
+      if (e.key === 'Enter' && tool === 'room') { finishRoom(); return; }
+      if (e.key === 'Backspace' && tool === 'room') { e.preventDefault(); draft.pop(); renderAll(); return; }
+      if ((e.key === 'Delete' || e.key === 'Backspace') && sel) { e.preventDefault(); delSel(); return; }
+      const map = { v: 'sel', r: 'room', t: 'door', f: 'win' };
+      if (map[k]) setTool(map[k]);
+    };
+    document.addEventListener('keydown', onKey);
+    App.cleanup.push(() => document.removeEventListener('keydown', onKey));
+    const rob = new ResizeObserver(() => { if (needFit && svg.clientWidth) { needFit = false; fit(); } else draw(); });
+    rob.observe(svg);
+    App.cleanup.push(() => rob.disconnect());
+    arCheck().then((v) => { if (!svg.isConnected) return; camB.style.display = v && !ro ? '' : 'none'; renderPanel(); });
+    loadBg();
+    renderAll();
+  }
+
+  // ---------- PDF to scale ----------
+  async function buildPdf(st, g, proj) {
+    const L = await loadScript(LIB.pdflib, 'PDFLib');
+    const { PDFDocument, StandardFonts, rgb, degrees, LineCapStyle } = L;
+    const doc = await PDFDocument.create();
+    const F = await doc.embedFont(StandardFonts.Helvetica), FB = await doc.embedFont(StandardFonts.HelveticaBold);
+    const cs = new Set(F.getCharacterSet());
+    const clean = (t) => [...String(t ?? '')].map((ch) => (cs.has(ch.codePointAt(0)) ? ch : '?')).join('');
+    doc.setCreator('Begehungs-App'); doc.setTitle(clean('Grundriss ' + floorLabel(g)));
+    const MM = 72 / 25.4, ink = rgb(0.09, 0.13, 0.18), mut = rgb(0.36, 0.4, 0.46), line = rgb(0.8, 0.82, 0.85), fill = rgb(0.94, 0.95, 0.96), white = rgb(1, 1, 1);
+    const pts = st.rooms.flatMap((r) => r.pts);
+    const x0 = Math.min(...pts.map((p) => p.x)), x1 = Math.max(...pts.map((p) => p.x)), y0 = Math.min(...pts.map((p) => p.y)), y1 = Math.max(...pts.map((p) => p.y));
+    const bw = x1 - x0 + 1.2, bh = y1 - y0 + 1.2; // room for dimensions outside
+    const M = 12, FOOT = 24;
+    const sizes = { A4: [297, 210], A3: [420, 297] };
+    const tries = [['A4', 50], ['A4', 100], ['A3', 50], ['A3', 100], ['A4', 200], ['A3', 200], ['A4', 500], ['A3', 500], ['A3', 1000]];
+    let pick = null;
+    for (const [pap, sc] of tries) {
+      for (const land of [true, false]) {
+        const [a, b] = sizes[pap], pw = land ? a : b, ph = land ? b : a;
+        if ((bw * 1000) / sc <= pw - 2 * M && (bh * 1000) / sc <= ph - 2 * M - FOOT) { pick = { pap, sc, pw, ph, land }; break; }
+      }
+      if (pick) break;
+    }
+    if (!pick) pick = { pap: 'A3', sc: 1000, pw: 420, ph: 297, land: true };
+    const page = doc.addPage([pick.pw * MM, pick.ph * MM]);
+    const k = (1000 / pick.sc) * MM; // pt per metre
+    const ox = (M + (pick.pw - 2 * M - ((x1 - x0) * 1000) / pick.sc) / 2) * MM, oyTop = (pick.ph - M - (pick.ph - 2 * M - FOOT - ((y1 - y0) * 1000) / pick.sc) / 2) * MM;
+    const X = (p) => ox + (p.x - x0) * k, Y = (p) => oyTop - (p.y - y0) * k;
+    const P = (p) => ({ x: X(p), y: Y(p) });
+    const wallT = clamp(0.12 * k, 1.2, 6);
+    const path = (r) => 'M' + r.pts.map((p) => `${((p.x - x0) * k).toFixed(2)} ${((p.y - y0) * k).toFixed(2)}`).join(' L') + ' Z';
+    for (const r of st.rooms) page.drawSvgPath(path(r), { x: ox, y: oyTop, color: fill, borderWidth: 0 });
+    for (const r of st.rooms) page.drawSvgPath(path(r), { x: ox, y: oyTop, borderColor: ink, borderWidth: wallT });
+    const lineP = (a, b, t, c = ink) => page.drawLine({ start: a, end: b, thickness: t, color: c, lineCap: LineCapStyle?.Butt });
+    for (const q of st.opens) {
+      const og = openGeo(st, q);
+      if (!og) continue;
+      const nP = { x: og.n.x, y: -og.n.y }, a = P(og.p1), b = P(og.p2), hf = wallT / 2, of = (p, d) => ({ x: p.x + nP.x * d, y: p.y + nP.y * d });
+      lineP(a, b, wallT + 0.8, white);
+      lineP(of(a, -hf), of(a, hf), 0.6); lineP(of(b, -hf), of(b, hf), 0.6);
+      if (q.type === 'win') { lineP(of(a, -hf * 0.7), of(b, -hf * 0.7), 0.4); lineP(of(a, hf * 0.7), of(b, hf * 0.7), 0.4); lineP(a, b, 0.3); }
+      else {
+        const hp = q.hinge ? og.p2 : og.p1, fp = q.hinge ? og.p1 : og.p2, sg = q.out ? -1 : 1, le = va(hp, vm(og.n, sg * og.w));
+        lineP(P(hp), P(le), 0.8);
+        const steps = 12, a0 = Math.atan2(fp.y - hp.y, fp.x - hp.x), a1 = Math.atan2(le.y - hp.y, le.x - hp.x);
+        let da = a1 - a0; da = Math.atan2(Math.sin(da), Math.cos(da));
+        let prev = P(fp);
+        for (let i = 1; i <= steps; i++) { const t = a0 + (da * i) / steps, cur = P({ x: hp.x + Math.cos(t) * og.w, y: hp.y + Math.sin(t) * og.w }); if (i % 2) lineP(prev, cur, 0.3); prev = cur; }
+      }
+    }
+    const textC = (t, c, size, font, color, ang = 0) => {
+      t = clean(t);
+      const w = font.widthOfTextAtSize(t, size), rad = (ang * Math.PI) / 180, d = { x: Math.cos(rad), y: Math.sin(rad) }, upv = { x: -d.y, y: d.x };
+      page.drawText(t, { x: c.x - d.x * (w / 2) - upv.x * size * 0.35, y: c.y - d.y * (w / 2) - upv.y * size * 0.35, size, font, color, rotate: degrees(ang) });
+    };
+    const fs = clamp(k * 0.16, 5, 9);
+    for (const r of st.rooms) for (let i = 0; i < r.pts.length; i++) {
+      const w = wallOf(r, i);
+      if (w.L * k < fs * 3.2) continue;
+      const m = vm(va(w.a, w.b), 0.5), c = P(va(m, vm(w.n, (wallT / k) / 2 + (fs * 0.9) / k)));
+      let ang = (Math.atan2(-w.u.y, w.u.x) * 180) / Math.PI;
+      if (ang > 90.01) ang -= 180; else if (ang < -89.99) ang += 180;
+      textC(f2(w.L), c, fs * 0.9, F, ink, ang);
+    }
+    for (const q of st.opens) {
+      const og = openGeo(st, q);
+      if (!og || og.w * k < fs * 3) continue;
+      const off = q.type === 'win' ? -1 : -(q.out ? -1 : 1);
+      const c = P(va(og.c, vm(og.n, off * ((wallT / k) / 2 + (fs * 0.9) / k))));
+      let ang = (Math.atan2(-og.u.y, og.u.x) * 180) / Math.PI;
+      if (ang > 90.01) ang -= 180; else if (ang < -89.99) ang += 180;
+      textC(cm(og.w) + '/' + cm(q.h), c, fs * 0.75, F, mut, ang);
+    }
+    for (const r of st.rooms) {
+      const c = P(labelAt(r.pts));
+      textC(r.name, { x: c.x, y: c.y + fs * 0.7 }, fs * 1.1, FB, ink);
+      textC(f2(areaOf(r.pts)) + ' m²', { x: c.x, y: c.y - fs * 0.7 }, fs, F, ink);
+    }
+    // footer: title, scale, totals, scale bar
+    const fy = M * MM + 6;
+    page.drawLine({ start: { x: M * MM, y: fy + 30 }, end: { x: (pick.pw - M) * MM, y: fy + 30 }, thickness: 0.6, color: line });
+    const A = st.rooms.reduce((t, r) => t + areaOf(r.pts), 0), V = st.rooms.reduce((t, r) => t + areaOf(r.pts) * r.h, 0);
+    page.drawText(clean(`Grundriss ${floorLabel(g)}`), { x: M * MM, y: fy + 14, size: 12, font: FB, color: ink });
+    page.drawText(clean([proj?.name, proj?.objekt, proj?.adresse].filter(Boolean).join(' · ')), { x: M * MM, y: fy, size: 8.5, font: F, color: mut });
+    const right = clean(`Maßstab 1:${pick.sc} (${pick.pap}, Druck in Originalgröße) · ${st.rooms.length} Räume · ${f2(A)} m² · ${f2(V, 1)} m³ · Innenmaße in m · Stand ${fmtDay(todayISO())}`);
+    page.drawText(right, { x: (pick.pw - M) * MM - F.widthOfTextAtSize(right, 8.5), y: fy, size: 8.5, font: F, color: mut });
+    const barM = [0.5, 1, 2, 5, 10, 20].find((v) => v * k >= 40) || 20, bx = (pick.pw - M) * MM - barM * k;
+    page.drawRectangle({ x: bx, y: fy + 16, width: barM * k, height: 3, color: ink });
+    const bl = clean(String(barM).replace('.', ',') + ' m');
+    page.drawText(bl, { x: bx - F.widthOfTextAtSize(bl, 8) - 4, y: fy + 15, size: 8, font: F, color: ink });
+    // room list (own page)
+    const rows = tableRows(st), cols = [140, 48, 48, 40, 54, 60, 40, 50, 35], A4 = [595.28, 841.89];
+    const PHEAD = ['Raum', 'Fläche m²', 'Umfang m', 'Höhe m', 'Volumen m³', 'Wand netto m²', 'Fenster', 'Fenster m²', 'Türen'];
+    let pg2 = null, y = 0;
+    const newPage = () => { pg2 = doc.addPage(A4); y = A4[1] - 54; pg2.drawText(clean('Raumliste – ' + floorLabel(g)), { x: 40, y, size: 13, font: FB, color: ink }); y -= 26; row(PHEAD, true); };
+    const row = (cells, bold) => {
+      let x = 40;
+      cells.forEach((c, i) => {
+        const t = clean(c), f = bold || cells[0] === 'Summe' ? FB : F, sz = bold ? 7.5 : 8.5, w = f.widthOfTextAtSize(t, sz);
+        pg2.drawText(t, { x: i === 0 ? x : x + cols[i] - w - 4, y, size: sz, font: f, color: bold ? mut : ink });
+        x += cols[i];
+      });
+      pg2.drawLine({ start: { x: 40, y: y - 5 }, end: { x: 40 + cols.reduce((a, b) => a + b, 0), y: y - 5 }, thickness: 0.4, color: line });
+      y -= 17;
+    };
+    newPage();
+    for (const r of rows) { if (y < 60) newPage(); row(r); }
+    return doc.save();
+  }
+
+  return { render, floorDialog, rectify, arToPlan, areaOf, tableRows, stats, buildPdf };
+})();
+function renderGrTab(main) { GR.render(main); }
+
+// ======================================================================
 // Rooms tab (list / Raumbuch)
 // ======================================================================
 function projectStats(rooms = [...S.rooms.values()]) {
@@ -13800,10 +15095,16 @@ async function exportBackup() {
     if (p.coverAssetId) {
       try { zip.file('titelbild.jpg', await PLATFORM.fetchBlob(p.coverAssetId)); files[p.coverAssetId] = { path: 'titelbild.jpg', type: 'image/jpeg' }; } catch { /* ignore */ }
     }
+    // floor plans: background pictures (uploaded images; plan pages stay a reference to the plan)
+    for (const g of S.gr.values()) {
+      const aid = g.bg?.assetId;
+      if (!aid || files[aid]) continue;
+      try { const path = `grundrisse/${g.id}-hintergrund.jpg`; zip.file(path, await PLATFORM.fetchBlob(aid)); files[aid] = { path, type: 'image/jpeg' }; } catch { /* not on this device */ }
+    }
     if (p.logoAssetId) {
       try { zip.file('logo.png', await PLATFORM.fetchBlob(p.logoAssetId)); files[p.logoAssetId] = { path: 'logo.png', type: 'image/png' }; } catch { /* ignore */ }
     }
-    const data = { format: 'begehung-backup', version: 1, exportedAt: new Date().toISOString(), project: strip(p), plans: [...S.plans.values()].map(strip), rooms: [...S.rooms.values()].map(strip), heiz: [...S.heiz.values()].map(strip), ea: [...S.ea.values()].map(strip), hl: [...S.hl.values()].map(strip), photos, files };
+    const data = { format: 'begehung-backup', version: 1, exportedAt: new Date().toISOString(), project: strip(p), plans: [...S.plans.values()].map(strip), rooms: [...S.rooms.values()].map(strip), heiz: [...S.heiz.values()].map(strip), ea: [...S.ea.values()].map(strip), hl: [...S.hl.values()].map(strip), gr: [...S.gr.values()].map(strip), photos, files };
     zip.file('projekt.json', JSON.stringify(data, null, 1));
     bb.set('ZIP wird gepackt …');
     const blob = await zip.generateAsync({ type: 'blob', compression: 'STORE' });
@@ -13906,6 +15207,13 @@ async function importBackup(files) {
         rest.f = { ...rest.f, geo: g };
       }
       docs.push([`projects/${pid}/hl/${nid}`, rest]);
+    }
+    // floor plans: plan pages follow the new plan ids, pictures are uploaded again
+    for (const d of data.gr || []) {
+      const { id, ...rest } = d;
+      if (rest.bg?.kind === 'plan') { const np = planIds.get(rest.bg.planId); rest.bg = np ? { ...rest.bg, planId: np } : null; }
+      else if (rest.bg?.assetId) { const na = await up(rest.bg.assetId); rest.bg = na ? { ...rest.bg, assetId: na } : null; }
+      docs.push([`projects/${pid}/gr/${uid('gr')}`, rest]);
     }
     i = 0;
     for (const ph of data.photos || []) {
@@ -14389,6 +15697,8 @@ const Cloud = {
       if (k === 'project') {
         if (v.data.coverAssetId) refs.set(v.data.coverAssetId, { dest: 'photos', name: 'Titelbild.jpg', order: 1 });
         if (v.data.logoAssetId) refs.set(v.data.logoAssetId, { dest: 'root', name: 'Logo.png', order: 1 });
+      } else if (k.startsWith('gr/') && v.data.bg?.assetId) {
+        refs.set(v.data.bg.assetId, { dest: 'root', name: 'Grundrisse/' + safeFile(v.data.name || 'Grundriss') + ' - Hintergrund.jpg', order: 1 });
       } else if (k.startsWith('plans/') && v.data.assetId) {
         refs.set(v.data.assetId, { dest: 'root', name: 'Pläne/' + safeFile(v.data.name || 'Plan') + ext(v.data), order: 0 });
       } else if (k.startsWith('photos/') && v.data.assetId) {
