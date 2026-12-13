@@ -845,6 +845,8 @@ svg .pv-mark{stroke:#d9480f;stroke-width:6;stroke-linecap:round;vector-effect:no
 .gr-ar-cross::after{top:50%;left:-12px;right:-12px;height:2px;margin-top:-1px}
 .gr-ar-cross.ok{border-color:#ffe600}
 .gr-ar-cross.ok::before,.gr-ar-cross.ok::after{background:#ffe600}
+.uvr-row{display:flex;gap:8px;flex-wrap:wrap}
+.uvr-row select{flex:1 1 220px;width:auto}
 
 </style>
 </head>
@@ -852,7 +854,7 @@ svg .pv-mark{stroke:#d9480f;stroke-width:6;stroke-linecap:round;vector-effect:no
 <div id="app"></div>
 <div id="toasts" aria-live="polite"></div>
 <script type="module">
-const APP_VERSION = '13.12.2026 14:45';
+const APP_VERSION = '13.12.2026 20:58';
 // ======================================================================
 // Platform layer: installable offline app (data on the device, sync via OneDrive)
 // ======================================================================
@@ -7435,7 +7437,7 @@ const HL_O = {
   ventil: ['voreinstellbar', 'nicht voreinstellbar', 'unbekannt'],
   rlv: ['absperrbar', 'voreinstellbar', 'unbekannt'],
   einbau: ['unter Fenster', 'an Innenwand', 'in Nische', 'verkleidet / zugestellt'],
-  uQuelle: ['Bauakte / Planunterlagen', 'Datenblatt / Produktnachweis', 'bisheriger Energieausweis', 'eigene Berechnung', 'Pauschalwert Datenaufnahmeregeln (BAnz AT 04.12.2020)'],
+  uQuelle: ['Bauakte / Planunterlagen', 'Datenblatt / Produktnachweis', 'bisheriger Energieausweis', 'eigene Berechnung', 'Pauschalwert Datenaufnahmeregeln (BAnz AT 04.12.2020)', 'Höchst- oder Referenzwert der Verordnung zur Bauzeit', 'Typischer Wert IWU-Gebäudetypologie 2015'],
   daemmLam: ['pauschal 0,04 – Mineralfaser, Kunststoffschaum', 'pauschal 0,05 – nachwachsende Rohstoffe, Einblasdämmung', 'bekannt (z. B. Datenblatt)'],
   konstr: ['Mauerwerk massiv', 'Mauerwerk zweischalig mit Luftschicht', 'Mauerwerk mit WDVS', 'Fachwerk', 'Holzständer / Holzrahmen', 'Stahlbeton', 'Holzbalkendecke', 'Sparrendach', 'Leichtbauwand'],
   daemmLage: ['außen', 'innen', 'Kern', 'zwischen Sparren / Balken', 'auf / unter der Decke'],
@@ -7455,12 +7457,24 @@ const eaWlsOf = (v) => { const n = eaNum(v); const w = Math.round(n * 1000); ret
 // fields only the heat load tab shows (hl: 1); the energy certificate keeps its fields as before
 // source text of a U-value taken over from the flat-rate tables (06e1-uwert.js)
 const UV_QUELLE = HL_O.uQuelle[4];
-// kinds with flat-rate values in the tables of the Datenaufnahmeregeln (inner walls, inner doors: none)
-const HL_UV_KINDS = ['aw', 'kw', 'dach', 'boden', 'gd', 'fen', 'tuer'];
+// source text of a value taken over from the regulations in force at the time (06e2-uwert-vo.js)
+const UV_VO_QUELLE = HL_O.uQuelle[5];
+// source text of a value taken over from the IWU typology (06e3-uwert-iwu.js)
+const UV_IWU_QUELLE = HL_O.uQuelle[6];
+// kinds with flat-rate values in the tables of the Datenaufnahmeregeln (inner walls and inner doors only
+// towards unheated rooms, see UV_KIND) and with values of the regulations (see uvrCats)
+const HL_UV_KINDS = ['aw', 'kw', 'dach', 'boden', 'gd', 'iw', 'fen', 'tuer', 'it'];
+const hlUvOn = (kind, f) => kind === 'it' || f.ausf === 'baujahrestypisch';
 const hlU = (kind) => [
   ...(HL_UV_KINDS.includes(kind) ? [{ k: 'uTab', t: 'uvor', l: 'Pauschalwert nach Datenaufnahmeregeln', hl: 1, wide: true,
-    show: (f) => f.ausf === 'baujahrestypisch' && uvRows(kind, f).length > 0,
-    hint: 'Nur ein Vorschlag aus der amtlichen Tabelle (BAnz AT 04.12.2020 B1/B2). Übernimm ihn, wenn kein belegter Wert vorliegt.' }] : []),
+    show: (f) => hlUvOn(kind, f) && uvRows(kind, f).length > 0,
+    hint: 'Nur ein Vorschlag aus der amtlichen Tabelle (BAnz AT 04.12.2020 B1/B2). Übernimm ihn, wenn kein belegter Wert vorliegt.' },
+  { k: 'uVo', t: 'uvo', l: 'Wert der Verordnung zur Bauzeit', hl: 1, wide: true,
+    show: (f) => hlUvOn(kind, f) && uvrCats(kind, f).length > 0,
+    hint: 'Höchstwert bei Erneuerung oder Wert des Referenzgebäudes der Verordnung, die im Baujahr galt (WärmeschutzV 1995, EnEV, GEG/GModG). Nur ein Vorschlag – übernommen erst auf Tippen.' },
+  { k: 'uIwu', t: 'uiwu', l: 'Typischer Wert nach IWU-Gebäudetypologie', hl: 1, wide: true,
+    show: (f) => hlUvOn(kind, f) && iwuCats(kind, f).length > 0,
+    hint: 'U-Wert des passenden Beispielgebäudes der Deutschen Wohngebäudetypologie (IWU 2015) im Ist-Zustand – nach Gebäudetyp und Baujahr. Nur ein Vorschlag – übernommen erst auf Tippen.' }] : []),
   { k: 'u', t: 'num', l: 'U-Wert (belegt oder Pauschalwert)', u: 'W/(m²K)', hl: 1 },
   { k: 'uQuelle', t: 'sel', l: 'Quelle U-Wert', o: HL_O.uQuelle, hl: 1, show: (f) => !!f.u },
 ];
@@ -7753,6 +7767,8 @@ const eaFmt = (n, d = 2) => (n == null ? '' : n.toLocaleString('de-DE', { maximu
 // text of one field (report, summaries)
 function eaFieldText(f, vals, store = EA_STORE) {
   if (f.t === 'uvor') return uvReportText(vals);
+  if (f.t === 'uvo') return uvrReportText(vals);
+  if (f.t === 'uiwu') return iwuReportText(vals);
   const v = vals[f.k];
   if (f.show && !f.show(vals)) return '';
   if (f.t === 'pick') {
@@ -7853,8 +7869,8 @@ function eaForm(id, defs, { title = () => '', store = EA_STORE } = {}) {
         own.classList.toggle('hidden', !on);
         if (document.activeElement !== own && own.value !== (listed ? '' : v)) own.value = listed ? '' : v;
       };
-    } else if (f.t === 'uvor') {
-      const b = uvBox(id, f, store, ro);
+    } else if (f.t === 'uvor' || f.t === 'uvo' || f.t === 'uiwu') {
+      const b = (f.t === 'uvo' ? uvrBox : f.t === 'uiwu' ? iwuBox : uvBox)(id, f, store, ro);
       wrap.append(label, b.el);
       upd = b.update;
     } else if (f.t === 'long') {
@@ -8470,6 +8486,9 @@ const UV_KIND = {
   boden: (f) => ({ Kellerdecke: ['ku:kd'], 'Bodenplatte gegen Erdreich': ['ku:bp'], 'Decke gegen Außenluft (Durchfahrt)': ['ogd'], 'Wand gegen Erdreich': ['awm', 'awh'],
     'Wand / Decke gegen unbeheizten Raum': ['ku:kd', 'awm', 'awh'] })[f.lage] || ['ku', 'ogd', 'awm', 'awh'],
   gd: (f) => (f.lage === 'zu unbeheiztem Raum' ? ['ku:kd', 'ogd'] : []),
+  // inner walls and inner doors towards unheated rooms: the table rows name them (user's request of 13.12.2026)
+  iw: (f) => (f.lage === 'zu unbeheiztem Raum' ? ['awm', 'awh', 'dach'] : []),
+  it: (f) => (UVR_UNHEATED_IT.includes(f.art) ? ['tuer'] : []),
   fen: () => ['fe'],
   tuer: () => ['tuer'],
 };
@@ -8629,6 +8648,632 @@ function uvBox(id, f, store, ro) {
 }
 
 // ======================================================================
+// Heizlast: U-value suggestions from the energy saving regulations in force at the time a component
+// was built or renewed (user's request of 13.12.2026). Two kinds of values, both official:
+//  - 'ern' (renewal): maximum values for replacing, renewing or first installing a component in an
+//    existing building – WärmeschutzV 1995 Anlage 3, EnEV 2002/2004/2007 Anhang/Anlage 3, EnEV 2009
+//    and 2014 Anlage 3, GEG (since 29.07.2026 GModG) Anlage 7. Values are upper limits.
+//  - 'neu' (new building): reference building values – EnEV 2009/2014 Anlage 1 Tabelle 1, GEG Anlage 1
+//    (residential), EnEV 2009/2014 Anlage 2 Tabelle 1 and GEG Anlage 2 (non-residential, zones ≥ 19 °C). The regulations did not set
+//    component values for new buildings before 1 October 2009 (only mean values or heat demand).
+// Column: residential buildings and zones of non-residential buildings with ≥ 19 °C (WSchV/EnEV 2002:
+// buildings with normal inside temperatures). A suggestion is taken over only on tap; stored per
+// catalogue item: uVo (row), uVoArt ('' = automatic, 'ern', 'neu'), on take-over u, uQuelle =
+// UV_VO_QUELLE, uVorWert, uVorText (derivation snapshot for the report).
+// ======================================================================
+const UVR_ERAS = [
+  { id: 'wsv95', from: [1995, 1, 1], to: [2002, 1, 31], name: 'WärmeschutzV 1995',
+    ref: 'Wärmeschutzverordnung vom 16. August 1994 (BGBl. I S. 2121)', ern: 'Anlage 3 Tabelle 1', col: 'Gebäude mit normalen Innentemperaturen' },
+  { id: 'enev02', from: [2002, 2, 1], to: [2009, 9, 30], name: 'EnEV 2002/2004/2007',
+    ref: 'Energieeinsparverordnung vom 16. November 2001 (BGBl. I S. 3085), Neufassungen vom 2. Dezember 2004 (BGBl. I S. 3146) und 24. Juli 2007 (BGBl. I S. 1519)',
+    ern: 'Anhang 3 (2007: Anlage 3) Tabelle 1', col: 'Gebäude mit normalen Innentemperaturen bzw. Wohngebäude und Zonen ≥ 19 °C' },
+  { id: 'enev09', from: [2009, 10, 1], to: [2014, 4, 30], name: 'EnEV 2009',
+    ref: 'Energieeinsparverordnung in der Fassung der Verordnung vom 29. April 2009 (BGBl. I S. 954)', ern: 'Anlage 3 Tabelle 1', neu: 'Anlage 1 Tabelle 1', neuB2: 'Anlage 2 Tabelle 1',
+    col: 'Wohngebäude und Zonen von Nichtwohngebäuden mit Innentemperaturen ≥ 19 °C' },
+  { id: 'enev14', from: [2014, 5, 1], to: [2020, 10, 31], name: 'EnEV 2014/2016',
+    ref: 'Energieeinsparverordnung in der Fassung der Verordnung vom 18. November 2013 (BGBl. I S. 3951)', ern: 'Anlage 3 Tabelle 1', neu: 'Anlage 1 Tabelle 1', neuB2: 'Anlage 2 Tabelle 1',
+    col: 'Wohngebäude und Zonen von Nichtwohngebäuden mit Innentemperaturen ≥ 19 °C' },
+  { id: 'geg', from: [2020, 11, 1], to: null, name: 'GEG (seit 29.07.2026 GModG)',
+    ref: 'Gebäudeenergiegesetz vom 8. August 2020 (BGBl. I S. 1728), seit 29. Juli 2026 Gebäudemodernisierungsgesetz (GModG)', ern: 'Anlage 7', neu: 'Anlage 1', neuB2: 'Anlage 2',
+    col: 'Wohngebäude und Zonen von Nichtwohngebäuden mit Raum-Solltemperatur ≥ 19 °C' },
+];
+// rows to choose from (what was built or done)
+const UVR_CAT = {
+  aw: 'Außenwand (Ersatz, Einbau, sonstige Erneuerung)',
+  awa: 'Außenwand: außen Bekleidung, Dämmschicht oder neuer Außenputz',
+  fen: 'Fenster, Fenstertür',
+  fenhs: 'Fenstertür mit Klapp-, Falt-, Schiebe- oder Hebemechanismus',
+  dff: 'Dachflächenfenster',
+  vgl: 'nur die Verglasung ersetzt',
+  vf: 'Vorhangfassade',
+  gld: 'Glasdach',
+  lb: 'Lichtband',
+  lk: 'Lichtkuppel',
+  fens: 'Fenster, Fenstertür, Dachflächenfenster mit Sonderverglasung',
+  vgls: 'nur Sonderverglasung ersetzt',
+  vfs: 'Vorhangfassade mit Sonderverglasung',
+  tuer: 'Außentür',
+  tuu: 'Tür gegen unbeheizten Raum',
+  dach: 'Steildach, Dachschräge, oberste Geschossdecke, Wand zum unbeheizten Dachraum',
+  fd: 'Flachdach (Dachfläche mit Abdichtung)',
+  wu: 'Wand gegen Erdreich oder unbeheizten Raum',
+  du: 'Decke nach unten gegen Erdreich oder unbeheizten Raum (Kellerdecke, Bodenplatte)',
+  kalt: 'Wand/Decke gegen Erdreich oder unbeheizt: Bekleidung außen bzw. auf der Kaltseite',
+  fbb: 'Fußbodenaufbau auf der beheizten Seite',
+  dl: 'Decke nach unten gegen Außenluft (z. B. über Durchfahrt)',
+};
+// values: era → mode → cat → [U, Zeile/Nummer, text of the table row]
+const UVR_VAL = {
+  wsv95: { ern: {
+    aw: [0.50, 'Zeile 1a', 'Außenwände'],
+    awa: [0.40, 'Zeile 1b', 'Außenwände bei Erneuerungsmaßnahmen nach Ziffer 2 Buchstabe a und c, mit Außendämmung'],
+    fen: [1.8, 'Zeile 2', 'Außenliegende Fenster und Fenstertüren sowie Dachfenster'],
+    fenhs: [1.8, 'Zeile 2', 'Außenliegende Fenster und Fenstertüren sowie Dachfenster'],
+    dff: [1.8, 'Zeile 2', 'Außenliegende Fenster und Fenstertüren sowie Dachfenster'],
+    dach: [0.30, 'Zeile 3', 'Decken unter nicht ausgebauten Dachräumen und Decken (einschließlich Dachschrägen), die Räume nach oben und unten gegen die Außenluft abgrenzen'],
+    fd: [0.30, 'Zeile 3', 'Decken unter nicht ausgebauten Dachräumen und Decken (einschließlich Dachschrägen), die Räume nach oben und unten gegen die Außenluft abgrenzen'],
+    dl: [0.30, 'Zeile 3', 'Decken unter nicht ausgebauten Dachräumen und Decken (einschließlich Dachschrägen), die Räume nach oben und unten gegen die Außenluft abgrenzen'],
+    wu: [0.50, 'Zeile 4', 'Kellerdecken, Wände und Decken gegen unbeheizte Räume sowie Decken und Wände, die an das Erdreich grenzen'],
+    du: [0.50, 'Zeile 4', 'Kellerdecken, Wände und Decken gegen unbeheizte Räume sowie Decken und Wände, die an das Erdreich grenzen'],
+    kalt: [0.50, 'Zeile 4', 'Kellerdecken, Wände und Decken gegen unbeheizte Räume sowie Decken und Wände, die an das Erdreich grenzen'],
+    fbb: [0.50, 'Zeile 4', 'Kellerdecken, Wände und Decken gegen unbeheizte Räume sowie Decken und Wände, die an das Erdreich grenzen'],
+  } },
+  enev02: { ern: {
+    aw: [0.45, 'Zeile 1a', 'Außenwände, allgemein'],
+    awa: [0.35, 'Zeile 1b', 'Außenwände: Bekleidungen oder Vorsatzschalen, Dämmschichten, Erneuerung des Außenputzes bei U > 0,9 (Nr. 1 b, d und e)'],
+    fen: [1.7, 'Zeile 2a', 'Außen liegende Fenster, Fenstertüren, Dachflächenfenster'],
+    fenhs: [1.7, 'Zeile 2a', 'Außen liegende Fenster, Fenstertüren, Dachflächenfenster'],
+    dff: [1.7, 'Zeile 2a', 'Außen liegende Fenster, Fenstertüren, Dachflächenfenster'],
+    vgl: [1.5, 'Zeile 2b', 'Verglasungen'],
+    vf: [1.9, 'Zeile 2c', 'Vorhangfassaden'],
+    fens: [2.0, 'Zeile 3a', 'Außen liegende Fenster, Fenstertüren, Dachflächenfenster mit Sonderverglasungen'],
+    vgls: [1.6, 'Zeile 3b', 'Sonderverglasungen'],
+    vfs: [2.3, 'Zeile 3c', 'Vorhangfassaden mit Sonderverglasungen'],
+    tuer: [2.9, 'Nr. 3', 'Außentüren (Türfläche)'],
+    dach: [0.30, 'Zeile 4a', 'Decken, Dächer und Dachschrägen (Steildächer, Nr. 4.1)'],
+    fd: [0.25, 'Zeile 4b', 'Flachdächer (Nr. 4.2)'],
+    wu: [0.50, 'Zeile 5b', 'Decken und Wände gegen unbeheizte Räume oder Erdreich (Nr. 5 a, c, d und f)'],
+    du: [0.50, 'Zeile 5b', 'Decken und Wände gegen unbeheizte Räume oder Erdreich (Nr. 5 a, c, d und f)'],
+    fbb: [0.50, 'Zeile 5b', 'Decken und Wände gegen unbeheizte Räume oder Erdreich (Nr. 5 a, c, d und f)'],
+    kalt: [0.40, 'Zeile 5a', 'Decken und Wände gegen unbeheizte Räume oder Erdreich (Nr. 5 b und e: außenseitige Bekleidungen, Deckenbekleidungen auf der Kaltseite)'],
+  } },
+  enev09: {
+    ern: {
+      aw: [0.24, 'Zeile 1', 'Außenwände'],
+      awa: [0.24, 'Zeile 1', 'Außenwände'],
+      fen: [1.30, 'Zeile 2a', 'Außen liegende Fenster, Fenstertüren'],
+      fenhs: [1.30, 'Zeile 2a', 'Außen liegende Fenster, Fenstertüren'],
+      dff: [1.40, 'Zeile 2b', 'Dachflächenfenster'],
+      vgl: [1.10, 'Zeile 2c', 'Verglasungen'],
+      vf: [1.50, 'Zeile 2d', 'Vorhangfassaden'],
+      gld: [2.00, 'Zeile 2e', 'Glasdächer'],
+      fens: [2.00, 'Zeile 3a', 'Außen liegende Fenster, Fenstertüren, Dachflächenfenster mit Sonderverglasungen'],
+      vgls: [1.60, 'Zeile 3b', 'Sonderverglasungen'],
+      vfs: [2.30, 'Zeile 3c', 'Vorhangfassaden mit Sonderverglasungen'],
+      tuer: [2.9, 'Nr. 3', 'Außentüren (Türfläche)'],
+      dach: [0.24, 'Zeile 4a', 'Decken, Dächer und Dachschrägen'],
+      fd: [0.20, 'Zeile 4b', 'Flachdächer'],
+      wu: [0.30, 'Zeile 5a', 'Decken und Wände gegen unbeheizte Räume oder Erdreich'],
+      du: [0.30, 'Zeile 5a', 'Decken und Wände gegen unbeheizte Räume oder Erdreich'],
+      kalt: [0.30, 'Zeile 5a', 'Decken und Wände gegen unbeheizte Räume oder Erdreich'],
+      fbb: [0.50, 'Zeile 5b', 'Fußbodenaufbauten'],
+      dl: [0.24, 'Zeile 5c', 'Decken nach unten an Außenluft'],
+    },
+    neu: 'ref09',
+    neuB2: 'ref09B2',
+  },
+  enev14: {
+    ern: {
+      aw: [0.24, 'Zeile 1', 'Außenwände'],
+      awa: [0.24, 'Zeile 1', 'Außenwände'],
+      fen: [1.3, 'Zeile 2a', 'Fenster, Fenstertüren'],
+      fenhs: [1.6, 'Zeile 2f', 'Fenstertüren mit Klapp-, Falt-, Schiebe- oder Hebemechanismus'],
+      dff: [1.4, 'Zeile 2b', 'Dachflächenfenster'],
+      vgl: [1.1, 'Zeile 2c', 'Verglasungen'],
+      vf: [1.5, 'Zeile 2d', 'Vorhangfassaden'],
+      gld: [2.0, 'Zeile 2e', 'Glasdächer'],
+      fens: [2.0, 'Zeile 3a', 'Fenster, Fenstertüren, Dachflächenfenster mit Sonderverglasungen'],
+      vgls: [1.6, 'Zeile 3b', 'Sonderverglasungen'],
+      vfs: [2.3, 'Zeile 3c', 'Vorhangfassaden mit Sonderverglasungen'],
+      tuer: [1.8, 'Nr. 3', 'Außentüren (Türfläche; nicht für rahmenlose Türanlagen aus Glas, Karusselltüren und kraftbetätigte Türen)'],
+      dach: [0.24, 'Zeile 4a', 'Dachflächen einschließlich Dachgauben, Wände gegen unbeheizten Dachraum, oberste Geschossdecken'],
+      fd: [0.20, 'Zeile 4b', 'Dachflächen mit Abdichtung'],
+      wu: [0.30, 'Zeile 5a', 'Wände gegen Erdreich oder unbeheizte Räume sowie Decken nach unten gegen Erdreich oder unbeheizte Räume'],
+      du: [0.30, 'Zeile 5a', 'Wände gegen Erdreich oder unbeheizte Räume sowie Decken nach unten gegen Erdreich oder unbeheizte Räume'],
+      kalt: [0.30, 'Zeile 5a', 'Wände gegen Erdreich oder unbeheizte Räume sowie Decken nach unten gegen Erdreich oder unbeheizte Räume'],
+      fbb: [0.50, 'Zeile 5b', 'Fußbodenaufbauten'],
+      dl: [0.24, 'Zeile 5c', 'Decken nach unten an Außenluft'],
+    },
+    neu: 'ref09',
+    neuB2: 'ref09B2',
+  },
+  geg: {
+    ern: {
+      aw: [0.24, 'Nr. 1a', 'Außenwände: Ersatz oder erstmaliger Einbau'],
+      awa: [0.24, 'Nr. 1b', 'Außenwände: Anbringen von Bekleidungen, Verschalungen, Mauerwerks-Vorsatzschalen, Dämmschichten oder Erneuerung des Außenputzes'],
+      fen: [1.3, 'Nr. 2a', 'Fenster, Fenstertüren'],
+      fenhs: [1.6, 'Nr. 2f', 'Fenstertüren mit Klapp-, Falt-, Schiebe- oder Hebemechanismus'],
+      dff: [1.4, 'Nr. 2b', 'Dachflächenfenster'],
+      vgl: [1.1, 'Nr. 2c', 'Verglasung'],
+      vf: [1.5, 'Nr. 2d', 'Vorhangfassaden'],
+      gld: [2.0, 'Nr. 2e', 'Glasdächer'],
+      fens: [2.0, 'Nr. 3a', 'Fenster, Fenstertüren, Dachflächenfenster mit Sonderverglasungen'],
+      vgls: [1.6, 'Nr. 3b', 'Sonderverglasungen'],
+      vfs: [2.3, 'Nr. 3c', 'Vorhangfassaden mit Sonderverglasungen'],
+      tuer: [1.8, 'Nr. 4', 'Einbau neuer Außentüren (Türfläche; ohne rahmenlose Glas-Türanlagen, Karusselltüren und kraftbetätigte Türen)'],
+      dach: [0.24, 'Nr. 5a/5b', 'Dachflächen, oberste Geschossdecken und Wände gegen unbeheizten Dachraum'],
+      fd: [0.20, 'Nr. 5c', 'Dachflächen mit Abdichtung'],
+      wu: [0.30, 'Nr. 6a', 'Wände gegen Erdreich oder unbeheizte Räume, Decken nach unten gegen Erdreich oder unbeheizte Räume: Ersatz oder erstmaliger Einbau'],
+      du: [0.30, 'Nr. 6a', 'Wände gegen Erdreich oder unbeheizte Räume, Decken nach unten gegen Erdreich oder unbeheizte Räume: Ersatz oder erstmaliger Einbau'],
+      kalt: [0.30, 'Nr. 6b', 'Wände und Decken gegen Erdreich oder unbeheizte Räume: außenseitige Bekleidungen oder Deckenbekleidungen auf der Kaltseite'],
+      fbb: [0.50, 'Nr. 6c', 'Decken nach unten: Aufbau oder Erneuerung von Fußbodenaufbauten auf der beheizten Seite'],
+      dl: [0.24, 'Nr. 6d/6e', 'Decken nach unten gegen Außenluft'],
+    },
+    neu: 'refgeg',
+    neuB2: 'refgegB2',
+  },
+};
+// reference buildings (new buildings) – residential: EnEV 2009/2014 Anlage 1 Tabelle 1, GEG Anlage 1;
+// non-residential (zones ≥ 19 °C): EnEV 2009/2014 Anlage 2 Tabelle 1, GEG Anlage 2
+const UVR_REF = {
+  ref09: {
+    aw: [0.28, 'Zeile 1.1', 'Außenwand, Geschossdecke gegen Außenluft'],
+    dl: [0.28, 'Zeile 1.1', 'Außenwand, Geschossdecke gegen Außenluft'],
+    wu: [0.35, 'Zeile 1.2', 'Außenwand gegen Erdreich, Bodenplatte, Wände und Decken zu unbeheizten Räumen'],
+    du: [0.35, 'Zeile 1.2', 'Außenwand gegen Erdreich, Bodenplatte, Wände und Decken zu unbeheizten Räumen'],
+    dach: [0.20, 'Zeile 1.3', 'Dach, oberste Geschossdecke, Wände zu Abseiten'],
+    fd: [0.20, 'Zeile 1.3', 'Dach, oberste Geschossdecke, Wände zu Abseiten'],
+    fen: [1.3, 'Zeile 1.4', 'Fenster, Fenstertüren'],
+    fenhs: [1.3, 'Zeile 1.4', 'Fenster, Fenstertüren'],
+    dff: [1.4, 'Zeile 1.5', 'Dachflächenfenster'],
+    lk: [2.7, 'Zeile 1.6', 'Lichtkuppeln'],
+    tuer: [1.8, 'Zeile 1.7', 'Außentüren'],
+  },
+  ref09B2: {
+    aw: [0.28, 'Zeile 1.1', 'Außenwand, Geschossdecke gegen Außenluft'],
+    dl: [0.28, 'Zeile 1.1', 'Außenwand, Geschossdecke gegen Außenluft'],
+    vf: [1.4, 'Zeile 1.2', 'Vorhangfassade'],
+    wu: [0.35, 'Zeile 1.3', 'Wand gegen Erdreich, Bodenplatte, Wände und Decken zu unbeheizten Räumen'],
+    du: [0.35, 'Zeile 1.3', 'Wand gegen Erdreich, Bodenplatte, Wände und Decken zu unbeheizten Räumen'],
+    dach: [0.20, 'Zeile 1.4', 'Dach, oberste Geschossdecke, Wände zu Abseiten'],
+    fd: [0.20, 'Zeile 1.4', 'Dach, oberste Geschossdecke, Wände zu Abseiten'],
+    gld: [2.7, 'Zeile 1.5', 'Glasdächer'],
+    lb: [2.4, 'Zeile 1.6', 'Lichtbänder'],
+    lk: [2.7, 'Zeile 1.7', 'Lichtkuppeln'],
+    fen: [1.3, 'Zeile 1.8', 'Fenster, Fenstertüren'],
+    fenhs: [1.3, 'Zeile 1.8', 'Fenster, Fenstertüren'],
+    dff: [1.4, 'Zeile 1.9', 'Dachflächenfenster'],
+    tuer: [1.8, 'Zeile 1.10', 'Außentüren'],
+  },
+  refgeg: {
+    aw: [0.28, 'Nr. 1.1', 'Außenwand (einschließlich Einbauten, wie Rollladenkästen), Geschossdecke gegen Außenluft'],
+    dl: [0.28, 'Nr. 1.1', 'Außenwand (einschließlich Einbauten, wie Rollladenkästen), Geschossdecke gegen Außenluft'],
+    wu: [0.35, 'Nr. 1.2', 'Außenwand gegen Erdreich, Bodenplatte, Wände und Decken zu unbeheizten Räumen'],
+    du: [0.35, 'Nr. 1.2', 'Außenwand gegen Erdreich, Bodenplatte, Wände und Decken zu unbeheizten Räumen'],
+    dach: [0.20, 'Nr. 1.3', 'Dach, oberste Geschossdecke, Wände zu Abseiten'],
+    fd: [0.20, 'Nr. 1.3', 'Dach, oberste Geschossdecke, Wände zu Abseiten'],
+    fen: [1.3, 'Nr. 1.4', 'Fenster, Fenstertüren'],
+    fenhs: [1.3, 'Nr. 1.4', 'Fenster, Fenstertüren'],
+    dff: [1.4, 'Nr. 1.5', 'Dachflächenfenster, Glasdächer und Lichtbänder'],
+    gld: [1.4, 'Nr. 1.5', 'Dachflächenfenster, Glasdächer und Lichtbänder'],
+    lb: [1.4, 'Nr. 1.5', 'Dachflächenfenster, Glasdächer und Lichtbänder'],
+    lk: [2.7, 'Nr. 1.6', 'Lichtkuppeln'],
+    tuer: [1.8, 'Nr. 1.7', 'Außentüren; Türen gegen unbeheizte Räume'],
+    tuu: [1.8, 'Nr. 1.7', 'Außentüren; Türen gegen unbeheizte Räume'],
+  },
+  refgegB2: {
+    aw: [0.28, 'Nr. 1.1', 'Außenwand (einschließlich Einbauten, wie Rollladenkästen), Geschossdecke gegen Außenluft'],
+    dl: [0.28, 'Nr. 1.1', 'Außenwand (einschließlich Einbauten, wie Rollladenkästen), Geschossdecke gegen Außenluft'],
+    vf: [1.4, 'Nr. 1.2', 'Vorhangfassade'],
+    wu: [0.35, 'Nr. 1.3', 'Wand gegen Erdreich, Bodenplatte, Wände und Decken zu unbeheizten Räumen'],
+    du: [0.35, 'Nr. 1.3', 'Wand gegen Erdreich, Bodenplatte, Wände und Decken zu unbeheizten Räumen'],
+    dach: [0.20, 'Nr. 1.4', 'Dach (soweit nicht unter Nummer 1.5), oberste Geschossdecke, Wände zu Abseiten'],
+    fd: [0.20, 'Nr. 1.4', 'Dach (soweit nicht unter Nummer 1.5), oberste Geschossdecke, Wände zu Abseiten'],
+    gld: [2.7, 'Nr. 1.5', 'Glasdächer'],
+    lb: [2.4, 'Nr. 1.6', 'Lichtbänder'],
+    lk: [2.7, 'Nr. 1.7', 'Lichtkuppeln'],
+    fen: [1.3, 'Nr. 1.8', 'Fenster, Fenstertüren'],
+    fenhs: [1.3, 'Nr. 1.8', 'Fenster, Fenstertüren'],
+    dff: [1.4, 'Nr. 1.9', 'Dachflächenfenster'],
+    tuer: [1.8, 'Nr. 1.10', 'Außentüren; Türen gegen unbeheizte Räume; Tore'],
+    tuu: [1.8, 'Nr. 1.10', 'Außentüren; Türen gegen unbeheizte Räume; Tore'],
+  },
+};
+const UVR_UNHEATED_IT = ['Kellertür', 'Tür zum Treppenhaus', 'Tür zum Dachboden', 'Wohnungseingangstür'];
+// rows that fit a catalogue item (kind and position)
+function uvrCats(kind, f) {
+  f = f || {};
+  switch (kind) {
+    case 'aw': return ['aw', 'awa'];
+    case 'kw': return ['wu', 'kalt'];
+    case 'dach': return ({ 'Steildach / Dachschräge': ['dach'], Flachdach: ['fd', 'dach'], 'Oberste Geschossdecke': ['dach'], 'Decke gegen unbeheizten Dachraum': ['dach'] })[f.lage] || ['dach', 'fd'];
+    case 'boden': return ({ Kellerdecke: ['du', 'kalt', 'fbb'], 'Bodenplatte gegen Erdreich': ['du', 'kalt', 'fbb'], 'Decke gegen Außenluft (Durchfahrt)': ['dl'], 'Wand gegen Erdreich': ['wu', 'kalt'],
+      'Wand / Decke gegen unbeheizten Raum': ['wu', 'du', 'kalt', 'fbb'] })[f.lage] || ['du', 'wu', 'kalt', 'fbb', 'dl'];
+    case 'gd': return f.lage === 'zu unbeheiztem Raum' ? ['du', 'dach', 'kalt', 'fbb'] : [];
+    case 'iw': return f.lage === 'zu unbeheiztem Raum' ? ['wu', 'dach', 'kalt'] : [];
+    case 'fen': return ['fen', 'fenhs', 'dff', 'vgl', 'vf', 'gld', 'lb', 'lk', 'fens', 'vgls', 'vfs'];
+    case 'tuer': return f.art === 'Tür zu unbeheiztem Raum' ? ['tuu', 'tuer'] : ['tuer'];
+    case 'it': return UVR_UNHEATED_IT.includes(f.art) ? ['tuu'] : [];
+    default: return [];
+  }
+}
+// eras of a year: the one valid for most of the year first
+function uvrErasOfYear(y) {
+  const months = (e) => {
+    const a = e.from[0] < y ? 1 : e.from[0] === y ? e.from[1] : 13;
+    const b = !e.to || e.to[0] > y ? 12 : e.to[0] === y ? e.to[1] : 0;
+    return Math.max(0, b - a + 1);
+  };
+  return UVR_ERAS.map((e) => ({ e, m: months(e) })).filter((x) => x.m > 0).sort((p, q) => q.m - p.m).map((x) => x.e);
+}
+const uvrDate = (d) => `${String(d[2]).padStart(2, '0')}.${String(d[1]).padStart(2, '0')}.${d[0]}`;
+const uvrPeriod = (e) => (e.to ? `${uvrDate(e.from)} bis ${uvrDate(e.to)}` : `seit ${uvrDate(e.from)}`);
+// renewal or new building: chosen, else renewal when the component has its own year
+const uvrArt = (f) => f.uVoArt || (uvYear(f)?.from === 'Baujahr Bauteil' ? 'ern' : 'neu');
+// value of one era: [U, row, text] or null, plus the table name
+function uvrRow(e, art, cat, tab) {
+  const v = UVR_VAL[e.id];
+  if (art === 'ern') return v.ern[cat] ? { r: v.ern[cat], tabName: e.ern } : null;
+  const refKey = tab === 'B2' ? v.neuB2 : v.neu;
+  const ref = refKey && UVR_REF[refKey];
+  return ref && ref[cat] ? { r: ref[cat], tabName: tab === 'B2' ? e.neuB2 : e.neu } : null;
+}
+// suggestion for a catalogue item: { u, uStr, text, info[] } or { msg }
+function uvrSuggest(kind, f) {
+  f = f || {};
+  const cat = f.uVo;
+  if (!cat || !UVR_CAT[cat]) return { msg: 'Wähle aus, was gebaut oder erneuert wurde.' };
+  const yr = uvYear(f);
+  if (!yr) return { msg: 'Baujahr fehlt: Gib das Baujahr des Gebäudes an, oder beim Bauteil das Jahr, in dem es eingebaut oder erneuert wurde.' };
+  const art = uvrArt(f);
+  const t = uvTable();
+  const tab = t.tab || 'B1';
+  const eras = uvrErasOfYear(yr.y);
+  const yText = `${yr.from} ${yr.y}`;
+  if (!eras.length) {
+    return { msg: art === 'ern' ? `Für Erneuerungen vor 1995 (${yText}) sind keine Verordnungswerte hinterlegt. Nutze den Pauschalwert nach den Datenaufnahmeregeln.`
+      : `Für Neubauten vor dem 01.10.2009 (${yText}) legt die Verordnung keine Werte je Bauteil fest. Nutze den Pauschalwert nach den Datenaufnahmeregeln.` };
+  }
+  if (art === 'neu' && !t.tab) return { msg: t.err };
+  // the era valid for most of the year that has a value; the others are mentioned
+  const withVal = eras.filter((e) => uvrRow(e, art, cat, tab));
+  if (!withVal.length) {
+    const e = eras[0];
+    if (art === 'ern') return { msg: `Die ${e.name} (${e.ern}) nennt für „${UVR_CAT[cat]}“ keinen Höchstwert.` };
+    if (!eras.some((x) => x.neu)) return { msg: `Für Neubauten vor dem 01.10.2009 (${yText}) legt die Verordnung keine Werte je Bauteil fest. Nutze den Pauschalwert nach den Datenaufnahmeregeln.` };
+    return { msg: `Das Referenzgebäude der ${e.name} nennt für „${UVR_CAT[cat]}“ keinen Wert.` };
+  }
+  const main = withVal[0];
+  const hit = uvrRow(main, art, cat, tab);
+  const [u, row, rowText] = hit.r;
+  const uStr = uvFmt(u);
+  const what = art === 'ern' ? 'Höchstwert bei Erneuerung' : `Wert des Referenzgebäudes (${tab === 'B2' ? 'Nichtwohngebäude' : 'Wohngebäude'})`;
+  const head = `${main.name}, ${hit.tabName} ${row}: ${rowText}`;
+  const text = `${what} nach ${head} – ${main.ref}; gültig ${uvrPeriod(main)}; ${yText}: ${kind === 'fen' ? 'UW' : 'U'} = ${uStr} W/(m²K)`;
+  const info = [];
+  info.push(art === 'ern' ? 'Obergrenze, die beim Einbau einzuhalten war – der tatsächliche Wert kann niedriger sein. Spalte: ' + main.col + '.'
+    : 'Ausführung des Referenzgebäudes – das Gebäude selbst durfte davon abweichen, wenn es die Anforderungen insgesamt einhielt.');
+  for (const e of eras.filter((x) => x !== main)) {
+    const o = uvrRow(e, art, cat, tab);
+    const when = e.from[0] === yr.y ? `ab ${uvrDate(e.from)}` : `bis ${uvrDate(e.to)}`;
+    info.push(`Im Jahr ${yr.y} galt ${when} die ${e.name}: ${o ? `U = ${uvFmt(o.r[0], o.r[0] < 1)} W/(m²K) (${o.tabName} ${o.r[1]})` : 'kein Wert dafür'}. Prüfe, wann gebaut wurde.`);
+  }
+  if (main.id === 'wsv95' && art === 'ern' && cat === 'aw') info.push('Nach Fußnote der Tabelle gilt die Anforderung auch als erfüllt bei 36,5 cm Mauerwerk mit λ ≤ 0,21 W/(mK).');
+  return { u: eaNum(uStr), uStr, text: text + '.', info };
+}
+function uvrReportText(vals) {
+  if (vals.uQuelle !== UV_VO_QUELLE || !vals.uVorText) return '';
+  const dev = vals.uVorWert && eaNum(vals.u) !== eaNum(vals.uVorWert) ? ` Abweichend davon ist U = ${vals.u || '–'} W/(m²K) eingetragen.` : '';
+  return vals.uVorText + dev;
+}
+// box in the catalogue item (heat load only): what was built, new building or renewal, suggestion, take-over
+function uvrBox(id, f, store, ro) {
+  const kind = () => eaDoc(id)?.kind;
+  const vals = () => store.vals(id);
+  const sel = h('select', { disabled: ro, 'aria-label': 'Bauteil laut Verordnung' });
+  sel.addEventListener('change', () => store.set(id, 'uVo', sel.value));
+  const artSel = h('select', { disabled: ro, 'aria-label': 'Neubau oder Erneuerung' });
+  artSel.addEventListener('change', () => store.set(id, 'uVoArt', artSel.value));
+  let sig = '', asig = '';
+  const val = h('b', { class: 'uv-val' });
+  const take = btn('Übernehmen', { sm: true, kind: 'primary', disabled: ro, onClick: async () => {
+    const v = vals();
+    const s = uvrSuggest(kind(), v);
+    if (!s.uStr) return;
+    if (v.u && eaNum(v.u) !== s.u && v.uQuelle !== UV_VO_QUELLE
+      && !(await confirmBox('Vorhandenen U-Wert ersetzen?', `Eingetragen ist U = ${v.u} W/(m²K)${v.uQuelle ? ` (Quelle: ${v.uQuelle})` : ''}. Der Wert der Verordnung ${s.uStr} ersetzt ihn.`, 'Ersetzen'))) return;
+    eaSet(id, { f: { u: s.uStr, uQuelle: UV_VO_QUELLE, uVorWert: s.uStr, uVorText: s.text } });
+    toast('Wert der Verordnung übernommen.', 'ok');
+  } });
+  const how = h('div', { class: 'small muted uv-how' });
+  const extra = h('div', { class: 'small muted uv-info' });
+  const state = h('div', { class: 'small uv-state' });
+  const msg = h('div', { class: 'small muted uv-msg' });
+  const res = h('div', { class: 'uv-res' }, h('div', { class: 'row uv-top' }, val, take), how, extra);
+  const el = h('div', { class: 'uv-box uvr-box' }, h('div', { class: 'uvr-row' }, sel, artSel), msg, res, state);
+  const update = () => {
+    const v = vals();
+    const cats = uvrCats(kind(), v);
+    const list = [...cats];
+    if (v.uVo && UVR_CAT[v.uVo] && !list.includes(v.uVo)) list.push(v.uVo);
+    const s2 = list.join('|');
+    if (s2 !== sig) {
+      sig = s2;
+      sel.replaceChildren(h('option', { value: '' }, '– was wurde gebaut oder erneuert? –'),
+        ...list.map((c) => h('option', { value: c }, UVR_CAT[c] + (cats.includes(c) ? '' : ' (passt nicht zur Lage)'))));
+    }
+    if (document.activeElement !== sel && sel.value !== (v.uVo || '')) sel.value = v.uVo || '';
+    const auto = uvYear(v)?.from === 'Baujahr Bauteil' ? 'Erneuerung' : 'Neubau';
+    if (auto !== asig) {
+      asig = auto;
+      artSel.replaceChildren(h('option', { value: '' }, `Automatisch (${auto})`), h('option', { value: 'neu' }, 'Neubau: Referenzgebäude'), h('option', { value: 'ern' }, 'Erneuerung: Höchstwert'));
+    }
+    if (document.activeElement !== artSel && artSel.value !== (v.uVoArt || '')) artSel.value = v.uVoArt || '';
+    const s = uvrSuggest(kind(), v);
+    msg.textContent = s.msg || '';
+    msg.classList.toggle('hidden', !s.msg);
+    res.classList.toggle('hidden', !s.uStr);
+    if (s.uStr) {
+      val.textContent = `Vorschlag: ${kind() === 'fen' ? 'UW' : 'U'} = ${s.uStr} W/(m²K)`;
+      how.textContent = s.text;
+      extra.replaceChildren(...s.info.map((x) => h('div', null, x)));
+    }
+    let st = '', warn = false;
+    if (v.uQuelle === UV_VO_QUELLE) {
+      if (v.uVorWert && eaNum(v.u) !== eaNum(v.uVorWert)) { st = `Eingetragen ist U = ${v.u || '–'}, übernommen war ${v.uVorWert}. Passe die Quelle an oder übernimm den Vorschlag erneut.`; warn = true; }
+      else if (s.uStr && s.u !== eaNum(v.u)) { st = `Die Angaben haben sich geändert: Der Vorschlag ist jetzt ${s.uStr} statt ${v.u}. Erneut übernehmen?`; warn = true; }
+      else if (s.uStr) st = 'Übernommen.';
+      else { st = `Übernommen war ${v.uVorWert || v.u}; zu den jetzigen Angaben gibt es keinen Vorschlag.`; warn = true; }
+    }
+    state.textContent = st;
+    state.classList.toggle('hidden', !st);
+    state.classList.toggle('uv-warn', warn);
+    state.classList.toggle('uv-ok', !!st && !warn);
+    take.classList.toggle('hidden', !!st && !warn);
+  };
+  return { el, update };
+}
+
+// ======================================================================
+// Heizlast: typical U-values of the German residential building typology (user's request of 13.12.2026):
+// Loga, Stein, Diefenbach, Born: Deutsche Wohngebäudetypologie. Beispielhafte Maßnahmen zur Verbesserung
+// der Energieeffizienz von typischen Wohngebäuden. Institut Wohnen und Umwelt (IWU), Darmstadt 2015.
+// Values: Anhang C.1, table "Wärmeschutz Variante 1" (Ist-Zustand) per example building and component,
+// component categories and areas from the table "Hüllflächen-Daten"; short descriptions from the building
+// sheets (Anhang D.2/D.3). Transcribed from the PDF by script (positions of the table cells), checked:
+// areas add up to the envelope area of each building, every value has a category, and the U-values on the
+// building sheets match. New buildings K (2010–2015) and L (from 2016) have three variants depending on the
+// heat supply (Gas, Biomasse, Strom). Not an official flat-rate value: a suggestion with derivation, taken
+// over only on tap; stored per catalogue item: uIwu ('<cat><n>' or '<cat><n>@<variant>'), on take-over
+// u, uQuelle = UV_IWU_QUELLE, uVorWert, uVorText.
+// Categories: DA Dach, OG oberste Geschossdecke, AW Außenwand, KWE second wall type of the new terraced
+// houses (not offered), BK Fußboden gegen Keller, BE Fußboden gegen Erdreich, FE Fenster, AT Außentür.
+// ======================================================================
+const IWU_REF = 'IWU – Deutsche Wohngebäudetypologie (Loga u. a., Institut Wohnen und Umwelt, Darmstadt 2015)';
+const IWU_BAK = [[1859, 'A', '… 1859'], [1918, 'B', '1860 … 1918'], [1948, 'C', '1919 … 1948'], [1957, 'D', '1949 … 1957'], [1968, 'E', '1958 … 1968'],
+  [1978, 'F', '1969 … 1978'], [1983, 'G', '1979 … 1983'], [1994, 'H', '1984 … 1994'], [2001, 'I', '1995 … 2001'], [2009, 'J', '2002 … 2009'], [2015, 'K', '2010 … 2015'], [Infinity, 'L', '2016 …']];
+// building types (label stored in the heat load building data, field iwuTyp) → code prefix
+const IWU_TYP = [
+  ['Einfamilienhaus (EFH)', 'EFH'], ['Reihen- oder Doppelhaus (RH)', 'RH'], ['Mehrfamilienhaus, 3–12 Wohnungen (MFH)', 'MFH'],
+  ['Großes Mehrfamilienhaus, ab 13 Wohnungen (GMH)', 'GMH'], ['Hochhaus (HH)', 'HH'], ['Einfamilienhaus in Holz- oder Leichtbauweise (EFH_F/F)', 'EFH/F'],
+  ['Mehrfamilienhaus neue Bundesländer (NBL_MFH)', 'NBL_MFH'], ['Großes Mehrfamilienhaus neue Bundesländer (NBL_GMH)', 'NBL_GMH'], ['Hochhaus neue Bundesländer (NBL_HH)', 'NBL_HH'],
+];
+const IWU_CAT = { DA: 'Dach', OG: 'Oberste Geschossdecke', AW: 'Außenwand', BK: 'Fußboden gegen Keller', BE: 'Fußboden gegen Erdreich', FE: 'Fenster', AT: 'Außentür' };
+const IWU_VAR = { Gas: 'Wärmeversorgung Gas', Biomasse: 'Wärmeversorgung Biomasse', Strom: 'Wärmeversorgung Strom (Wärmepumpe)' };
+// example buildings: t TABULA code, b components [category, area in the example m², U or {variant: U}], d sheet texts
+const IWU_B = {
+  'EFH_A': { t: 'DE.N.SFH.01.Gen', b: [['DA', 134.2, 2.6], ['AW', 169.8, 2], ['BE', 85.5, 2.9], ['FE', 28.8, 2.8], ['AT', 2, 3]], d: { dach: ["Steildach mit Holzsparren, leeres Gefach, raumseitig Putzträger", "Holz-Sparren, Hohlraum, Putz auf Schilfmatte oder Spalierlatten"], aw: ["Fachwerk", ""], fen: ["Holzfenster mit Zweischeiben-Isolierverglasung", "Zweischeiben-Isolierverlasung im Holzrahmen (in späteren Jahren modernisiert, Original-Fenster nicht mehr erhalten)"], fb: ["Steinboden auf Erdreich", ""] } },
+  'EFH_B': { t: 'DE.N.SFH.02.Gen', b: [['DA', 83.1, 1.3], ['AW', 194, 1.7], ['BK', 45.6, 1.2], ['BE', 32.7, 1.2], ['FE', 22.3, 2.8], ['AT', 2, 3]], d: { dach: ["Steildach mit Holzsparren, Lehmschlag", "Holz-Sparren, Strohlehmwickel, Putz auf Schilfmatte oder Spalierlatten"], aw: ["Vollziegel-Mauerwerk", ""], fen: ["Holzfenster mit Zweischeiben-Isolierverglasung", "Zweischeiben-Isolierverlasung im Holzrahmen (in späteren Jahren modernisiert, Original-Fenster nicht mehr erhalten)"], fb: ["Holzbalkendecke", "Holzbalken, Strohlehmwickel oder Lehmschlag im Gefach"] } },
+  'EFH_C': { t: 'DE.N.SFH.03.Gen', b: [['DA', 214, 1.4], ['AW', 235.3, 1.7], ['BK', 144.9, 1], ['FE', 52.4, 2.8], ['AT', 2, 3]], d: { dach: ["Steildach mit Holzsparren, leeres Gefach, raumseitig Holzfaserplatte", "Holz-Sparren, Hohlraum, Holzfaserplatten 3,5 cm, verputzt"], aw: ["Vollziegel-Mauerwerk", ""], fen: ["Holzfenster mit Zweischeiben-Isolierverglasung", "Zweischeiben-Isolierverlasung im Holzrahmen (in späteren Jahren modernisiert, Original-Fenster nicht mehr erhalten)"], fb: ["Stahlträger-/Ortbeton-Decke mit Holzfußboden", "Stahlträger, Ortbeton, Schlackenschüttung, Dielung auf Lagerhölzern"] } },
+  'EFH_D': { t: 'DE.N.SFH.04.Gen', b: [['DA', 125.4, 1.4], ['AW', 117.8, 1.4], ['BK', 62, 1.01], ['BE', 17.9, 1.01], ['FE', 18.4, 2.8], ['AT', 2, 3]], d: { dach: ["Steildach mit Holzsparren, ausgemauertes Gefach", "Holz-Sparren, Ausmauerung mit z.B. Bimsvollsteinen, verputzt"], aw: ["zweischaliges Mauerwerk", ""], fen: ["Holzfenster mit Zweischeiben-Isolierverglasung", "Zweischeiben-Isolierverlasung im Holzrahmen (in späteren Jahren modernisiert, Original-Fenster nicht mehr erhalten)"], fb: ["Betondecke mit Dielenfußboden", "Stahlbeton, Schlackenschüttung, Dielung auf Lagerhölzern"] } },
+  'EFH_E': { t: 'DE.N.SFH.05.Gen', b: [['DA', 168.9, 0.8], ['AW', 141.2, 1.2], ['AW', 8.7, 0.8], ['BK', 115.8, 1.6], ['FE', 27.1, 2.8], ['AT', 2.1, 3]], d: { dach: ["Steildach mit 5 cm Dämmung", "Holz-Sparren, 5 cm Dämmung im Zwischenraum, verputzt"], aw: ["Mauerwerk aus Hohlblocksteinen, Hochlochziegeln oder Gitterziegeln", ""], fen: ["Holzfenster mit Zweischeiben-Isolierverglasung", "Zweischeiben-Isolierverlasung im Holzrahmen (in späteren Jahren modernisiert, Original-Fenster nicht mehr erhalten)"], fb: ["Betondecke mit 1 cm Dämmung", "Stahlbeton, 1 cm Trittschalldämmung, Zementestrich"] } },
+  'EFH_F': { t: 'DE.N.SFH.06.Gen', b: [['DA', 183.1, 0.5], ['AW', 177.6, 1], ['BK', 78.3, 1], ['BE', 74, 1], ['FE', 34.2, 2.8], ['AT', 2, 3]], d: { dach: ["Flachdach mit 6 cm Dämmung", "Stahlbeton, oberseitig 6 cm Dämmung, Dachhaut"], aw: ["Mauerwerk", "Mauerwerk aus Hohlblocksteinen, Leicht-Hochlochziegeln oder Gitterziegeln"], fen: ["Holzfenster mit Zweischeiben-Isolierverglasung", "Zweischeiben-Isolierverlasung im Holzrahmen (in späteren Jahren modernisiert, Original-Fenster nicht mehr erhalten)"], fb: ["(Stahl-)Betondecke mit schwimmendem Estrich auf 2 cm Dämmung", "Stahlbeton, 2 cm Wärmedämmung, Zementestrich"] } },
+  'EFH_G': { t: 'DE.N.SFH.07.Gen', b: [['DA', 100.8, 0.5], ['AW', 159.4, 0.8], ['BK', 83.4, 0.8], ['FE', 27, 4.3], ['AT', 2, 3]], d: { dach: ["Steildach mit 8 cm Dämmung", "8 cm Dämmung zwischen den Holz-Sparren"], aw: ["Mauerwerk aus Leicht-Hochlochziegeln / Leichtmörtel", ""], fen: ["Metallrahmenfenster mit Zweischeiben-Isolierverglasung", "Zweischeiben-Isolierverlasung im Aluminium- oder Stahlrahmen, ohne thermische Trennung (in späteren Jahren modernisiert, Original-Fenster nicht mehr erhalten)"], fb: ["Betondecke mit 4 cm Dämmung", "Stahlbeton, 4 cm Wärmedämmung, Zementestrich"] } },
+  'EFH_H': { t: 'DE.N.SFH.08.Gen', b: [['DA', 123.2, 0.4], ['AW', 211.3, 0.5], ['BK', 75.3, 0.6], ['FE', 29.7, 3.2], ['AT', 2, 3]], d: { dach: ["Steildach mit 12 cm Dämmung", "12 cm Dämmung zwischen den Holz-Sparren"], aw: ["Mauerwerk aus Porenbetonsteinen / Leichtmörtel", ""], fen: ["Alu-Fenster mit thermischer Trennung und Zweischeiben- Isolierverglasung", "Zweischeiben-Isolierverlasung im Aluminiumrahmen, mit thermischer Trennung (in späteren Jahren modernisiert, Original-Fenster nicht mehr erhalten)"], fb: ["Betondecke mit 6 cm Dämmung", "Stahlbeton, 6 cm Wärmedämmung, Zementestrich"] } },
+  'EFH_I': { t: 'DE.N.SFH.09.Gen', b: [['DA', 115.5, 0.35], ['AW', 126.6, 0.3], ['BK', 84.3, 0.45], ['FE', 32.5, 1.9], ['AT', 2, 2]] },
+  'EFH_J': { t: 'DE.N.SFH.10.Gen', b: [['DA', 85.9, 0.25], ['AW', 188.9, 0.3], ['BK', 79.8, 0.3], ['FE', 28.3, 1.4], ['AT', 2, 2]] },
+  'EFH_K': { t: 'DE.N.SFH.11.Gen', b: [['DA', 131.9, { Gas: 0.2, Biomasse: 0.2, Strom: 0.2 }], ['AW', 227.6, { Gas: 0.28, Biomasse: 0.3, Strom: 0.23 }], ['BE', 107.8, { Gas: 0.35, Biomasse: 0.45, Strom: 0.3 }], ['FE', 42, { Gas: 1.3, Biomasse: 1.3, Strom: 1.3 }], ['AT', 2.6, { Gas: 1.8, Biomasse: 1.8, Strom: 1.8 }]] },
+  'EFH_L': { t: 'DE.N.SFH.12.Gen', b: [['DA', 131.9, { Gas: 0.15, Biomasse: 0.24, Strom: 0.26 }], ['AW', 227.6, { Gas: 0.17, Biomasse: 0.27, Strom: 0.3 }], ['BE', 107.8, { Gas: 0.17, Biomasse: 0.27, Strom: 0.3 }], ['FE', 42, { Gas: 1.1, Biomasse: 1.3, Strom: 1.1 }], ['AT', 2.6, { Gas: 1.3, Biomasse: 1.8, Strom: 1.3 }]] },
+  'RH_B': { t: 'DE.N.TH.02.Gen', b: [['OG', 60, 1], ['AW', 74.5, 1.7], ['BK', 60, 1.2], ['FE', 18.1, 2.7], ['AT', 2, 3]], d: { dach: ["Holzbalkendecke mit sichtbaren Balken", "Holzbalken, Strohlehmwickel im Gefach"], aw: ["Vollziegel-Mauerwerk", ""], fen: ["Kastenfenster: 2 Scheiben im Holzrahmen", "(in späteren Jahren modernisiert, Original-Fenster nicht mehr erhalten)"], fb: ["Holzbalkendecke", "Holzbalken, Strohlehmwickel oder Lehmschlag im Gefach"] } },
+  'RH_C': { t: 'DE.N.TH.03.Gen', b: [['OG', 50.4, 0.8], ['AW', 64.1, 1.7], ['BK', 50.4, 1], ['FE', 21.5, 2.8], ['AT', 2, 3]], d: { dach: ["Holzbalkendecke", "Holzbalken, Blindboden, im Gefach: Lehmschlag, Sand oder Schlacke"], aw: ["Vollziegel-Mauerwerk", ""], fen: ["Holzfenster mit Zweischeiben-Isolierverglasung", "Zweischeiben-Isolierverlasung im Holzrahmen (in späteren Jahren modernisiert, Original-Fenster nicht mehr erhalten)"], fb: ["Stahlträger-/Ortbeton-Decke mit Holzfußboden", "Stahlträger, Ortbeton, Schlackenschüttung, Dielung auf Lagerhölzern"] } },
+  'RH_D': { t: 'DE.N.TH.04.Gen', b: [['OG', 81.2, 0.8], ['AW', 134.7, 1.2], ['BK', 81.2, 2.1], ['FE', 46.7, 2.8], ['AT', 2, 3]], d: { dach: ["Holzbalkendecke", "Holzbalken, Blindboden, im Gefach: Lehmschlag, Sand oder Schlacke"], aw: ["Mauerwerk aus Hohlblocksteinen, Hochlochziegeln oder Gitterziegeln", ""], fen: ["Holzfenster mit Zweischeiben-Isolierverglasung", "Zweischeiben-Isolierverlasung im Holzrahmen (in späteren Jahren modernisiert, Original-Fenster nicht mehr erhalten)"], fb: ["Rippendecke, Stahlsteindecke, Gitterträgerdecke", "Stahlstein- oder Gitterträgerdecke, Bewehrung, mit Beton vergossen, Gussasphalt- oder Zementestrich"] } },
+  'RH_E': { t: 'DE.N.TH.05.Gen', b: [['OG', 46.2, 0.6], ['AW', 40.4, 1.2], ['BK', 46.2, 1.6], ['FE', 13.5, 2.8], ['AT', 2, 3]], d: { dach: ["Betondecke mit 5 cm Dämmung", "Stahlbeton, oberseitig 5 cm Dämmung, Zementestrich"], aw: ["Mauerwerk aus Hohlblocksteinen, Hochlochziegeln oder Gitterziegeln", ""], fen: ["Holzfenster mit Zweischeiben-Isolierverglasung", "Zweischeiben-Isolierverlasung im Holzrahmen (in späteren Jahren modernisiert, Original-Fenster nicht mehr erhalten)"], fb: ["Betondecke mit 1 cm Dämmung", "Stahlbeton, 1 cm Trittschalldämmung, Zementestrich"] } },
+  'RH_F': { t: 'DE.N.TH.06.Gen', b: [['OG', 60.9, 0.6], ['AW', 53.7, 1], ['BK', 60.9, 1], ['FE', 23.4, 2.8], ['AT', 2, 3]], d: { dach: ["Betondecke mit 5 cm Dämmung", "Stahlbeton, oberseitig 5 cm Dämmung, Zementestrich"], aw: ["Mauerwerk", "Mauerwerk aus Hohlblocksteinen, Leicht-Hochlochziegeln oder Gitterziegeln"], fen: ["Holzfenster mit Zweischeiben-Isolierverglasung", "Zweischeiben-Isolierverlasung im Holzrahmen (in späteren Jahren modernisiert, Original-Fenster nicht mehr erhalten)"], fb: ["(Stahl-)Betondecke mit schwimmendem Estrich auf 2 cm Dämmung", "Stahlbeton, 2 cm Wärmedämmung, Zementestrich"] } },
+  'RH_G': { t: 'DE.N.TH.07.Gen', b: [['DA', 97.6, 0.5], ['AW', 54.1, 0.8], ['BK', 73, 0.8], ['FE', 20.3, 2.8], ['AT', 2, 3]], d: { dach: ["Steildach mit 8 cm Dämmung", "8 cm Dämmung zwischen den Holz-Sparren"], aw: ["Mauerwerk aus Leicht-Hochlochziegeln / Leichtmörtel", ""], fen: ["Holzfenster mit Zweischeiben-Isolierverglasung", "Zweischeiben-Isolierverlasung im Holzrahmen (in späteren Jahren modernisiert, Original-Fenster nicht mehr erhalten)"], fb: ["Betondecke mit 4 cm Dämmung", "Stahlbeton, 4 cm Wärmedämmung, Zementestrich"] } },
+  'RH_H': { t: 'DE.N.TH.08.Gen', b: [['DA', 64.9, 0.4], ['AW', 50.9, 0.6], ['BK', 56.1, 0.6], ['FE', 18.8, 2.8], ['AT', 2, 3]], d: { dach: ["Steildach mit 12 cm Dämmung", "12 cm Dämmung zwischen den Holz-Sparren"], aw: ["Mauerwerk aus Leicht-Hochlochziegeln / Leichtmörtel", ""], fen: ["Holzfenster mit Zweischeiben-Isolierverglasung", "Zweischeiben-Isolierverlasung im Holzrahmen (in späteren Jahren modernisiert, Original-Fenster nicht mehr erhalten)"], fb: ["Betondecke mit 6 cm Dämmung", "Stahlbeton, 6 cm Wärmedämmung, Zementestrich"] } },
+  'RH_I': { t: 'DE.N.TH.09.Gen', b: [['DA', 77.4, 0.35], ['AW', 45.2, 0.6], ['AW', 13.9, 0.6], ['BE', 51.9, 0.45], ['FE', 22.4, 1.6], ['AT', 2.5, 2]] },
+  'RH_J': { t: 'DE.N.TH.10.Gen', b: [['DA', 91.3, 0.2], ['AW', 140.7, 0.3], ['BK', 70.7, 0.3], ['FE', 36.3, 1.3], ['AT', 2, 2]] },
+  'RH_K': { t: 'DE.N.TH.11.Gen', b: [['DA', 75.7, { Gas: 0.2, Biomasse: 0.28, Strom: 0.18 }], ['AW', 137.8, { Gas: 0.28, Biomasse: 0.4, Strom: 0.22 }], ['KWE', 69.2, { Gas: 0.28, Biomasse: 0.4, Strom: 0.22 }], ['BE', 67.8, { Gas: 0.35, Biomasse: 0.5, Strom: 0.3 }], ['FE', 25.5, { Gas: 1.3, Biomasse: 1.3, Strom: 1.3 }], ['FE', 2.6, { Gas: 1.3, Biomasse: 1.3, Strom: 1.3 }], ['AT', 2.7, { Gas: 1.8, Biomasse: 1.8, Strom: 1.8 }]] },
+  'RH_L': { t: 'DE.N.TH.12.Gen', b: [['DA', 75.7, { Gas: 0.13, Biomasse: 0.24, Strom: 0.26 }], ['AW', 137.8, { Gas: 0.16, Biomasse: 0.28, Strom: 0.3 }], ['KWE', 69.2, { Gas: 0.16, Biomasse: 0.28, Strom: 0.3 }], ['BE', 67.8, { Gas: 0.16, Biomasse: 0.28, Strom: 0.3 }], ['FE', 25.5, { Gas: 1.1, Biomasse: 1.3, Strom: 1.1 }], ['FE', 2.6, { Gas: 1.1, Biomasse: 1.3, Strom: 1.1 }], ['AT', 2.7, { Gas: 1.3, Biomasse: 1.8, Strom: 1.3 }]] },
+  'MFH_A': { t: 'DE.N.MFH.01.Gen', b: [['DA', 284.1, 2.6], ['AW', 749.3, 2], ['BK', 124.8, 1.2], ['BE', 49, 1.2], ['FE', 107, 2.8], ['AT', 2, 3]], d: { dach: ["Steildach mit Holzsparren, leeres Gefach, raumseitig Putzträger", "Holz-Sparren, Hohlraum, Putz auf Schilfmatte oder Spalierlatten"], aw: ["Fachwerk", ""], fen: ["Holzfenster mit Zweischeiben-Isolierverglasung", "Zweischeiben-Isolierverlasung im Holzrahmen (in späteren Jahren modernisiert, Original-Fenster nicht mehr erhalten)"], fb: ["Holzbalkendecke", "Holzbalken, Strohlehmwickel oder Lehmschlag im Gefach"] } },
+  'MFH_B': { t: 'DE.N.MFH.02.Gen', b: [['DA', 102.8, 1.3], ['AW', 146, 2.2], ['BK', 102.8, 1.2], ['FE', 54.1, 2.7], ['AT', 2, 3]], d: { dach: ["Steildach mit Holzsparren, Lehmschlag", "Holz-Sparren, Strohlehmwickel, Putz auf Schilfmatte oder Spalierlatten"], aw: ["Ziegel- oder Bruchstein-Mauerwerk", ""], fen: ["Kastenfenster: 2 Scheiben im Holzrahmen", "(in späteren Jahren modernisiert, Original-Fenster nicht mehr erhalten)"], fb: ["Kappendecke", "Stahlträger, gemauertes Tonnengewölbe, Dielenfußboden"] } },
+  'MFH_C': { t: 'DE.N.MFH.03.Gen', b: [['DA', 158.5, 1.4], ['OG', 31.1, 0.8], ['AW', 323.5, 1.7], ['BK', 127.4, 1], ['BE', 31.1, 1], ['FE', 71.2, 3], ['AT', 2, 3]], d: { dach: ["Steildach mit Holzsparren, leeres Gefach, raumseitig Holzfaserplatte", "Holz-Sparren, Hohlraum, Holzfaserplatten 3,5 cm, verputzt"], aw: ["Vollziegel-Mauerwerk", ""], fen: ["Kunststofffenster mit Zweischeiben-Isolierverglasung", "Zweischeiben-Isolierverlasung im Kunststoffrahmen (in späteren Jahren modernisiert, Original-Fenster nicht mehr erhalten)"], fb: ["Stahlträger-/Ortbeton-Decke mit Holzfußboden", "Stahlträger, Ortbeton, Schlackenschüttung, Dielung auf Lagerhölzern"] } },
+  'MFH_D': { t: 'DE.N.MFH.04.Gen', b: [['OG', 355, 1.6], ['AW', 462, 1.2], ['BK', 355, 2.2], ['FE', 98.7, 3], ['AT', 2, 3]], d: { dach: ["Betondecke", "Stahlbeton, 1 cm Dämmung, Zementestrich"], aw: ["Mauerwerk aus Hohlblocksteinen, Hochlochziegeln oder Gitterziegeln", ""], fen: ["Kunststofffenster mit Zweischeiben-Isolierverglasung", "Zweischeiben-Isolierverlasung im Kunststoffrahmen (in späteren Jahren modernisiert, Original-Fenster nicht mehr erhalten)"], fb: ["Betondecke", "Stahlbeton, Zementestrich"] } },
+  'MFH_E': { t: 'DE.N.MFH.05.Gen', b: [['OG', 971.1, 0.6], ['AW', 2039, 1.2], ['BK', 971.1, 1.6], ['FE', 507.5, 3], ['AT', 2, 3]], d: { dach: ["Betondecke mit 5 cm Dämmung", "Stahlbeton, oberseitig 5 cm Dämmung, Zementestrich"], aw: ["Mauerwerk aus Hohlblocksteinen, Hochlochziegeln oder Gitterziegeln", ""], fen: ["Kunststofffenster mit Zweischeiben-Isolierverglasung", "Zweischeiben-Isolierverlasung im Kunststoffrahmen (in späteren Jahren modernisiert, Original-Fenster nicht mehr erhalten)"], fb: ["Betondecke mit 1 cm Dämmung", "Stahlbeton, 1 cm Trittschalldämmung, Zementestrich"] } },
+  'MFH_F': { t: 'DE.N.MFH.06.Gen', b: [['OG', 216.7, 0.6], ['AW', 336, 1], ['BK', 216.7, 1], ['FE', 81.3, 3], ['AT', 2, 4]], d: { dach: ["Betondecke mit 5 cm Dämmung", "Stahlbeton, oberseitig 5 cm Dämmung, Zementestrich"], aw: ["Mauerwerk", "Mauerwerk aus Hohlblocksteinen, Leicht-Hochlochziegeln oder Gitterziegeln"], fen: ["Kunststofffenster mit Zweischeiben-Isolierverglasung", "Zweischeiben-Isolierverlasung im Kunststoffrahmen (in späteren Jahren modernisiert, Original-Fenster nicht mehr erhalten)"], fb: ["(Stahl-)Betondecke mit schwimmendem Estrich auf 2 cm Dämmung", "Stahlbeton, 2 cm Wärmedämmung, Zementestrich"] } },
+  'MFH_G': { t: 'DE.N.MFH.07.Gen', b: [['OG', 248.3, 0.5], ['AW', 447.1, 0.8], ['BK', 248.3, 0.8], ['FE', 99.4, 3], ['AT', 2, 4]], d: { dach: ["Betondecke mit 6 cm Dämmung", "Stahlbeton, oberseitig 6 cm Dämmung, Zementestrich"], aw: ["Mauerwerk aus Leicht-Hochlochziegeln / Leichtmörtel", ""], fen: ["Kunststofffenster mit Zweischeiben-Isolierverglasung", "Zweischeiben-Isolierverlasung im Kunststoffrahmen (in späteren Jahren modernisiert, Original-Fenster nicht mehr erhalten)"], fb: ["Betondecke mit 4 cm Dämmung", "Stahlbeton, 4 cm Wärmedämmung, Zementestrich"] } },
+  'MFH_H': { t: 'DE.N.MFH.08.Gen', b: [['OG', 249.4, 0.4], ['AW', 774.8, 0.6], ['BK', 249.4, 0.6], ['FE', 161, 3], ['AT', 2, 4]], d: { dach: ["Betondecke mit 10 cm Dämmung", "Stahlbeton, oberseitig 10 cm Dämmung, Zementestrich"], aw: ["Mauerwerk aus Leicht-Hochlochziegeln / Leichtmörtel", ""], fen: ["Kunststofffenster mit Zweischeiben-Isolierverglasung", "Zweischeiben-Isolierverlasung im Kunststoffrahmen (in späteren Jahren modernisiert, Original-Fenster nicht mehr erhalten)"], fb: ["Betondecke mit 6 cm Dämmung", "Stahlbeton, 6 cm Wärmedämmung, Zementestrich"] } },
+  'MFH_I': { t: 'DE.N.MFH.09.Gen', b: [['OG', 283.7, 0.35], ['AW', 695.8, 0.4], ['BK', 283.7, 0.45], ['FE', 162.8, 1.9], ['AT', 2, 2]] },
+  'MFH_J': { t: 'DE.N.MFH.10.Gen', b: [['DA', 580, 0.2], ['AW', 1698, 0.25], ['BK', 619.5, 0.35], ['FE', 308.7, 1.4], ['AT', 2, 3]] },
+  'MFH_K': { t: 'DE.N.MFH.11.Gen', b: [['DA', 321.1, { Gas: 0.2, Biomasse: 0.25, Strom: 0.2 }], ['AW', 1193.2, { Gas: 0.28, Biomasse: 0.33, Strom: 0.24 }], ['BE', 321.1, { Gas: 0.35, Biomasse: 0.5, Strom: 0.35 }], ['FE', 243.6, { Gas: 1.3, Biomasse: 1.3, Strom: 1.3 }], ['AT', 47.9, { Gas: 1.8, Biomasse: 1.8, Strom: 1.8 }]] },
+  'MFH_L': { t: 'DE.N.MFH.12.Gen', b: [['DA', 321.1, { Gas: 0.25, Biomasse: 0.24, Strom: 0.28 }], ['AW', 1193.2, { Gas: 0.29, Biomasse: 0.28, Strom: 0.32 }], ['BE', 321.1, { Gas: 0.29, Biomasse: 0.28, Strom: 0.32 }], ['FE', 243.6, { Gas: 1.1, Biomasse: 1.3, Strom: 1.1 }], ['AT', 47.9, { Gas: 1.3, Biomasse: 1.8, Strom: 1.3 }]] },
+  'GMH_B': { t: 'DE.N.AB.02.Gen', b: [['DA', 231.8, 1.3], ['AW', 305.4, 1.7], ['BK', 163.7, 1.2], ['FE', 136.2, 2.8], ['AT', 2, 3]], d: { dach: ["Steildach mit Holzsparren, Lehmschlag", "Holz-Sparren, Strohlehmwickel, Putz auf Schilfmatte oder Spalierlatten"], aw: ["Vollziegel-Mauerwerk", ""], fen: ["Holzfenster mit Zweischeiben-Isolierverglasung", "Zweischeiben-Isolierverlasung im Holzrahmen (in späteren Jahren modernisiert, Original-Fenster nicht mehr erhalten)"], fb: ["Kappendecke", "Stahlträger, gemauertes Tonnengewölbe, Dielenfußboden"] } },
+  'GMH_C': { t: 'DE.N.AB.03.Gen', b: [['OG', 384.2, 0.8], ['AW', 1244, 1.4], ['BK', 395.6, 1], ['FE', 278.5, 3], ['AT', 2, 3]], d: { dach: ["Holzbalkendecke", "Holzbalken, Blindboden, im Gefach: Lehmschlag, Sand oder Schlacke"], aw: ["zweischaliges Mauerwerk", ""], fen: ["Kunststofffenster mit Zweischeiben-Isolierverglasung", "Zweischeiben-Isolierverlasung im Kunststoffrahmen (in späteren Jahren modernisiert, Original-Fenster nicht mehr erhalten)"], fb: ["Stahlträger-/Ortbeton-Decke mit Holzfußboden", "Stahlträger, Ortbeton, Schlackenschüttung, Dielung auf Lagerhölzern"] } },
+  'GMH_D': { t: 'DE.N.AB.04.Gen', b: [['OG', 353.5, 1.6], ['AW', 1376, 1.2], ['BK', 353.5, 2.1], ['FE', 294.9, 3], ['AT', 2, 3]], d: { dach: ["Betondecke", "Stahlbeton, 1 cm Dämmung, Zementestrich"], aw: ["Mauerwerk aus Hohlblocksteinen, Hochlochziegeln oder Gitterziegeln", ""], fen: ["Kunststofffenster mit Zweischeiben-Isolierverglasung", "Zweischeiben-Isolierverlasung im Kunststoffrahmen (in späteren Jahren modernisiert, Original-Fenster nicht mehr erhalten)"], fb: ["Rippendecke, Stahlsteindecke, Gitterträgerdecke", "Stahlstein- oder Gitterträgerdecke, Bewehrung, mit Beton vergossen, Gussasphalt- oder Zementestrich"] } },
+  'GMH_E': { t: 'DE.N.AB.05.Gen', b: [['OG', 479.6, 0.6], ['AW', 3247.8, 1.2], ['BK', 459.2, 1.6], ['FE', 687, 3], ['AT', 2, 3]], d: { dach: ["Betondecke mit 5 cm Dämmung", "Stahlbeton, oberseitig 5 cm Dämmung, Zementestrich"], aw: ["Mauerwerk aus Hohlblocksteinen, Hochlochziegeln oder Gitterziegeln", ""], fen: ["Kunststofffenster mit Zweischeiben-Isolierverglasung", "Zweischeiben-Isolierverlasung im Kunststoffrahmen (in späteren Jahren modernisiert, Original-Fenster nicht mehr erhalten)"], fb: ["Betondecke mit 1 cm Dämmung", "Stahlbeton, 1 cm Trittschalldämmung, Zementestrich"] } },
+  'GMH_F': { t: 'DE.N.AB.06.Gen', b: [['OG', 540, 0.6], ['AW', 2130, 1.1], ['BK', 540, 1], ['FE', 545, 3], ['AT', 2, 4]], d: { dach: ["Betondecke mit 5 cm Dämmung", "Stahlbeton, oberseitig 5 cm Dämmung, Zementestrich"], aw: ["Beton-Fertigteile", "Sandwich-Element (Drei-Schicht-Platte)"], fen: ["Kunststofffenster mit Zweischeiben-Isolierverglasung", "Zweischeiben-Isolierverlasung im Kunststoffrahmen (in späteren Jahren modernisiert, Original-Fenster nicht mehr erhalten)"], fb: ["(Stahl-)Betondecke mit schwimmendem Estrich auf 2 cm Dämmung", "Stahlbeton, 2 cm Wärmedämmung, Zementestrich"] } },
+  'HH_E': { t: 'DE.N.AB.05.HR', b: [['OG', 501.2, 0.6], ['AW', 6949.1, 1.2], ['BK', 485.4, 1.6], ['BE', 269.5, 1.6], ['FE', 1947.2, 3], ['AT', 2, 3]], d: { dach: ["Betondecke mit 5 cm Dämmung", "Stahlbeton, oberseitig 5 cm Dämmung, Zementestrich"], aw: ["Mauerwerk aus Hohlblocksteinen, Hochlochziegeln oder Gitterziegeln", ""], fen: ["Kunststofffenster mit Zweischeiben-Isolierverglasung", "Zweischeiben-Isolierverlasung im Kunststoffrahmen (in späteren Jahren modernisiert, Original-Fenster nicht mehr erhalten)"], fb: ["Betondecke mit 1 cm Dämmung", "Stahlbeton, 1 cm Trittschalldämmung, Zementestrich"] } },
+  'HH_F': { t: 'DE.N.AB.06.HR', b: [['OG', 1469, 0.6], ['AW', 14623.4, 1.1], ['BK', 1469, 1], ['FE', 2580.5, 3], ['AT', 2, 4]], d: { dach: ["Betondecke mit 5 cm Dämmung", "Stahlbeton, oberseitig 5 cm Dämmung, Zementestrich"], aw: ["Beton-Fertigteile", "Sandwich-Element (Drei-Schicht-Platte)"], fen: ["Kunststofffenster mit Zweischeiben-Isolierverglasung", "Zweischeiben-Isolierverlasung im Kunststoffrahmen (in späteren Jahren modernisiert, Original-Fenster nicht mehr erhalten)"], fb: ["(Stahl-)Betondecke mit schwimmendem Estrich auf 2 cm Dämmung", "Stahlbeton, 2 cm Wärmedämmung, Zementestrich"] } },
+  'EFH_F/F': { t: 'DE.N.SFH.06.LightFrame', b: [['DA', 138, 0.5], ['AW', 117, 0.6], ['BK', 106, 1], ['FE', 32, 2.8], ['AT', 2.2, 3]], d: { dach: ["Steildach mit 8 cm Dämmung", "8 cm Dämmung zwischen den Holz-Sparren"], aw: ["Holzständerwand / Holzrahmenbau oder Leichtbau-Fertigteil mit 6 cm Dämmung", ""], fen: ["Holzfenster mit Zweischeiben-Isolierverglasung", "Zweischeiben-Isolierverlasung im Holzrahmen (in späteren Jahren modernisiert, Original-Fenster nicht mehr erhalten)"], fb: ["(Stahl-)Betondecke mit schwimmendem Estrich auf 2 cm Dämmung", "Stahlbeton, 2 cm Wärmedämmung, Zementestrich"] } },
+  'NBL_MFH_D': { t: 'DE.East.MFH.04.Gen', b: [['OG', 558.7, 1.6], ['AW', 1158.2, 1.2], ['BK', 558.7, 2.2], ['FE', 319.9, 3], ['AT', 2, 3]], d: { dach: ["Betondecke", "Stahlbeton, 1 cm Dämmung, Zementestrich"], aw: ["Mauerwerk aus Hohlblocksteinen, Hochlochziegeln oder Gitterziegeln", ""], fen: ["Kunststofffenster mit Zweischeiben-Isolierverglasung", "Zweischeiben-Isolierverlasung im Kunststoffrahmen (in späteren Jahren modernisiert, Original-Fenster nicht mehr erhalten)"], fb: ["Betondecke", "Stahlbeton, Zementestrich"] } },
+  'NBL_MFH_E': { t: 'DE.East.MFH.05.Gen', b: [['OG', 811.9, 0.6], ['AW', 1480.5, 1.1], ['BK', 811.9, 1.6], ['FE', 547, 2.7], ['AT', 2, 3]], d: { dach: ["Betondecke mit 5 cm Dämmung", "Stahlbeton, oberseitig 5 cm Dämmung, Zementestrich"], aw: ["Beton-Fertigteile", "Leichtbetonplatte"], fen: ["Verbundfenster: 2 Scheiben im Holzrahmen", "(in späteren Jahren modernisiert, Original-Fenster nicht mehr erhalten)"], fb: ["Betondecke mit 1 cm Dämmung", "Stahlbeton, 1 cm Trittschalldämmung, Zementestrich"] } },
+  'NBL_GMH_F': { t: 'DE.East.AB.06.Gen', b: [['OG', 598.3, 0.6], ['AW', 1599.7, 1.1], ['BK', 598.3, 1], ['FE', 461, 2.7], ['AT', 2, 4]], d: { dach: ["Betondecke mit 5 cm Dämmung", "Stahlbeton, oberseitig 5 cm Dämmung, Zementestrich"], aw: ["Beton-Fertigteile", "Sandwich-Element (Drei-Schicht-Platte)"], fen: ["Verbundfenster: 2 Scheiben im Holzrahmen", "(in späteren Jahren modernisiert, Original-Fenster nicht mehr erhalten)"], fb: ["(Stahl-)Betondecke mit schwimmendem Estrich auf 2 cm Dämmung", "Stahlbeton, 2 cm Wärmedämmung, Zementestrich"] } },
+  'NBL_GMH_G': { t: 'DE.East.AB.07.Gen', b: [['OG', 598.3, 0.5], ['AW', 1673.7, 0.9], ['BK', 598.3, 0.8], ['FE', 387, 2.7], ['AT', 2, 4]], d: { dach: ["Betondecke mit 6 cm Dämmung", "Stahlbeton, oberseitig 6 cm Dämmung, Zementestrich"], aw: ["Beton-Fertigteile", "Sandwich-Element (Drei-Schicht-Platte)"], fen: ["Verbundfenster: 2 Scheiben im Holzrahmen", "(in späteren Jahren modernisiert, Original-Fenster nicht mehr erhalten)"], fb: ["Betondecke mit 4 cm Dämmung", "Stahlbeton, 4 cm Wärmedämmung, Zementestrich"] } },
+  'NBL_GMH_H': { t: 'DE.East.AB.08.Gen', b: [['OG', 598.3, 0.4], ['AW', 1673.7, 0.6], ['BK', 598.3, 0.6], ['FE', 387, 3], ['AT', 2, 4]], d: { dach: ["Betondecke mit 10 cm Dämmung", "Stahlbeton, oberseitig 10 cm Dämmung, Zementestrich"], aw: ["Beton-Fertigteile", "Sandwich-Element (Drei-Schicht-Platte)"], fen: ["Kunststofffenster mit Zweischeiben-Isolierverglasung", "Zweischeiben-Isolierverlasung im Kunststoffrahmen (in späteren Jahren modernisiert, Original-Fenster nicht mehr erhalten)"], fb: ["Betondecke mit 6 cm Dämmung", "Stahlbeton, 6 cm Wärmedämmung, Zementestrich"] } },
+  'NBL_HH_F': { t: 'DE.East.AB.06.HR', b: [['OG', 598.3, 0.6], ['AW', 2992.1, 1.1], ['BK', 598.3, 1], ['FE', 756, 2.7], ['AT', 2, 4]], d: { dach: ["Betondecke mit 5 cm Dämmung", "Stahlbeton, oberseitig 5 cm Dämmung, Zementestrich"], aw: ["Beton-Fertigteile", "Sandwich-Element (Drei-Schicht-Platte)"], fen: ["Verbundfenster: 2 Scheiben im Holzrahmen", "(in späteren Jahren modernisiert, Original-Fenster nicht mehr erhalten)"], fb: ["(Stahl-)Betondecke mit schwimmendem Estrich auf 2 cm Dämmung", "Stahlbeton, 2 cm Wärmedämmung, Zementestrich"] } },
+  'NBL_HH_G': { t: 'DE.East.AB.07.HR', b: [['OG', 695.1, 0.5], ['AW', 4221.7, 0.9], ['BK', 695.1, 0.8], ['FE', 1471.1, 3], ['AT', 2, 4]], d: { dach: ["Betondecke mit 6 cm Dämmung", "Stahlbeton, oberseitig 6 cm Dämmung, Zementestrich"], aw: ["Beton-Fertigteile", "Sandwich-Element (Drei-Schicht-Platte)"], fen: ["Kunststofffenster mit Zweischeiben-Isolierverglasung", "Zweischeiben-Isolierverlasung im Kunststoffrahmen (in späteren Jahren modernisiert, Original-Fenster nicht mehr erhalten)"], fb: ["Betondecke mit 4 cm Dämmung", "Stahlbeton, 4 cm Wärmedämmung, Zementestrich"] } },
+};
+// which categories fit a catalogue item (kind and position), best first
+function iwuCats(kind, f) {
+  f = f || {};
+  switch (kind) {
+    case 'aw': return ['AW'];
+    case 'dach': return ['Oberste Geschossdecke', 'Decke gegen unbeheizten Dachraum'].includes(f.lage) ? ['OG', 'DA'] : ['DA', 'OG'];
+    case 'boden': return f.lage === 'Bodenplatte gegen Erdreich' ? ['BE', 'BK'] : f.lage === 'Kellerdecke' ? ['BK', 'BE'] : ['Wand gegen Erdreich', 'Decke gegen Außenluft (Durchfahrt)'].includes(f.lage) ? [] : ['BK', 'BE'];
+    case 'gd': return f.lage === 'zu unbeheiztem Raum' ? ['BK', 'OG'] : [];
+    case 'fen': return ['FE'];
+    case 'tuer': return f.art === 'Tür zu unbeheiztem Raum' ? [] : ['AT'];
+    default: return [];
+  }
+}
+// building type: chosen in the heat load building data, else from the kind of building
+function iwuType() {
+  const g = hlVals('geb');
+  const chosen = IWU_TYP.find(([l]) => l === g.iwuTyp);
+  if (chosen) return { code: chosen[1], label: chosen[0], auto: false };
+  const a = g.gebArt || '';
+  if (a === 'Einfamilienhaus' || a === 'Zweifamilienhaus') return { code: 'EFH', label: IWU_TYP[0][0], auto: true };
+  if (a === 'Mehrfamilienhaus') return { code: 'MFH', label: IWU_TYP[2][0], auto: true };
+  return null;
+}
+// example building for type and year: { code, bak, data } or { msg }
+function iwuBuilding(y) {
+  const t = iwuType();
+  if (!t) return { msg: 'Die IWU-Typologie gilt nur für Wohngebäude: Wähle bei „Gebäude und Randbedingungen“ den Gebäudetyp (IWU-Typologie) oder eine Wohngebäude-Art.' };
+  const k = IWU_BAK.find(([to]) => y <= to);
+  const code = t.code === 'EFH/F' ? 'EFH_F/F' : `${t.code}_${k[1]}`;
+  const data = IWU_B[code];
+  if (!data || (t.code === 'EFH/F' && k[1] !== 'F')) {
+    const have = Object.keys(IWU_B).filter((c) => (t.code === 'EFH/F' ? c === 'EFH_F/F' : c.startsWith(t.code + '_') && !c.includes('/'))).map((c) => (c === 'EFH_F/F' ? '1969 … 1978' : IWU_BAK.find((b) => b[1] === c.slice(-1))[2]));
+    return { msg: `Für „${t.label}“ gibt es in der Typologie kein Beispielgebäude der Baualtersklasse ${k[2]}. Vorhanden: ${have.join(', ')}.`, t };
+  }
+  return { code, bak: k, data, t };
+}
+// entries of the building for a catalogue item: [{ key, cat, n, area, u, variant }]
+function iwuEntries(kind, f, b) {
+  const cats = iwuCats(kind, f);
+  const out = [];
+  for (const cat of cats) {
+    const rows = b.data.b.filter((r) => r[0] === cat);
+    rows.forEach((r, i) => {
+      const key = `${cat}${i + 1}`;
+      if (typeof r[2] === 'number') out.push({ key, cat, n: i + 1, many: rows.length > 1, area: r[1], u: r[2] });
+      else for (const [v, u] of Object.entries(r[2])) out.push({ key: `${key}@${v}`, cat, n: i + 1, many: rows.length > 1, area: r[1], u, variant: v });
+    });
+  }
+  return out;
+}
+const iwuSheetText = (b, cat) => {
+  const d = b.data.d;
+  if (!d) return null;
+  const k = { DA: 'dach', OG: 'dach', AW: 'aw', FE: 'fen', BK: 'fb', BE: 'fb' }[cat];
+  return k && d[k] ? d[k] : null;
+};
+const iwuEntryLabel = (e, b) => {
+  const s = iwuSheetText(b, e.cat);
+  const what = IWU_CAT[e.cat] + (e.many ? ` ${e.n}` : '');
+  return `${what}${s && e.n === 1 ? ': ' + s[0] : ''}${e.variant ? ' – ' + IWU_VAR[e.variant] : ''}${e.many ? ` (${eaFmt(e.area, 1)} m² im Beispiel)` : ''}`;
+};
+// suggestion for a catalogue item: { u, uStr, text, info[] } or { msg }
+function iwuSuggest(kind, f) {
+  f = f || {};
+  if (!iwuCats(kind, f).length) return { msg: 'Für dieses Bauteil nennt die Typologie keinen Wert.' };
+  const yr = uvYear(f);
+  if (!yr) return { msg: 'Baujahr fehlt: Gib das Baujahr des Gebäudes an (oder beim Bauteil, wenn es später gebaut wurde).' };
+  const b = iwuBuilding(yr.y);
+  if (b.msg) return { msg: b.msg };
+  if (!f.uIwu) return { msg: `Wähle das Bauteil des Beispielgebäudes ${b.code} (${b.bak[2]}).` };
+  const e = iwuEntries(kind, f, b).find((x) => x.key === f.uIwu);
+  if (!e) return { msg: `Das Beispielgebäude ${b.code} (${b.bak[2]}) hat dieses Bauteil nicht – wähle neu.` };
+  const s = iwuSheetText(b, e.cat);
+  const yText = `${yr.from} ${yr.y}`;
+  const u0 = e.u;
+  let text = `${IWU_REF}, Anhang C.1, Ist-Zustand: Beispielgebäude ${b.code} (${b.data.t}, ${b.bak[2]}${b.t.auto ? ', Gebäudetyp aus der Gebäudeart' : ''}), ${IWU_CAT[e.cat]}${e.many ? ` ${e.n} (${eaFmt(e.area, 1)} m² im Beispiel)` : ''}${s && e.n === 1 ? ` – ${s[0]}${s[1] ? ' (' + s[1] + ')' : ''}` : ''}${e.variant ? `, Variante ${IWU_VAR[e.variant]}` : ''}; ${yText}: ${e.cat === 'FE' ? 'UW' : 'U'} = ${uvFmt(u0, true)} W/(m²K)`;
+  let u = u0;
+  const info = ['Typischer Wert eines Beispielgebäudes der Typologie im Ist-Zustand – keine amtliche Pauschale. Prüfe, ob Konstruktion und Aufbau passen.'];
+  if (!['FE', 'AT'].includes(e.cat) && f.daemm === 'Ja') {
+    const d = eaNum(f.daemmCm), lam = uvLam(f);
+    if (!(d > 0)) return { msg: 'Das Bauteil ist nachträglich gedämmt: Gib die Dämmstärke an, damit der Wert korrigiert werden kann.' };
+    if (!lam) return { msg: 'Das Bauteil ist nachträglich gedämmt: Wähle die Wärmeleitfähigkeit der Dämmung (pauschal 0,04 oder 0,05, oder den bekannten Wert).' };
+    u = 1 / (1 / u0 + d / 100 / lam.l);
+    text += `; nachträgliche Dämmung ${eaFmt(d, 1)} cm, Wärmeleitfähigkeit ${eaFmt(lam.l, 3)} W/(mK): U = 1 / (1/${uvFmt(u0, true)} + ${eaFmt(d / 100, 3)}/${eaFmt(lam.l, 3)}) = ${uvFmt(u, true)} W/(m²K)`;
+    info.push('Korrektur für die nachträgliche Dämmung wie in den Datenaufnahmeregeln.');
+  }
+  if (b.data.d && e.cat === 'FE' && /modernisiert/.test(s?.[1] || '')) info.push('Laut Gebäudeblatt sind die Fenster des Beispiels nicht mehr die ursprünglichen.');
+  const uStr = uvFmt(u, true);
+  return { u: eaNum(uStr), uStr, text: text + '.', info };
+}
+function iwuReportText(vals) {
+  if (vals.uQuelle !== UV_IWU_QUELLE || !vals.uVorText) return '';
+  const dev = vals.uVorWert && eaNum(vals.u) !== eaNum(vals.uVorWert) ? ` Abweichend davon ist U = ${vals.u || '–'} W/(m²K) eingetragen.` : '';
+  return vals.uVorText + dev;
+}
+// box in the catalogue item (heat load only)
+function iwuBox(id, f, store, ro) {
+  const kind = () => eaDoc(id)?.kind;
+  const vals = () => store.vals(id);
+  const sel = h('select', { disabled: ro, 'aria-label': 'Bauteil des Beispielgebäudes' });
+  sel.addEventListener('change', () => store.set(id, 'uIwu', sel.value));
+  let sig = '';
+  const head = h('div', { class: 'small muted uv-head' });
+  const val = h('b', { class: 'uv-val' });
+  const take = btn('Übernehmen', { sm: true, kind: 'primary', disabled: ro, onClick: async () => {
+    const v = vals();
+    const s = iwuSuggest(kind(), v);
+    if (!s.uStr) return;
+    if (v.u && eaNum(v.u) !== s.u && v.uQuelle !== UV_IWU_QUELLE
+      && !(await confirmBox('Vorhandenen U-Wert ersetzen?', `Eingetragen ist U = ${v.u} W/(m²K)${v.uQuelle ? ` (Quelle: ${v.uQuelle})` : ''}. Der Wert der Typologie ${s.uStr} ersetzt ihn.`, 'Ersetzen'))) return;
+    eaSet(id, { f: { u: s.uStr, uQuelle: UV_IWU_QUELLE, uVorWert: s.uStr, uVorText: s.text } });
+    toast('Wert der Typologie übernommen.', 'ok');
+  } });
+  const how = h('div', { class: 'small muted uv-how' });
+  const extra = h('div', { class: 'small muted uv-info' });
+  const state = h('div', { class: 'small uv-state' });
+  const msg = h('div', { class: 'small muted uv-msg' });
+  const res = h('div', { class: 'uv-res' }, h('div', { class: 'row uv-top' }, val, take), how, extra);
+  const el = h('div', { class: 'uv-box iwu-box' }, head, sel, msg, res, state);
+  const update = () => {
+    const v = vals();
+    const yr = uvYear(v);
+    const b = yr ? iwuBuilding(yr.y) : null;
+    const list = b && !b.msg ? iwuEntries(kind(), v, b) : [];
+    head.textContent = b && !b.msg ? `Beispielgebäude ${b.code} (${b.bak[2]})${b.t.auto ? ' – Typ aus der Gebäudeart' : ''}` : '';
+    head.classList.toggle('hidden', !head.textContent);
+    const s2 = (b?.code || '') + '#' + list.map((e) => e.key + e.u).join('|') + '#' + (v.uIwu || '');
+    if (s2 !== sig) {
+      sig = s2;
+      const opts = list.map((e) => h('option', { value: e.key }, `${iwuEntryLabel(e, b)} – U ${uvFmt(e.u, true)}`));
+      if (v.uIwu && !list.some((e) => e.key === v.uIwu)) opts.push(h('option', { value: v.uIwu }, `(${v.uIwu} – nicht im Beispielgebäude)`));
+      sel.replaceChildren(h('option', { value: '' }, '– Bauteil des Beispielgebäudes –'), ...opts);
+    }
+    sel.classList.toggle('hidden', !list.length && !v.uIwu);
+    if (document.activeElement !== sel && sel.value !== (v.uIwu || '')) sel.value = v.uIwu || '';
+    const s = iwuSuggest(kind(), v);
+    msg.textContent = s.msg || '';
+    msg.classList.toggle('hidden', !s.msg);
+    res.classList.toggle('hidden', !s.uStr);
+    if (s.uStr) {
+      val.textContent = `Vorschlag: ${kind() === 'fen' ? 'UW' : 'U'} = ${s.uStr} W/(m²K)`;
+      how.textContent = s.text;
+      extra.replaceChildren(...s.info.map((x) => h('div', null, x)));
+    }
+    let st = '', warn = false;
+    if (v.uQuelle === UV_IWU_QUELLE) {
+      if (v.uVorWert && eaNum(v.u) !== eaNum(v.uVorWert)) { st = `Eingetragen ist U = ${v.u || '–'}, übernommen war ${v.uVorWert}. Passe die Quelle an oder übernimm den Vorschlag erneut.`; warn = true; }
+      else if (s.uStr && s.u !== eaNum(v.u)) { st = `Die Angaben haben sich geändert: Der Vorschlag ist jetzt ${s.uStr} statt ${v.u}. Erneut übernehmen?`; warn = true; }
+      else if (s.uStr) st = 'Übernommen.';
+      else { st = `Übernommen war ${v.uVorWert || v.u}; zu den jetzigen Angaben gibt es keinen Vorschlag.`; warn = true; }
+    }
+    state.textContent = st;
+    state.classList.toggle('hidden', !st);
+    state.classList.toggle('uv-warn', warn);
+    state.classList.toggle('uv-ok', !!st && !warn);
+    take.classList.toggle('hidden', !!st && !warn);
+  };
+  return { el, update };
+}
+
+// ======================================================================
 // Heizlast: data for a room-by-room heat load calculation (DIN EN 12831-1 with DIN/TS 12831-1).
 // The calculation itself runs in the user's software; the app records the data and adds a rough
 // estimate per room as a check (only from entered values). The only suggestions are flat-rate U-values
@@ -8654,6 +9299,7 @@ const HL_F = {
     { k: 'ort', t: 'text', l: 'Ort' },
     { k: 'hoeheNN', t: 'num', l: 'Höhe über NN', u: 'm' },
     { k: 'gebArt', t: 'selx', l: 'Gebäudeart', o: HL_O.gebArt },
+    { k: 'iwuTyp', t: 'sel', l: 'Gebäudetyp (IWU-Typologie, für typische U-Werte)', o: IWU_TYP.map(([l]) => l), show: (f) => f.gebArt !== 'Nichtwohngebäude' },
     { k: 'baujahr', t: 'year', l: 'Baujahr', ph: () => eaVals('stamm').baujahr || '' },
     { k: 'geschosse', t: 'num', l: 'Beheizte Geschosse' },
     { k: 'keller', t: 'sel', l: 'Keller', o: HL_O.keller },
@@ -15418,6 +16064,8 @@ function buildHlReport(o, ver = reportVersion(!!o.draft)) {
       H1('Umschließungsflächen');
       Pp(`Maße erfasst als ${g.bezug || '(nicht angegeben)'}. Fenster und Türen sind von der zugeordneten Wand abgezogen (netto).`, { muted: true });
       if (withFl.some((r) => hlItems('fl', r.id).some((row) => eaDoc(row.f?.bt)?.f?.uQuelle === UV_QUELLE || row.f?.uq === 'P'))) Pp('U mit „P“: Pauschalwert nach den Datenaufnahmeregeln (Bauteile: Herleitung im Bauteilkatalog; Heizkörpernischen: 2 × U der Außenwand nach Nr. 3.2).', { muted: true });
+      if (withFl.some((r) => hlItems('fl', r.id).some((row) => eaDoc(row.f?.bt)?.f?.uQuelle === UV_IWU_QUELLE))) Pp('U mit „T“: typischer Wert eines Beispielgebäudes der Deutschen Wohngebäudetypologie (IWU 2015), keine amtliche Pauschale (Herleitung im Bauteilkatalog).', { muted: true });
+      if (withFl.some((r) => hlItems('fl', r.id).some((row) => eaDoc(row.f?.bt)?.f?.uQuelle === UV_VO_QUELLE))) Pp('U mit „V“: Höchstwert bei Erneuerung oder Wert des Referenzgebäudes der Verordnung, die im Baujahr galt (Herleitung im Bauteilkatalog).', { muted: true });
       if (withFl.some((r) => hlItems('fl', r.id).some((row) => row.src === 'geo'))) Pp('Flächen mit Kennung W1, W2 …, Schräge, Decke, Boden: aus dem Raummodell gerechnet (Innenmaße).', { muted: true });
       for (const r of withFl) {
         H3([roomTitle(r), roomSub(r)].filter(Boolean).join(' · '));
@@ -15426,7 +16074,7 @@ function buildHlReport(o, ver = reportVersion(!!o.draft)) {
             const x = row.f || {}, it = eaDoc(x.bt);
             const dims = eaNum(x.a) != null ? x.a + ' m²' : x.l && x.b ? `${x.l} × ${x.b} m` : '–';
             const pre = row.src === 'geo' ? geoFlLabel(row) + ' · ' : '';
-            const u = x.u ? x.u + (x.uq === 'P' ? ' P' : '') : it?.f?.u ? it.f.u + (it.f.uQuelle === UV_QUELLE ? ' P' : '') : '–';
+            const u = x.u ? x.u + (x.uq === 'P' ? ' P' : '') : it?.f?.u ? it.f.u + (it.f.uQuelle === UV_QUELLE ? ' P' : it.f.uQuelle === UV_VO_QUELLE ? ' V' : it.f.uQuelle === UV_IWU_QUELLE ? ' T' : '') : '–';
             return [pre + (it ? `${eaLabel(it)} ${eaSum(it) ? '– ' + eaSum(it).split(' · ')[0] : ''}`.trim() : '(Bauteil fehlt)'), grenztText(x), x.ori || '–', dims + (eaNum(x.n) > 1 ? ` (${x.n}×)` : ''), fmt(hlNetArea(row)), u];
           }), { size: 7.8 });
       }
