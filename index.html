@@ -854,7 +854,7 @@ svg .pv-mark{stroke:#d9480f;stroke-width:6;stroke-linecap:round;vector-effect:no
 <div id="app"></div>
 <div id="toasts" aria-live="polite"></div>
 <script type="module">
-const APP_VERSION = '13.12.2026 21:31';
+const APP_VERSION = '13.12.2026 23:50';
 // ======================================================================
 // Platform layer: installable offline app (data on the device, sync via OneDrive)
 // ======================================================================
@@ -9315,7 +9315,8 @@ const HL_F = {
     { k: 'dichtNotiz', t: 'text', l: 'Stichworte zur Dichtheit', ph: 'Fensterfugen, Rollladenkästen, Dachanschlüsse', show: (f) => f.dicht === 'eingeschätzt', wide: true },
     { k: 'wb', t: 'sel', l: 'Wärmebrückenansatz', o: HL_O.wb },
     { k: 'lueft', t: 'sel', l: 'Lüftung', o: HL_O.lueft },
-    { k: 'wrg', t: 'num', l: 'WRG-Grad', u: '%', show: (f) => f.lueft === 'Zu-/Abluft mit WRG' },
+    { k: 'wrg', t: 'num', l: 'WRG-Grad', u: '%', show: (f) => f.lueft === 'Zu-/Abluft mit WRG',
+      hint: 'Für den Überschlag eher den niedrigsten Wert aus Datenblatt oder Prüfzeugnis.' },
     { k: 'lueftVol', t: 'num', l: 'Volumenstrom', u: 'm³/h', show: (f) => !!f.lueft && f.lueft !== 'Fensterlüftung' },
     { k: 'absenk', t: 'yn', l: 'Absenkbetrieb' },
     { k: 'absenkK', t: 'num', l: 'Absenkung', u: 'K', show: (f) => f.absenk === 'Ja' },
@@ -9566,10 +9567,26 @@ function hlCalc(roomId) {
   const hfs = hlItems('hf', roomId);
   const hfW = hfs.length && hfs.every((x) => eaNum(x.f?.leistung) != null) ? hfs.reduce((s, x) => s + eaNum(x.f.leistung), 0) : null;
   if (miss.length) return { missing: [...new Set(miss)], hfW };
-  const dT = ti - te, hv = 0.34 * V * n;
+  const dT = ti - te;
+  // ventilation with heat recovery (user's request of 13.12.2026): the ventilation heat loss is reduced
+  // by half the WRG-Grad entered for the building – on the safe side for leaks and real operation;
+  // rooms with window ventilation and a missing WRG-Grad get no reduction
+  const w = hlWrg(g, f);
+  const hv = 0.34 * V * n * w.factor;
   const phi = (ht + hv) * dT;
-  return { phi, ht: ht * dT, hv: hv * dT, wm2: area ? phi / area : null, ti, te, hfW };
+  return { phi, ht: ht * dT, hv: hv * dT, hvFull: 0.34 * V * n * dT, wrg: w.on ? w : null, wrgNote: w.note, wm2: area ? phi / area : null, ti, te, hfW };
 }
+// ventilation with heat recovery: factor on the ventilation heat loss of a room { on, factor, eta, note }
+function hlWrg(g, f) {
+  const off = (note) => ({ on: false, factor: 1, note });
+  if (g.lueft !== 'Zu-/Abluft mit WRG') return off('');
+  if (f.lueft === 'frei (Fenster)') return off('WRG nicht angesetzt: Raum mit Fensterlüftung.');
+  const eta = eaNum(g.wrg);
+  if (eta == null) return off('WRG nicht angesetzt: WRG-Grad fehlt (Gebäude).');
+  const e = Math.min(Math.max(eta, 0), 100) / 100;
+  return { on: e > 0, factor: 1 - e / 2, eta: e, note: '' };
+}
+const hlWrgText = (c) => `Lüftung mit WRG: ohne WRG ${eaFmt(Math.round(c.hvFull), 0)} W; WRG-Grad ${eaFmt(c.wrg.eta * 100, 0)} %, davon die Hälfte angesetzt → Lüftung × ${eaFmt(c.wrg.factor, 2)}.`;
 function hlTotal() {
   let phi = 0, n = 0, open = 0, area = 0;
   for (const r of hlRooms()) {
@@ -9924,6 +9941,7 @@ class HlRoomPanel {
       this.calcBox.replaceChildren(
         h('div', { class: 'hl-res' }, h('b', null, '≈ ' + eaFmt(Math.round(c.phi), 0) + ' W'), c.wm2 != null ? h('span', null, eaFmt(Math.round(c.wm2), 0) + ' W/m²') : null),
         h('div', { class: 'small muted' }, `Transmission ${eaFmt(Math.round(c.ht), 0)} W · Lüftung ${eaFmt(Math.round(c.hv), 0)} W · θint ${eaFmt(c.ti, 1)} °C · θe ${eaFmt(c.te, 1)} °C`),
+        c.wrg ? h('div', { class: 'small muted hl-wrg' }, hlWrgText(c)) : c.wrgNote ? h('div', { class: 'small hl-wrg uv-warn' }, c.wrgNote) : null,
         hfLine, note);
     }
     this.photos.update();
@@ -16127,7 +16145,7 @@ function buildHlReport(o, ver = reportVersion(!!o.draft)) {
   // 7 rough estimate (optional)
   if (o.ueb) {
     H1('Überschlag zur Kontrolle');
-    Pp(`Überschlag je Raum aus den erfassten Werten: Heizlast ca. (Summe aus Fläche × (U-Wert + Wärmebrückenzuschlag) × Temperaturfaktor + 0,34 × Volumen × Luftwechsel) × (Innen- minus Norm-Außentemperatur). Eingesetzt: Norm-Außentemperatur ${g.te || '–'} °C, Jahresmitteltemperatur ${g.tme || '–'} °C, Luftwechsel ${g.n || '–'} 1/h, Wärmebrückenzuschlag ${g.dUwb || '0'} W/(m²K). Dies ist keine Heizlastberechnung nach DIN EN 12831-1.`, { muted: true });
+    Pp(`Überschlag je Raum aus den erfassten Werten: Heizlast ca. (Summe aus Fläche × (U-Wert + Wärmebrückenzuschlag) × Temperaturfaktor + 0,34 × Volumen × Luftwechsel) × (Innen- minus Norm-Außentemperatur). Eingesetzt: Norm-Außentemperatur ${g.te || '–'} °C, Jahresmitteltemperatur ${g.tme || '–'} °C, Luftwechsel ${g.n || '–'} 1/h, Wärmebrückenzuschlag ${g.dUwb || '0'} W/(m²K).${g.lueft === 'Zu-/Abluft mit WRG' ? (g.wrg ? ` Lüftung mit Wärmerückgewinnung: Der Lüftungswärmeverlust wird um die Hälfte des WRG-Grads gemindert (WRG-Grad ${g.wrg} %, Faktor ${eaFmt(1 - Math.min(Math.max(eaNum(g.wrg) || 0, 0), 100) / 200, 2)}); Räume mit Fensterlüftung ohne Minderung.` : ' Lüftung mit Wärmerückgewinnung vorhanden, im Überschlag nicht angesetzt (WRG-Grad fehlt).') : ''} Dies ist keine Heizlastberechnung nach DIN EN 12831-1.`, { muted: true });
     const rowsU = rooms.map((r) => [r, hlCalc(r.id)]).filter(([, c]) => !c.off);
     TB([{ label: 'Raum', w: 0.28 }, { label: 'Innen °C', w: 0.1, align: 'right' }, { label: 'Heizlast W', w: 0.12, align: 'right' }, { label: 'W/m²', w: 0.1, align: 'right' }, { label: 'Heizflächen W', w: 0.14, align: 'right' }, { label: 'Hinweis', w: 0.26 }],
       rowsU.map(([r, c]) => [roomTitle(r), rv(r).tint || '–', c.phi != null ? eaFmt(Math.round(c.phi), 0) : '–', c.wm2 != null ? eaFmt(Math.round(c.wm2), 0) : '–', c.hfW != null ? eaFmt(Math.round(c.hfW), 0) : '–',
