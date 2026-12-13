@@ -810,6 +810,13 @@ svg .pv-mark{stroke:#d9480f;stroke-width:6;stroke-linecap:round;vector-effect:no
 .gr-side .gr-snap{margin-top:6px;font-size:14px}
 .gr-side input[type=range]{width:100%;accent-color:var(--primary);height:40px}
 .gr-exp{display:grid;gap:8px}
+.gr-btrow{display:flex;gap:4px;align-items:center;min-width:0}
+.gr-btrow select{flex:1;min-width:0}
+.gr-legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0;font-size:12.5px;color:var(--muted)}
+.gr-legend i{display:inline-block;width:18px;height:4px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.gr-warn{color:#9a5b0a;background:#fff6e5;border-radius:8px;padding:6px 8px}
+.gr-ni{border-left:3px solid var(--line);padding-left:8px;margin:6px 0}
+.gr-wl .btn{min-width:0;padding:0 6px}
 .gr-exp .btn{justify-content:flex-start}
 .gr-min{display:none!important}
 @media (max-width:900px){
@@ -824,6 +831,10 @@ svg .pv-mark{stroke:#d9480f;stroke-width:6;stroke-linecap:round;vector-effect:no
 .gr-ar>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .gr-ar-top{position:absolute;left:0;right:0;top:0;padding:16px 18px 30px;background:linear-gradient(rgba(0,0,0,.65),transparent);text-shadow:0 1px 3px #000}
 .gr-ar-top b{display:block;font-size:24px;font-variant-numeric:tabular-nums}
+.gr-ar-row{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.gr-ar-mode{display:flex;gap:6px}
+.gr-ar-mode .btn{background:rgba(255,255,255,.85);color:#111;border-color:#fff}
+.gr-ar-mode .btn.on{background:#ffe600;border-color:#ffe600}
 .gr-ar-info{font-size:16px;margin-top:4px}
 .gr-ar-bot{position:absolute;left:0;right:0;bottom:0;padding:30px 14px 18px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;background:linear-gradient(transparent,rgba(0,0,0,.65))}
 .gr-ar-bot .btn{background:rgba(255,255,255,.94);color:#111;border-color:#fff;height:56px;padding:0 20px;font-size:16px}
@@ -841,7 +852,7 @@ svg .pv-mark{stroke:#d9480f;stroke-width:6;stroke-linecap:round;vector-effect:no
 <div id="app"></div>
 <div id="toasts" aria-live="polite"></div>
 <script type="module">
-const APP_VERSION = '12.12.2026 17:11';
+const APP_VERSION = '13.12.2026 14:45';
 // ======================================================================
 // Platform layer: installable offline app (data on the device, sync via OneDrive)
 // ======================================================================
@@ -3557,8 +3568,8 @@ function showTab(tab) {
   const renderTabs = () => {
     const withHeiz = tab === 'heiz' || S.plans.size > 0 || S.heiz.size > 0;
     const withEa = tab === 'ea' || S.plans.size > 0 || eaStarted();
-    const withHl = tab === 'hl' || S.plans.size > 0 || S.hl.size > 0;
-    const withGr = tab === 'gr' || S.plans.size > 0 || S.gr.size > 0;
+    const withHl = tab === 'hl' || S.plans.size > 0 || S.hl.size > 0 || S.gr.size > 0;
+    const withGr = withHl || tab === 'gr' || S.gr.size > 0; // the heat load takes its rooms from the floor plans
     const tabs = [['plan', 'Pläne', 'map'], ['rooms', 'Räume', 'list'], withHeiz ? ['heiz', 'Heizung', 'flame'] : null, withEa ? ['ea', 'Energieausweis', 'energy'] : null, withHl ? ['hl', 'Heizlast', 'thermo'] : null, withGr ? ['gr', 'Grundriss', 'floor'] : null, ['report', 'Bericht', 'report'], ['settings', 'Projekt', 'settings']].filter(Boolean);
     const sig = tabs.map((t) => t[0]).join();
     if (tabsEl.dataset.sig === sig) return;
@@ -8625,7 +8636,9 @@ function uvBox(id, f, store, ro) {
 // Data: projects/{pid}/hl/{id} – 'geb' (building, boundary conditions, documents), 'cfg' (counters),
 // items kind 'ne' (Nutzungseinheit), 'fl' (Umschließungsfläche of a room), 'hf' (Heizfläche of a room,
 // fixed number) and one document per room ('room-' + roomId). The component catalogue is shared with
-// the energy certificate (collection ea). Rooms without plans are ordinary rooms with planId null.
+// the energy certificate (collection ea). Since 13.12.2026 the rooms come only from the floor plans of
+// the Grundriss tab (06m-gr-hl.js: hlRooms, room model generated from the floor plan); plans and the
+// rooms of the inspection are not read.
 // Photos: 'hl:geb', 'hl:room-<roomId>', 'hl:<hfId>'.
 // ======================================================================
 const HL_PHOTO_FOLDER = 'Heizlast';
@@ -8861,7 +8874,7 @@ function hlSetFl(id, btId) {
 }
 // rough estimate: Φ ≈ (Σ A·(U + ΔUWB)·f + 0,34·V·n)·(θint − θe); only from entered values
 function hlCalc(roomId) {
-  const g = hlVals('geb'), f = hlVals(hlRoomDocId(roomId)), r = S.rooms.get(roomId);
+  const g = hlVals('geb'), f = hlVals(hlRoomDocId(roomId)), r = hlRoomById(roomId);
   if (f.beheizt === 'Nein') return { off: true };
   const te = eaNum(g.te), tme = eaNum(g.tme), dU = eaNum(g.dUwb) || 0, ti = eaNum(f.tint);
   const miss = [];
@@ -8911,7 +8924,7 @@ function hlCalc(roomId) {
 }
 function hlTotal() {
   let phi = 0, n = 0, open = 0, area = 0;
-  for (const r of S.rooms.values()) {
+  for (const r of hlRooms()) {
     const c = hlCalc(r.id);
     if (c.off) continue;
     if (c.phi != null) { phi += c.phi; n++; area += eaNum(r.flaeche) || 0; } else if (S.hl.has(hlRoomDocId(r.id)) || hlItems('fl', r.id).length) open++;
@@ -8934,26 +8947,26 @@ const hlRoomVisual = (r) => ({ offen: 'st-offen', teil: 'st-mangel', voll: 'st-o
 
 // ---------- tab ----------
 function renderHlTab(main) {
-  const hasPlans = S.plans.size > 0;
+  // the rooms come from the floor plans: bring their room models up to date first
+  try { grSyncHl(); } catch (e) { console.error(e); }
   let view = App.hlView || lsGetSafe('begehung.hlView.' + S.pid) || 'geb';
-  if (view === 'plan' && !hasPlans) view = 'list';
-  if (!['geb', 'plan', 'list'].includes(view)) view = 'geb';
-  const views = [['geb', 'Gebäude und Bauteile', 'home'], hasPlans ? ['plan', 'Räume auf den Plänen', 'map'] : null, ['list', hasPlans ? 'Raumliste' : 'Räume', 'list']].filter(Boolean);
+  if (view === 'plan') view = 'list';
+  if (!['geb', 'list'].includes(view)) view = 'geb';
+  const views = [['geb', 'Gebäude und Bauteile', 'home'], ['list', 'Räume', 'list']];
   const seg = h('div', { class: 'seg ea-switch' }, views.map(([k, l, ic]) =>
     h('button', { type: 'button', class: k === view ? 'active' : '', onclick: () => { if (k === view) return; App.hlView = k; lsSetSafe('begehung.hlView.' + S.pid, k); showTab('hl'); } }, icon(ic), l)));
   const info = h('div', { class: 'small muted ea-binfo' });
   const host = h('div', { class: 'ea-host' });
   main.append(h('div', { class: 'ea-wrap' }, h('div', { class: 'ea-bar' }, seg, info), host));
   const paint = () => {
-    const rooms = [...S.rooms.values()];
+    const rooms = hlRooms();
     const done = rooms.filter((r) => hlRoomState(r.id) === 'voll').length;
     const t = hlTotal();
     info.textContent = [rooms.length ? `${done}/${rooms.length} Räume erfasst` : '', t.n ? `Überschlag ≈ ${eaFmt(t.phi / 1000, 1)} kW (${t.n} ${t.n === 1 ? 'Raum' : 'Räume'}${t.open ? `, ${t.open} offen` : ''})` : ''].filter(Boolean).join(' · ');
   };
   paint();
-  App.cleanup.push(onData((k) => { if (k.has('hl') || k.has('rooms') || k.has('ea')) paint(); }));
-  if (view === 'plan') renderPlanTab(host, { hl: true });
-  else if (view === 'list') renderHlList(host);
+  App.cleanup.push(onData((k) => { if (k.has('hl') || k.has('gr') || k.has('ea')) paint(); }));
+  if (view === 'list') renderHlList(host);
   else renderHlGeb(host);
 }
 
@@ -9068,8 +9081,8 @@ function renderHlList(host) {
   const tbody = h('tbody'), tfoot = h('tfoot');
   const panelHost = h('div', { class: 'hidden', style: { minHeight: 0, height: '100%' } });
   const bar = h('div', { class: 'pv-toolbar hl-lbar' },
-    h('div', { class: 'grow small muted' }, S.plans.size ? 'Alle Räume – auch solche ohne Plan. Antippen zum Erfassen.' : 'Ohne Plan: Räume hier anlegen und antippen zum Erfassen.'),
-    btn('Raum hinzufügen', { icon: 'plus', sm: true, kind: 'primary', disabled: ro, onClick: () => addRoom() }));
+    h('div', { class: 'grow small muted' }, 'Räume aus dem Reiter Grundriss – Wände, Fenster, Türen und Bauteile kommen von dort. Antippen zum Erfassen.'),
+    btn('Grundriss bearbeiten', { icon: 'floor', sm: true, kind: 'primary', onClick: () => (st.roomId ? grOpenRoom(st.roomId) : showTab('gr')) }));
   // columns marked opt are hidden while a room is open beside the list
   const cols = [['', ''], ['Nr.', ''], ['Bezeichnung', ''], ['Geschoss', 'opt'], ['Raumart', ''], ['θint °C', 'num'], ['m²', 'num'], ['Höhe m', 'num opt'], ['Flächen', 'num opt'], ['Heizfl.', 'num opt'], ['Überschlag W', 'num'], ['W/m²', 'num']];
   const listMain = h('div', { class: 'hl-lmain' }, h('div', { class: 'tbl-wrap' }, h('table', { class: 'tbl hl-tbl' },
@@ -9078,13 +9091,13 @@ function renderHlList(host) {
   const lv = h('div', { class: 'planview hl-lv' }, bar, listMain, panelHost);
   host.append(lv);
   const select = (id) => {
-    st.roomId = id && S.rooms.has(id) ? id : null;
+    st.roomId = id && hlRoomById(id) ? id : null;
     for (const tr of tbody.children) tr.classList.toggle('sel', !!st.roomId && tr.dataset.id === st.roomId);
     lv.classList.toggle('with-panel', !!st.roomId);
     if (st.roomId) {
       panelHost.classList.remove('hidden');
       if (!App.panel || App.panel.roomId !== st.roomId) {
-        App.panel = new HlRoomPanel(st.roomId, { close: () => select(null), editMeta: () => editMeta(st.roomId), next: () => nextRoom(), noShape: true });
+        App.panel = new HlRoomPanel(st.roomId, { close: () => select(null), next: () => nextRoom(), noShape: true });
         panelHost.replaceChildren(App.panel.el);
       }
     } else {
@@ -9093,37 +9106,19 @@ function renderHlList(host) {
       App.panel = null;
     }
   };
-  const editMeta = (id) => {
-    const r = S.rooms.get(id);
-    if (!r) return;
-    roomDialog({ room: r, title: 'Raumdaten bearbeiten', onSave: (vals) => patchDoc(`projects/${S.pid}/rooms/${id}`, { ...vals, updatedAt: Date.now() }), onDelete: () => { deleteRoomData(r); select(null); } });
-  };
   const nextRoom = () => {
-    const all = roomsSorted();
+    const all = hlRooms();
     const i = all.findIndex((r) => r.id === st.roomId);
     const n = [...all.slice(i + 1), ...all.slice(0, Math.max(0, i))].find((r) => hlRoomState(r.id) !== 'voll');
     if (!n) { toast('Alle Räume sind für die Heizlast erfasst. 🎉', 'ok'); return; }
     select(n.id);
     tbody.querySelector(`tr[data-id="${n.id}"]`)?.scrollIntoView({ block: 'nearest' });
   };
-  const addRoom = () => {
-    const all = roomsSorted();
-    const last = all.filter((r) => !r.planId).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0)).pop() || all[all.length - 1];
-    roomDialog({
-      title: 'Neuer Raum', defaults: { gebaeudeteil: last?.gebaeudeteil || '', stockwerk: last?.stockwerk || '', raumnr: nextLabel(last?.raumnr) },
-      onSave: (vals) => {
-        const id = uid('r');
-        saveDoc(`projects/${S.pid}/rooms/${id}`, { planId: null, page: 0, pts: null, ...vals, status: 'offen', zustand: '', notes: '', maengel: [], values: {}, createdAt: Date.now(), updatedAt: Date.now() });
-        render();
-        select(id);
-      },
-    });
-  };
   const render = () => {
-    const rooms = roomsSorted();
+    const rooms = hlRooms();
     if (!rooms.length) {
       tbody.replaceChildren(h('tr', null, h('td', { colspan: cols.length, class: 'muted', style: { textAlign: 'center', padding: '30px' } },
-        S.plans.size ? 'Noch keine Räume. Auf den Plänen einzeichnen oder hier mit „Raum hinzufügen“ anlegen.' : 'Noch keine Räume. Mit „Raum hinzufügen“ anlegen.')));
+        'Noch keine Räume. Lege sie im Reiter „Grundriss“ an – jeder Raum dort ist ein Raum der Heizlast.')));
       tfoot.replaceChildren();
       return;
     }
@@ -9137,7 +9132,7 @@ function renderHlList(host) {
         : h('span', { class: 'muted', title: 'Es fehlen: ' + (c.missing || []).join(', ') }, 'offen');
       return h('tr', { class: 'click' + (r.id === st.roomId ? ' sel' : ''), 'data-id': r.id, onclick: () => select(r.id) },
         h('td', null, h('span', { class: 'stdot', style: { background: `var(--${hlRoomVisual(r)})` } })),
-        h('td', { style: { fontWeight: 600 } }, r.raumnr || ''), h('td', null, r.raumname || '', S.plans.size && !S.plans.has(r.planId) ? h('span', { class: 'small muted' }, ' (ohne Plan)') : null),
+        h('td', { style: { fontWeight: 600 } }, r.raumnr || ''), h('td', null, r.raumname || ''),
         h('td', { class: 'opt' }, [r.gebaeudeteil, r.stockwerk].filter(Boolean).join(' · ')), h('td', null, f.raumart || ''),
         h('td', { class: 'num' }, f.tint || ''), h('td', { class: 'num' }, a ? eaFmt(a) : ''), h('td', { class: 'num opt' }, f.hoehe || ''),
         h('td', { class: 'num opt' }, hlItems('fl', r.id).length || ''), h('td', { class: 'num opt' }, hlItems('hf', r.id).length || ''),
@@ -9149,9 +9144,9 @@ function renderHlList(host) {
   render();
   if (st.roomId) { select(st.roomId); requestAnimationFrame(() => tbody.querySelector(`tr[data-id="${st.roomId}"]`)?.scrollIntoView({ block: 'nearest' })); }
   App.cleanup.push(onData((k) => {
-    if (k.has('rooms') || k.has('hl') || k.has('ea')) render();
-    if (st.roomId && !S.rooms.has(st.roomId)) select(null);
-    if (App.panel && (k.has('rooms') || k.has('hl') || k.has('ea') || k.has('photos') || k.has('pending') || k.has('heiz'))) App.panel.refresh();
+    if (k.has('gr') || k.has('hl') || k.has('ea')) render();
+    if (st.roomId && !hlRoomById(st.roomId)) select(null);
+    if (App.panel && (k.has('gr') || k.has('hl') || k.has('ea') || k.has('photos') || k.has('pending') || k.has('heiz'))) App.panel.refresh();
   }));
 }
 
@@ -9167,7 +9162,7 @@ class HlRoomPanel {
     eaTapGuard(this.el);
     this.build();
   }
-  room() { return S.rooms.get(this.roomId); }
+  room() { return hlRoomById(this.roomId); }
   get docId() { return hlRoomDocId(this.roomId); }
   build() {
     const ro = RT.canWrite === false;
@@ -9176,16 +9171,14 @@ class HlRoomPanel {
     const head = h('div', { class: 'panel-head' }, h('div', { class: 'grow' }, this.title, this.sub),
       btn('', { icon: 'x', kind: 'ghost', sm: true, alt: 'Schließen', onClick: () => this.a.close() }));
     const actions = h('div', { class: 'panel-actions' },
-      btn('Raumdaten', { icon: 'edit', sm: true, onClick: () => this.a.editMeta() }),
-      this.a.noShape ? null : btn('Form', { icon: 'shape', sm: true, onClick: () => RoomPanel.prototype.shapeMenu.call(this) }),
-      btn('Raummodell', { icon: 'box', sm: true, title: 'Grundriss, Höhe, Dachschrägen, Fenster und Türen – Flächen und 3D', onClick: () => geoOpen(this.roomId) }),
+      btn('Im Grundriss', { icon: 'floor', sm: true, title: 'Raum, Wände, Fenster, Türen, Bauteile und Angrenzung im Grundriss bearbeiten', onClick: () => grOpenRoom(this.roomId) }),
       h('div', { class: 'grow' }),
       btn('Übernehmen', { icon: 'copy', sm: true, title: 'Raumangaben vom zuletzt erfassten Raum übernehmen', onClick: () => this.copyLast() }),
       btn('Nächster', { icon: 'next', sm: true, title: 'Nächster nicht vollständig erfasster Raum', onClick: () => this.a.next() }));
     this.info = h('div', { class: 'ea-rinfo' });
     this.form = eaForm(this.docId, HL_F.room, { store: HL_STORE, title: () => { const x = this.room(); return x ? roomTitle(x) : ''; } });
     this.flList = h('div');
-    this.flEmpty = h('div', { class: 'small muted' }, 'Noch keine Flächen. Lege ein Raummodell an – dann rechnet die App die Flächen – oder je Außenwand, Fenster, Decke, Boden und Wand zu kälteren Räumen eine Zeile.');
+    this.flEmpty = h('div', { class: 'small muted' }, 'Noch keine Flächen. Sie entstehen aus dem Grundriss, sobald der Raum dort eine Form und eine Höhe hat. Für Besonderes kannst du eine Fläche von Hand anlegen.');
     this.geoBox = h('div', { class: 'hl-geo' });
     this.hfList = h('div', { class: 'hz-items' });
     this.hfEmpty = h('div', { class: 'small muted' }, 'Noch keine Heizfläche erfasst.');
@@ -9211,32 +9204,32 @@ class HlRoomPanel {
   // room values of the room edited last (other than this one); surfaces and heating surfaces stay
   copyLast() {
     if (RT.canWrite === false) { toast('Nur Lesezugriff.'); return; }
-    const src = [...S.hl.values()].filter((x) => x.room && !x.kind && x.room !== this.roomId && S.rooms.has(x.room) && HL_ROOM_KEYS.some((k) => x.f?.[k]))
+    const src = [...S.hl.values()].filter((x) => x.room && !x.kind && x.room !== this.roomId && hlRoomById(x.room) && HL_ROOM_KEYS.some((k) => x.f?.[k]))
       .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0))[0];
     if (!src) { toast('Es gibt noch keinen anderen erfassten Raum.'); return; }
     const go = () => {
       const f = {};
       for (const k of HL_ROOM_KEYS) f[k] = src.f?.[k] ?? '';
       hlSet(this.docId, { f });
-      toast(`Werte von ${roomTitle(S.rooms.get(src.room))} übernommen.`, 'ok');
+      toast(`Werte von ${roomTitle(hlRoomById(src.room))} übernommen.`, 'ok');
     };
     const mine = hlVals(this.docId);
-    if (HL_ROOM_KEYS.some((k) => mine[k])) confirmBox('Werte übernehmen?', `Die Raumangaben werden durch die von ${roomTitle(S.rooms.get(src.room))} ersetzt (Flächen, Heizflächen, Bemerkung und Fotos bleiben).`, 'Übernehmen').then((ok) => ok && go());
+    if (HL_ROOM_KEYS.some((k) => mine[k])) confirmBox('Werte übernehmen?', `Die Raumangaben werden durch die von ${roomTitle(hlRoomById(src.room))} ersetzt (Flächen, Heizflächen, Bemerkung und Fotos bleiben).`, 'Übernehmen').then((ok) => ok && go());
     else go();
   }
   refresh() {
     const r = this.room();
     if (!r) return;
     this.title.textContent = roomTitle(r);
-    this.sub.textContent = roomSub(r) || (r.planId ? 'Gebäudeteil / Stockwerk über „Raumdaten“ ergänzen' : 'Raum ohne Plan – Angaben über „Raumdaten“');
+    this.sub.textContent = roomSub(r) || 'Raum aus dem Grundriss';
     const f = hlVals(this.docId);
     const a = eaNum(r.flaeche), hh = eaNum(f.hoehe);
     const gc = f.geo ? geoCompute(f.geo) : null;
     this.info.replaceChildren(
       h('div', { class: 'ea-kv' }, h('span', null, 'Fläche'), h('b', null, a ? eaFmt(a) + ' m²' : '–')),
-      gc ? h('div', { class: 'ea-kv' }, h('span', null, 'Volumen (Raummodell)'), h('b', null, gc.ok ? eaFmt(gc.vol, 1) + ' m³' : 'unvollständig'))
+      gc ? h('div', { class: 'ea-kv' }, h('span', null, 'Volumen (Grundriss)'), h('b', null, gc.ok ? eaFmt(gc.vol, 1) + ' m³' : 'unvollständig'))
         : h('div', { class: 'ea-kv' }, h('span', null, 'Volumen (lichte Höhe)'), h('b', null, a && hh ? eaFmt(a * hh, 1) + ' m³' : '–')),
-      h('div', { class: 'small muted', style: { gridColumn: '1/-1' } }, 'Raum-Nr. und Fläche gelten für alle Reiter – ändern über „Raumdaten“.'));
+      h('div', { class: 'small muted', style: { gridColumn: '1/-1' } }, 'Raum, Maße, Wände, Fenster, Türen, Bauteile und Angrenzung kommen aus dem Grundriss.'));
     const stt = hlRoomState(this.roomId);
     this.state.textContent = { offen: 'offen', teil: 'teilweise', voll: 'erfasst' }[stt];
     this.state.className = 'badge ea-st-' + stt;
@@ -9244,12 +9237,12 @@ class HlRoomPanel {
     // room model
     const ro = RT.canWrite === false;
     if (f.geo) {
-      this.geoBox.replaceChildren(h('div', { class: 'hl-geoh' }, h('div', { class: 'grow' }, h('b', null, 'Raummodell'),
-        h('div', { class: 'small muted' }, gc.ok ? `${eaFmt(gc.floor.area)} m² · ${eaFmt(gc.vol, 1)} m³ · ${(gc.warn.length ? gc.warn[0] : 'Flächen werden aus dem Modell gerechnet.')}` : gc.err[0] + ' Die Flächen bleiben auf dem letzten vollständigen Stand.')),
-        btn('Öffnen', { icon: 'box', sm: true, kind: 'primary', onClick: () => geoOpen(this.roomId) })));
+      this.geoBox.replaceChildren(h('div', { class: 'hl-geoh' }, h('div', { class: 'grow' }, h('b', null, 'Aus dem Grundriss'),
+        h('div', { class: 'small muted' }, gc.ok ? `${eaFmt(gc.floor.area)} m² · ${eaFmt(gc.vol, 1)} m³ · ${(gc.warn.length ? gc.warn[0] : 'Flächen werden aus dem Grundriss gerechnet.')}` : gc.err[0] + ' Die Flächen bleiben auf dem letzten vollständigen Stand.')),
+        btn('Im Grundriss', { icon: 'floor', sm: true, kind: 'primary', onClick: () => grOpenRoom(this.roomId) })));
     } else {
-      this.geoBox.replaceChildren(h('div', { class: 'hl-geoh' }, h('div', { class: 'grow small muted' }, 'Grundriss, Höhe, Dachschrägen, Fenster und Türen eingeben – die App rechnet die Flächen und zeigt den Raum in 3D.'),
-        btn('Raummodell anlegen', { icon: 'box', sm: true, disabled: ro, onClick: () => geoOpen(this.roomId) })));
+      this.geoBox.replaceChildren(h('div', { class: 'hl-geoh' }, h('div', { class: 'grow small muted' }, 'Im Grundriss hat der Raum noch keine vollständige Form.'),
+        btn('Im Grundriss', { icon: 'floor', sm: true, onClick: () => grOpenRoom(this.roomId) })));
     }
     // surfaces
     const fls = hlItems('fl', this.roomId);
@@ -9298,7 +9291,7 @@ function hlGeoFlRow(id, roomId) {
     const k = String(x?.gk || '');
     const geo = hlVals(hlRoomDocId(roomId)).geo;
     const i = geoWallIndexOf(geo, k);
-    geoOpen(roomId, i >= 0 ? { sel: geo.walls[i].id, view: 'wall' } : {});
+    grOpenRoom(roomId, i);
   } });
   const update = () => {
     const x = hlDoc(id);
@@ -9359,10 +9352,7 @@ function hlFlRow(id, roomId) {
     if (!eaDoc(v().bt)) { toast('Erst ein Bauteil wählen.'); return; }
     eaItemDialog(v().bt, { hl: true, onVariant: (nid) => hlSetFl(id, nid) });
   } });
-  const pickB = RT.canWrite !== false && hlPlanPages().length ? btn('Plan', { icon: 'map', sm: true, title: 'Nachbarraum auf dem Plan wählen', onClick: () => hlPickRoomOnPlan({
-    roomId, cur: v().nachbar, title: 'Nachbarraum wählen', onPick: (rid) => { if (v().grenzt !== 'raum') save('grenzt', 'raum'); save('nachbar', rid); },
-  }) }) : null;
-  const nbF = fld('Nachbarraum', h('div', { class: 'nbp-sel' }, nb, pickB), 'hl-wide'), tnF = fld('θ angrenzend °C', TN.el), wandF = fld('abziehen von Wand', wand, 'hl-wide');
+  const nbF = fld('Nachbarraum', h('div', { class: 'nbp-sel' }, nb), 'hl-wide'), tnF = fld('θ angrenzend °C', TN.el), wandF = fld('abziehen von Wand', wand, 'hl-wide');
   const lineC = h('div', { class: 'hl-row' }, nbF, tnF, wandF);
   const el = h('div', { class: 'hl-fl' },
     h('div', { class: 'hl-row' }, fld('Bauteil', h('div', { class: 'nbp-sel geo-btsel' }, bt, btEdit), 'hl-wide'), fld('grenzt an', gr, 'hl-wide'), del),
@@ -9384,7 +9374,7 @@ function hlFlRow(id, roomId) {
     } else if (document.activeElement !== bt) bt.value = f.bt || '';
     if (document.activeElement !== gr) gr.value = f.grenzt || '';
     if (document.activeElement !== ori) ori.value = f.ori || '';
-    const others = roomsSorted().filter((r) => r.id !== roomId);
+    const others = hlRooms().filter((r) => r.id !== roomId);
     const s2 = others.map((r) => r.id + roomTitle(r) + r.gebaeudeteil + r.stockwerk + hlVals(hlRoomDocId(r.id)).tint).join('|') + '|' + f.nachbar;
     if (s2 !== sigNb) {
       sigNb = s2;
@@ -9420,7 +9410,7 @@ function hlHfCard(id, open) {
   const title = h('span', { class: 't' });
   const card = h('div', { class: 'hz-item' + (open.has(id) ? ' open' : '') });
   const toggle = (on) => { card.classList.toggle('open', on); if (on) open.add(id); else open.delete(id); };
-  const where = () => { const it = hlDoc(id); const r = it && S.rooms.get(it.room); return [hlHfLabel(it), r ? roomTitle(r) : ''].filter(Boolean).join(' · '); };
+  const where = () => { const it = hlDoc(id); const r = it && hlRoomById(it.room); return [hlHfLabel(it), r ? roomTitle(r) : ''].filter(Boolean).join(' · '); };
   const form = eaForm(id, HL_F.hf, { store: HL_STORE, title: where });
   const pb = eaPhotoBlock('hl:' + id, where, 'Heizkörper, Typenschild, Ventil', { noSketch: true });
   const del = btn('', { icon: 'trash', sm: true, kind: 'ghost', alt: 'Löschen', disabled: ro, onClick: async () => {
@@ -11162,8 +11152,8 @@ function geoOpen(roomId, opts = {}) {
 // Heizlast: IFC export (IFC2X3) of the room models for the calculation software (e.g. Hottgenroth
 // ETU-Planer). One space per room with its walls, slopes, ceilings, floors, windows and doors.
 // Rooms keep their interior dimensions; walls and slabs get the thickness of their component
-// (catalogue "Gesamtdicke") outward. Rooms on a plan page with a scale keep their position on the
-// plan; rooms without a plan are set side by side. Storeys come from the room data (Stockwerk).
+// (catalogue "Gesamtdicke") outward. Rooms keep their position in their floor plan (Grundriss);
+// storeys come from the floor plans (their name).
 // ======================================================================
 const IFC_B64 = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_$';
 function ifcGuid() {
@@ -11194,7 +11184,7 @@ function ifcR(v) {
 }
 // the rooms that can be exported and the thickness each component still needs
 function ifcRooms() {
-  return roomsSorted().map((r) => ({ r, m: hlVals(hlRoomDocId(r.id)).geo })).filter((x) => x.m).map((x) => ({ ...x, c: geoCompute(x.m) })).filter((x) => x.c.ok);
+  return hlRooms().map((r) => ({ r, m: hlVals(hlRoomDocId(r.id)).geo })).filter((x) => x.m).map((x) => ({ ...x, c: geoCompute(x.m) })).filter((x) => x.c.ok);
 }
 function ifcMissingThick(list) {
   const ids = new Set();
@@ -11365,7 +11355,7 @@ function ifcExportDialog() {
   const inputs = names.map((nm) => [nm, h('input', { type: 'text', inputmode: 'decimal', placeholder: names.length === 1 ? '0' : 'm', value: saved.levels?.[nm] ?? (names.length === 1 ? '0' : '') })]);
   const miss = ifcMissingThick(list);
   const thickIn = h('input', { type: 'text', inputmode: 'decimal', placeholder: 'cm', value: saved.thick || '' });
-  const skipped = roomsSorted().filter((r) => hlVals(hlRoomDocId(r.id)).geo && !list.some((x) => x.r.id === r.id));
+  const skipped = hlRooms().filter((r) => hlVals(hlRoomDocId(r.id)).geo && !list.some((x) => x.r.id === r.id));
   modal({
     title: 'IFC-Export (Heizlast)',
     body: [
@@ -11410,7 +11400,7 @@ function hlRoomOptions(others, cur, text = roomTitle) {
   const out = [h('option', { value: '' }, '– Raum wählen –')];
   if (groups.size === 1 && groups.has('')) out.push(...others.map(opt));
   else for (const [g, list] of groups) out.push(h('optgroup', { label: g || 'ohne Stockwerk' }, ...list.map(opt)));
-  if (cur && !S.rooms.has(cur)) out.push(h('option', { value: cur }, '(nicht mehr vorhanden)'));
+  if (cur && !hlRoomById(cur) && !S.rooms.has(cur)) out.push(h('option', { value: cur }, '(nicht mehr vorhanden)'));
   return out;
 }
 const hlRoomOptText = (r) => { const t = hlVals(hlRoomDocId(r.id)).tint; return roomTitle(r) + (t ? ` (${t} °C)` : ''); };
@@ -11504,9 +11494,10 @@ const GR = (() => {
   const G = 0.05; // snap grid and step for lengths (m)
   const C = { ink: '#18212d', fill: '#eef1f4', mut: '#5b6676', g1: '#eef0f3', g2: '#d9dde3', bg: '#fff', pri: '#0b6b61', band: 'rgba(11,107,97,.32)', selFill: 'rgba(11,107,97,.14)' };
   const DEF = { door: { w: 0.885, h: 2.01, bh: 0 }, win: { w: 1.01, h: 1.26, bh: 0.9 } };
+  const WCOL = { aussen: '#18212d', erdreich: '#8a5a2b', raum: '#8b95a3', unbeheizt: '#3b6ea8', ne: '#7a4fa0', nachbargeb: '#7a4fa0', slope: '#b06a00' };
   const docPath = (id) => `projects/${S.pid}/gr/${id}`;
   const lsKey = () => 'begehung.gr.' + S.pid;
-  const floors = () => [...S.gr.values()].sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || (a.createdAt || 0) - (b.createdAt || 0));
+  const floors = () => grFloors();
   const floorLabel = (g) => [g.name || 'Grundriss', g.teil].filter(Boolean).join(' · ');
 
   // ---------- numbers ----------
@@ -11600,33 +11591,83 @@ const GR = (() => {
       return navigator.xr.isSessionSupported('immersive-ar').then((v) => (arOk = !!v), () => (arOk = false));
     } catch { return Promise.resolve((arOk = false)); }
   }
-  // opens the camera; resolves with the measured floor corners ({x,y,z} in m) or null
+  // wall mode: a wall as a line through two points at its foot; corners where neighbouring walls meet
+  const arLine = (p, q) => { const dx = q.x - p.x, dz = q.z - p.z, L = Math.hypot(dx, dz) || 1; return { p, d: { x: dx / L, z: dz / L } }; };
+  function arMeet(A, B, y) {
+    const den = A.d.x * B.d.z - A.d.z * B.d.x;
+    if (Math.abs(den) < Math.sin((15 * Math.PI) / 180)) return null; // nearly parallel: no clear corner
+    const t = ((B.p.x - A.p.x) * B.d.z - (B.p.z - A.p.z) * B.d.x) / den;
+    return { x: A.p.x + A.d.x * t, y, z: A.p.z + A.d.z * t };
+  }
+  // corners from the walls (pairs of points); closed: also where the last wall meets the first
+  function arWallCorners(pts, closed) {
+    const L = [];
+    for (let i = 0; i + 1 < pts.length; i += 2) L.push(arLine(pts[i], pts[i + 1]));
+    const y = pts.length ? pts[0].y : 0, c = [];
+    if (closed && L.length >= 3) c.push(arMeet(L[L.length - 1], L[0], y));
+    for (let i = 0; i + 1 < L.length; i++) c.push(arMeet(L[i], L[i + 1], y));
+    return c;
+  }
+  // opens the camera; resolves with the floor corners ({x,y,z} in m) or null.
+  // Modes: 'corner' – tap the corners at the floor; 'wall' – per wall two points at its foot (corners
+  // behind furniture are found where the walls meet). Once the floor is known, the cross follows the
+  // floor plane continued under furniture and into the corners (not only the detected patch).
   async function arMeasure() {
-    const pts = [];
-    let cur = null, ended = false, result = null, sess = null, hts = null, ref = null, lastView = null;
+    let mode = lsGetSafe('begehung.gr.armode') === 'wall' ? 'wall' : 'corner';
+    const pts = [], hist = [];
+    let cur = null, ended = false, result = null, sess = null, hts = null, ref = null, lastView = null, floorY = null;
     const sv = s('svg', {});
     const info = h('div', { class: 'gr-ar-info' }, 'Kamera wird gestartet …');
     const val = h('b', null, '');
+    const mB = { corner: btn('Ecken', { sm: true, onClick: () => setMode('corner') }), wall: btn('Wände', { sm: true, onClick: () => setMode('wall') }) };
     const setB = btn('Punkt setzen', { icon: 'plus', kind: 'primary', onClick: () => add() });
     const backB = btn('Zurück', { icon: 'undo', onClick: () => { pts.pop(); navigator.vibrate?.(15); } });
     const doneB = btn('Fertig', { icon: 'check', onClick: () => finish() });
     const quitB = btn('Abbrechen', { icon: 'x', onClick: () => { result = null; stop(); } });
-    const top = h('div', { class: 'gr-ar-top' }, val, info);
+    const top = h('div', { class: 'gr-ar-top' }, h('div', { class: 'gr-ar-row' }, val, h('div', { class: 'gr-ar-mode' }, mB.corner, mB.wall)), info);
     const bot = h('div', { class: 'gr-ar-bot' }, quitB, backB, setB, doneB);
     const cross = h('div', { class: 'gr-ar-cross' });
     const ov = h('div', { class: 'gr-ar' }, sv, cross, top, bot);
     for (const el of [top, bot]) el.addEventListener('beforexrselect', (e) => e.preventDefault());
     document.body.append(ov);
     const flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+    const setMode = (m) => {
+      if (m !== mode && pts.length) toast('Messart gewechselt – die Punkte beginnen neu.');
+      if (m !== mode) pts.length = 0;
+      mode = m; lsSetSafe('begehung.gr.armode', m);
+      mB.corner.classList.toggle('on', m === 'corner'); mB.wall.classList.toggle('on', m === 'wall');
+    };
+    setMode(mode);
+    // corners of the room as measured so far (wall mode: from the walls)
+    const corners = (closed) => (mode === 'wall' ? arWallCorners(pts, closed) : pts.slice());
+    // the cross averaged over the last frames (steadier than one frame)
+    const steady = () => {
+      if (!cur) return null;
+      const near = hist.filter((q) => flat(q, cur) < 0.03);
+      if (near.length < 3) return cur;
+      const k = 1 / near.length;
+      return near.reduce((s0, q) => ({ x: s0.x + q.x * k, y: s0.y + q.y * k, z: s0.z + q.z * k }), { x: 0, y: 0, z: 0 });
+    };
     const add = () => {
-      if (!cur) { navigator.vibrate?.([20, 40, 20]); return; }
-      if (pts.length >= 3 && flat(cur, pts[0]) < 0.15) { finish(); return; }
-      pts.push({ x: cur.x, y: cur.y, z: cur.z });
+      const c = steady();
+      if (!c) { navigator.vibrate?.([20, 40, 20]); return; }
+      if (mode === 'corner' && pts.length >= 3 && flat(c, pts[0]) < 0.15) { finish(); return; }
+      if (mode === 'wall' && pts.length % 2 === 1 && flat(c, pts[pts.length - 1]) < 0.3) { info.textContent = 'Zweiten Punkt weiter entfernt setzen (mindestens 30 cm).'; navigator.vibrate?.([20, 40, 20]); return; }
+      pts.push({ x: c.x, y: floorY ?? c.y, z: c.z });
       navigator.vibrate?.(30);
     };
     const finish = () => {
-      if (pts.length < 3) { info.textContent = 'Mindestens 3 Ecken setzen.'; return; }
-      result = pts.slice(); stop();
+      if (mode === 'wall') {
+        if (pts.length % 2) pts.pop();
+        const c = corners(true);
+        if (c.length < 3) { info.textContent = 'Mindestens 3 Wände messen.'; return; }
+        if (c.some((x) => !x)) { info.textContent = 'Zwei aufeinander folgende Wände sind fast parallel – die letzte Wand zurücknehmen.'; return; }
+        result = c;
+      } else {
+        if (pts.length < 3) { info.textContent = 'Mindestens 3 Ecken setzen.'; return; }
+        result = pts.slice();
+      }
+      stop();
     };
     const stop = () => { if (sess && !ended) sess.end().catch(() => {}); else cleanup(); };
     let done;
@@ -11634,28 +11675,42 @@ const GR = (() => {
     const cleanup = () => { if (ov.isConnected) ov.remove(); try { hts?.cancel(); } catch { /* ignore */ } done(result); };
     // project a point into the overlay (CSS px); null behind the camera
     const proj = (p) => {
-      if (!lastView) return null;
+      if (!lastView || !p) return null;
       const m = lastView.V, P = lastView.P;
       const vx = m[0] * p.x + m[4] * p.y + m[8] * p.z + m[12], vy = m[1] * p.x + m[5] * p.y + m[9] * p.z + m[13], vz = m[2] * p.x + m[6] * p.y + m[10] * p.z + m[14], vw = m[3] * p.x + m[7] * p.y + m[11] * p.z + m[15];
       const cx = P[0] * vx + P[4] * vy + P[8] * vz + P[12] * vw, cy = P[1] * vx + P[5] * vy + P[9] * vz + P[13] * vw, cw = P[3] * vx + P[7] * vy + P[11] * vz + P[15] * vw;
       if (cw <= 0.01) return null;
       return { x: ((cx / cw + 1) / 2) * ov.clientWidth, y: ((1 - cy / cw) / 2) * ov.clientHeight };
     };
+    const seg = (a, b, w, c) => (a && b ? `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>` : '');
+    const dot = (q, r, f) => (q ? `<circle cx="${q.x}" cy="${q.y}" r="${r}" fill="${f}" stroke="#111" stroke-width="2"/>` : '');
     const draw = () => {
       let d = '';
-      const all = cur ? [...pts, cur] : pts;
-      const sp = all.map(proj);
-      for (let i = 1; i < sp.length; i++) if (sp[i - 1] && sp[i]) d += `<line x1="${sp[i - 1].x}" y1="${sp[i - 1].y}" x2="${sp[i].x}" y2="${sp[i].y}" stroke="#fff" stroke-width="4"/><line x1="${sp[i - 1].x}" y1="${sp[i - 1].y}" x2="${sp[i].x}" y2="${sp[i].y}" stroke="${C.pri}" stroke-width="2"/>`;
-      sp.slice(0, pts.length).forEach((q, i) => { if (q) d += `<circle cx="${q.x}" cy="${q.y}" r="${i === 0 ? 10 : 6}" fill="${i === 0 ? '#ffe600' : '#fff'}" stroke="#111" stroke-width="2"/>`; });
+      if (mode === 'corner') {
+        const sp = (cur ? [...pts, cur] : pts).map(proj);
+        for (let i = 1; i < sp.length; i++) d += seg(sp[i - 1], sp[i], 4, '#fff') + seg(sp[i - 1], sp[i], 2, C.pri);
+        sp.slice(0, pts.length).forEach((q, i) => { d += dot(q, i === 0 ? 10 : 6, i === 0 ? '#ffe600' : '#fff'); });
+      } else {
+        for (let i = 0; i + 1 < pts.length; i += 2) { const a = proj(pts[i]), b = proj(pts[i + 1]); d += seg(a, b, 6, '#fff') + seg(a, b, 3, C.pri); }
+        if (pts.length % 2 && cur) d += seg(proj(pts[pts.length - 1]), proj(cur), 3, '#ffe600');
+        for (const q of pts) d += dot(proj(q), 5, '#fff');
+        for (const c of corners(pts.length >= 6)) if (c) d += dot(proj(c), 9, '#ffe600');
+      }
       sv.innerHTML = d;
       cross.classList.toggle('ok', !!cur);
-      if (!cur) info.textContent = pts.length ? 'Boden nicht erkannt – Tablet langsam bewegen' : 'Boden suchen: Tablet langsam über den Boden schwenken';
-      else if (pts.length >= 3 && flat(cur, pts[0]) < 0.15) info.textContent = 'Am Startpunkt – tippen schließt den Raum';
-      else info.textContent = pts.length ? 'Kreuz auf die nächste Ecke am Boden, dann tippen' : 'Kreuz auf die erste Raumecke am Boden, dann tippen';
+      const nw = Math.floor(pts.length / 2), half = pts.length % 2;
+      if (!cur) info.textContent = floorY == null ? 'Boden suchen: Tablet langsam über den Boden schwenken' : 'Tablet etwas nach unten neigen – das Kreuz muss auf den Boden zeigen';
+      else if (mode === 'corner') info.textContent = pts.length >= 3 && flat(cur, pts[0]) < 0.15 ? 'Am Startpunkt – tippen schließt den Raum' : pts.length ? 'Kreuz auf die nächste Ecke am Boden, dann tippen' : 'Kreuz auf die erste Raumecke am Boden, dann tippen';
+      else info.textContent = half ? `Wand ${nw + 1}: zweiten Punkt am Fuß derselben Wand setzen – möglichst weit vom ersten` : `Wand ${nw + 1}: ersten Punkt am Fuß der Wand setzen (Fußleiste, frei sichtbare Stelle)` + (nw >= 3 ? ' – oder „Fertig“' : '');
+      const c = corners(mode === 'wall' ? nw >= 3 : false).filter(Boolean);
+      const poly = mode === 'corner' ? (cur && pts.length >= 2 ? [...pts, cur] : pts) : c;
+      const plan = poly.length >= 3 ? arToPlan(poly) : null;
       const last = pts[pts.length - 1];
-      const plan = (cur && pts.length >= 2) ? arToPlan([...pts, cur]) : pts.length >= 3 ? arToPlan(pts) : null;
-      val.textContent = [cur && last ? f2(flat(cur, last)) + ' m' : '', pts.length ? pts.length + (pts.length === 1 ? ' Ecke' : ' Ecken') : '', plan && plan.length >= 3 ? f2(areaOf(plan)) + ' m²' : ''].filter(Boolean).join(' · ') || 'Raum messen';
-      doneB.disabled = pts.length < 3; backB.disabled = !pts.length;
+      val.textContent = [mode === 'corner' ? (cur && last ? f2(flat(cur, last)) + ' m' : '') : half && cur ? f2(flat(cur, last)) + ' m' : '',
+        mode === 'corner' ? (pts.length ? pts.length + (pts.length === 1 ? ' Ecke' : ' Ecken') : '') : nw ? nw + (nw === 1 ? ' Wand' : ' Wände') : '',
+        plan ? f2(areaOf(plan)) + ' m²' : ''].filter(Boolean).join(' · ') || 'Raum messen';
+      doneB.disabled = mode === 'corner' ? pts.length < 3 : nw < 3;
+      backB.disabled = !pts.length;
     };
     try {
       sess = await navigator.xr.requestSession('immersive-ar', { requiredFeatures: ['hit-test'], optionalFeatures: ['dom-overlay'], domOverlay: { root: ov } });
@@ -11664,7 +11719,11 @@ const GR = (() => {
       toast('Kamera-Messung konnte nicht starten: ' + (e?.message || e), 'error', 6000);
       return null;
     }
-    sess.addEventListener('end', () => { ended = true; if (result === null && pts.length >= 3 && !sess.domOverlayState) result = pts.slice(); cleanup(); });
+    sess.addEventListener('end', () => {
+      ended = true;
+      if (result === null && !sess.domOverlayState) { const c = corners(true); if (c.length >= 3 && c.every(Boolean)) result = c; }
+      cleanup();
+    });
     sess.addEventListener('select', () => add());
     try {
       const cv = document.createElement('canvas');
@@ -11684,9 +11743,24 @@ const GR = (() => {
         if (!pose) { cur = null; draw(); return; }
         const v = pose.views[0];
         lastView = { P: v.projectionMatrix, V: v.transform.inverse.matrix };
-        const hit = frame.getHitTestResults(hts)[0];
-        const pp = hit?.getPose(ref)?.transform.position;
-        cur = pp ? { x: pp.x, y: pp.y, z: pp.z } : null;
+        // hit on a detected surface; a horizontal one fixes the height of the floor (the lowest one)
+        const hp = frame.getHitTestResults(hts)[0]?.getPose(ref);
+        let hit = null;
+        if (hp) {
+          const p = hp.transform.position, o = hp.transform.orientation;
+          hit = { x: p.x, y: p.y, z: p.z };
+          const up = o ? 1 - 2 * (o.x * o.x + o.z * o.z) : 1;
+          if (up > 0.9) { if (floorY == null || p.y < floorY - 0.15) floorY = p.y; else if (Math.abs(p.y - floorY) < 0.08) floorY = floorY * 0.95 + p.y * 0.05; }
+        }
+        // the floor plane continued: where the line of sight through the cross meets it
+        let ray = null;
+        const T = pose.transform, M = T?.matrix, o = T?.position;
+        if (floorY != null && M && o) {
+          const f = { x: -M[8], y: -M[9], z: -M[10] };
+          if (f.y < -0.08) { const tt = (floorY - o.y) / f.y; if (tt > 0 && tt < 12) ray = { x: o.x + f.x * tt, y: floorY, z: o.z + f.z * tt }; }
+        }
+        cur = ray || (hit && (floorY == null || Math.abs(hit.y - floorY) < 0.1) ? hit : null);
+        if (cur) { hist.push(cur); if (hist.length > 10) hist.shift(); } else hist.length = 0;
         draw();
       };
       sess.requestAnimationFrame(frameCb);
@@ -11727,17 +11801,23 @@ const GR = (() => {
       name: h('input', { type: 'text', value: g.name || '', autofocus: true, placeholder: 'z. B. EG, 1. OG, Keller' }),
       teil: h('input', { type: 'text', value: g.teil || '', placeholder: 'optional' }),
       h: h('input', { type: 'text', inputmode: 'decimal', value: fT(g.h || 2.5) }),
+      lvl: h('select', null, ...GR_LVL.map(([k, l]) => h('option', { value: k }, l))),
     };
+    const used = floors().filter((x) => x.id !== g.id).map(grLvl);
+    f.lvl.value = String(existing ? grLvl(g) : used.length ? Math.min(8, Math.max(...used) + 1) : 0);
     modal({
       title: existing ? 'Grundriss bearbeiten' : 'Neuer Grundriss',
-      body: h('div', { class: 'grid2' }, h('label', { class: 'fld' }, 'Bezeichnung', f.name), h('label', { class: 'fld' }, 'Gebäudeteil', f.teil), h('label', { class: 'fld' }, 'Raumhöhe für neue Räume (m)', f.h)),
+      body: h('div', null, h('div', { class: 'grid2' }, h('label', { class: 'fld' }, 'Bezeichnung', f.name), h('label', { class: 'fld' }, 'Geschoss', f.lvl), h('label', { class: 'fld' }, 'Gebäudeteil', f.teil), h('label', { class: 'fld' }, 'Raumhöhe für neue Räume (m)', f.h)),
+        h('div', { class: 'small muted', style: { marginTop: '8px' } }, 'Über das Geschoss erkennt die Heizlast, welche Räume über- und untereinander liegen. Lege dafür die Grundrisse der Geschosse deckungsgleich an.')),
       actions: [{ label: 'Abbrechen' }, {
         label: existing ? 'Speichern' : 'Anlegen', primary: true, onClick: () => {
           const hh = num(f.h.value);
-          const data = { name: f.name.value.trim() || (existing ? g.name : 'Grundriss ' + (S.gr.size + 1)), teil: f.teil.value.trim(), h: hh > 0.5 && hh < 30 ? hh : 2.5, updatedAt: Date.now() };
-          if (existing) { patchDoc(docPath(existing.id), data); return; }
+          const data = { name: f.name.value.trim() || (existing ? g.name : 'Grundriss ' + (S.gr.size + 1)), teil: f.teil.value.trim(), h: hh > 0.5 && hh < 30 ? hh : 2.5, lvl: +f.lvl.value, updatedAt: Date.now() };
+          if (existing) { patchDoc(docPath(existing.id), data); grSyncSoon(null); return; }
           const nid = uid('gr');
-          saveDoc(docPath(nid), { ...data, rooms: [], opens: [], bg: null, order: floors().length, createdAt: Date.now() });
+          // standard components: taken over from the storey below, else from the last storey
+          const prev = floors().filter((x) => grLvl(x) < data.lvl).pop() || floors().pop();
+          saveDoc(docPath(nid), { ...data, rooms: [], opens: [], bg: null, bt: clone(prev?.bt || {}), north: prev?.north ?? null, order: floors().length, createdAt: Date.now() });
           lsSetSafe(lsKey(), nid);
           setTimeout(() => showTab('gr'), 30);
         },
@@ -11752,6 +11832,11 @@ const GR = (() => {
     const st = { rooms: clone(d0.rooms || []), opens: clone(d0.opens || []), bg: clone(d0.bg || null) };
     let savedAt = d0.updatedAt || 0;
     let view = { s: 50, tx: 40, ty: 40 }, tool = 'sel', sel = null, draft = [], hover = null, cal = [], act = null, needFit = true;
+    // opened from the heat load at a room or wall
+    if (App.grSel && (d0.rooms || []).some((r) => r.id === App.grSel.room)) sel = App.grSel;
+    const focusRoom = sel?.room || null;
+    App.grSel = null;
+    let ghostOn = lsGetSafe('begehung.gr.ghost') !== '0';
     let snapOn = lsGetSafe('begehung.gr.snap') !== '0';
     const undoS = [], redoS = [], ptrs = new Map();
     const lastDim = clone(DEF);
@@ -11760,6 +11845,18 @@ const GR = (() => {
     const defH = () => meta().h || (st.rooms.length ? st.rooms[st.rooms.length - 1].h : 2.5);
     const room = (rid) => roomIn(st, rid);
     const opening = (oid) => st.opens.find((o) => o.id === oid);
+    // heat load: what is derived for walls, floors, ceilings and openings (neighbours, components)
+    const floorObj = () => ({ ...meta(), id, rooms: st.rooms, opens: st.opens });
+    let der = new Map();
+    const derive = () => { try { der = grDerive(floorObj()); } catch (e) { console.error(e); der = new Map(); } };
+    // attributes of wall i of a room (kept in step with the corners)
+    const wa = (r, i) => {
+      if (!Array.isArray(r.walls)) r.walls = [];
+      while (r.walls.length < r.pts.length) r.walls.push({ id: uid('w') });
+      if (r.walls.length > r.pts.length) r.walls.length = r.pts.length;
+      if (!r.walls[i].id) r.walls[i].id = uid('w');
+      return r.walls[i];
+    };
 
     // ----- DOM -----
     const svg = s('svg', { class: 'gr-cv', role: 'application', 'aria-label': 'Zeichenfläche für den Grundriss' });
@@ -11780,6 +11877,7 @@ const GR = (() => {
       win: btn('Fenster', { icon: 'window', sm: true, title: 'Fenster in eine Wand setzen (F)', onClick: () => setTool('win') }),
       cal: btn('Maßstab', { icon: 'ruler', sm: true, title: 'Maßstab des Hintergrunds festlegen', onClick: () => setTool('cal') }),
     };
+    const hlB = btn('Heizlast', { icon: 'thermo', sm: true, title: 'Zur Heizlast dieses Grundrisses', onClick: () => toHl(sel?.room) });
     const undoB = btn('', { icon: 'undo', sm: true, alt: 'Rückgängig (Strg+Z)', onClick: () => undo() });
     const redoB = btn('', { icon: 'undo', sm: true, cls: 'flip', alt: 'Wiederholen (Strg+Y)', onClick: () => redo() });
     const camB = btn('Kamera', { icon: 'camera', sm: true, title: 'Raumecken mit der Kamera messen', onClick: () => measure() });
@@ -11787,7 +11885,7 @@ const GR = (() => {
     const toolbar = h('div', { class: 'pv-toolbar' },
       floorSel, btn('', { icon: 'plus', sm: true, alt: 'Neuer Grundriss', onClick: () => floorDialog() }),
       h('span', { class: 'gr-sep' }), ...Object.values(tb), camB,
-      h('span', { class: 'gr-sep' }), undoB, redoB, btn('', { icon: 'fit', sm: true, alt: 'Alles zeigen', onClick: () => fit() }),
+      h('span', { class: 'gr-sep' }), undoB, redoB, btn('', { icon: 'fit', sm: true, alt: 'Alles zeigen', onClick: () => fit() }), hlB,
       btn('Export', { icon: 'download', sm: true, title: 'PDF im Maßstab, Bild oder Raumliste', onClick: () => exportMenu() }));
     if (ro) for (const k of ['room', 'door', 'win', 'cal']) tb[k].disabled = true;
     main.append(h('div', { class: 'gr' }, toolbar, stage, side));
@@ -11820,7 +11918,26 @@ const GR = (() => {
         else if (r && (sl.kind === 'room' || sl.kind === 'corner')) o += `<polygon points="${poly(r)}" fill="none" stroke="${C.band}" stroke-width="${ws + 10}" stroke-linejoin="round"/>`;
         else if (sl.kind === 'open') { const g = openGeo(st, opening(sl.open)); if (g) o += ln(Sx(g.p1), Sx(g.p2), C.band, ws + 16); }
       }
-      for (const r of st.rooms) o += `<polygon points="${poly(r)}" fill="none" stroke="${C.ink}" stroke-width="${ws}" stroke-linejoin="miter" stroke-miterlimit="4"/>`;
+      // walls: colour by what they border (outside black, neighbour room grey, unheated blue, ground brown)
+      let dw = null;
+      try { dw = grDerive(floorObj(), { vert: false }); } catch (e) { console.warn(e); }
+      const layers = [[], []];
+      for (const r of st.rooms) {
+        const dr = dw?.get(r.id);
+        r.pts.forEach((p, i) => {
+          const g = dr?.walls[i]?.gr || 'aussen', strong = g === 'aussen' || g === 'erdreich';
+          layers[strong ? 1 : 0].push(ln(Sx(p), Sx(r.pts[(i + 1) % r.pts.length]), WCOL[g] || C.ink, strong ? ws : Math.max(2, ws * 0.7), ' stroke-linecap="square"'));
+          // slope: dashed line where the ceiling reaches its full height
+          const x = dr?.walls[i]?.sl, kh = eaNum(x?.kh), dg = eaNum(x?.deg);
+          if (x && kh != null && dg > 0 && dg < 90 && (r.h || 0) > kh) {
+            const g2 = wallOf(r, i), dep = Math.min(((r.h || 0) - kh) / Math.tan((dg * Math.PI) / 180), 50);
+            const a2 = Sx(va(g2.a, vm(g2.n, dep))), b2 = Sx(va(g2.b, vm(g2.n, dep)));
+            layers[0].push(ln(a2, b2, WCOL.slope, 1.5, ' stroke-dasharray="6 4"'));
+            if (g2.L * view.s > 70) layers[0].push(txt({ x: (a2.x + b2.x) / 2, y: (a2.y + b2.y) / 2 }, 'Schräge', { size: 11, w: 600, c: WCOL.slope, rot: upright(g2.u) }));
+          }
+        });
+      }
+      o += layers[0].join('') + layers[1].join('');
       for (const q of st.opens) {
         const g = openGeo(st, q);
         if (!g) continue;
@@ -11890,12 +12007,33 @@ const GR = (() => {
       if (tool === 'win') return 'Auf eine Wand tippen, um ein Fenster einzusetzen';
       if (tool === 'cal') return 'Zwei Punkte mit bekanntem Abstand auf dem Hintergrund antippen';
       if (tool === 'bgmove') return 'Hintergrund ziehen, um ihn unter die Räume zu schieben';
+      if (tool === 'allmove') return 'Ziehen verschiebt alle Räume samt Hintergrund – zum Ausrichten auf das Geschoss darunter';
       return sel ? '' : 'Tippen wählt aus · Ausgewähltes lässt sich ziehen';
+    }
+    // outlines of the storey below (to lay the storeys on top of each other)
+    function ghostSVG() {
+      if (!ghostOn) return '';
+      const lv = grLvl(meta());
+      const list = floors().filter((g) => g.id !== id && grLvl(g) === lv - 1);
+      let o = '';
+      for (const g of list) for (const r of g.rooms || []) {
+        if (!(r.pts?.length >= 3)) continue;
+        o += `<polygon points="${poly(r)}" fill="none" stroke="#9aa3ae" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+        if (view.s > 25) o += txt(Sx(labelAt(r.pts)), r.name, { size: 11, w: 400, c: '#8a939e' });
+      }
+      return o;
+    }
+    function northSVG(W) {
+      const nv = meta().north;
+      if (!Number.isFinite(nv)) return '';
+      const th = ((90 - nv) * Math.PI) / 180, cx = W - 34, cy = 34, dx = Math.sin(th), dy = -Math.cos(th);
+      const tip = { x: cx + dx * 15, y: cy + dy * 15 }, tail = { x: cx - dx * 11, y: cy - dy * 11 }, nx = -dy, ny = dx;
+      return `<circle cx="${cx}" cy="${cy}" r="19" fill="#fff" stroke="${C.g2}"/><path d="M${tip.x.toFixed(1)} ${tip.y.toFixed(1)} L${(tail.x + nx * 6).toFixed(1)} ${(tail.y + ny * 6).toFixed(1)} L${tail.x.toFixed(1)} ${tail.y.toFixed(1)} L${(tail.x - nx * 6).toFixed(1)} ${(tail.y - ny * 6).toFixed(1)} Z" fill="${C.ink}"/>` + txt({ x: cx + dx * 27 - 0, y: cy + dy * 27 }, 'N', { size: 12, w: 700 });
     }
     function draw() {
       const W = svg.clientWidth, H = svg.clientHeight;
       if (!W) return;
-      lg.innerHTML = gridSVG(W, H);
+      lg.innerHTML = gridSVG(W, H) + ghostSVG();
       if (st.bg && bgUrl) {
         const p = Sx({ x: st.bg.x, y: st.bg.y });
         if (bgi.getAttribute('href') !== bgUrl) bgi.setAttribute('href', bgUrl);
@@ -11903,7 +12041,7 @@ const GR = (() => {
         bgi.setAttribute('width', Math.max(1, st.bg.w * view.s)); bgi.setAttribute('height', Math.max(1, st.bg.w * st.bg.ar * view.s));
         bgi.setAttribute('opacity', st.bg.op ?? 0.5); bgi.style.display = '';
       } else bgi.style.display = 'none';
-      lm.innerHTML = drawPlan(false) + overlay() + scaleBar(H);
+      lm.innerHTML = drawPlan(false) + overlay() + scaleBar(H) + northSVG(W);
       const t = hintText();
       hintT.textContent = t; hint.style.display = t ? '' : 'none';
     }
@@ -12009,18 +12147,67 @@ const GR = (() => {
 
     // ----- side panel -----
     const fld = (fid, label, v, cls = '') => `<label class="hl-f${cls ? ' ' + cls : ''}"><span>${label}</span><input type="text" inputmode="decimal" id="${fid}" value="${esc(v)}" autocomplete="off"${ro ? ' disabled' : ''}></label>`;
-    const B = (a, label, cls = '', extra = '') => `<button type="button" class="btn sm${cls ? ' ' + cls : ''}" data-a="${a}"${extra}${ro && !/^(min|desel|toroom|selroom|selopen|tool-sel|copy|csv)$/.test(a) ? ' disabled' : ''}>${esc(label)}</button>`;
+    const B = (a, label, cls = '', extra = '') => `<button type="button" class="btn sm${cls ? ' ' + cls : ''}" data-a="${a}"${extra}${ro && !/^(min|desel|toroom|selroom|selopen|selwall|tool-sel|copy|csv|tohl)$/.test(a) ? ' disabled' : ''}>${esc(label)}</button>`;
     const minB = '<button type="button" class="btn sm ghost icon gr-min" data-a="min" aria-label="Bereich ein- oder ausklappen" title="Ein- oder ausklappen">' + icon('down').outerHTML + '</button>';
     const head = (t, sub) => `<div class="gr-ph"><h3 id="gr-pt">${esc(t)}<small id="gr-ps">${esc(sub || '')}</small></h3>${minB}</div>`;
+    // ----- heat load in the panel: boundary, neighbour room, temperature, component -----
+    const GRZ = HL_O.grenzt;
+    const grName = (k) => (GRZ.find(([x]) => x === k) || [k, k])[1];
+    const TN_KINDS = ['unbeheizt', 'nachbargeb', 'ne'];
+    const rTitle = (rid) => { const x = room(rid); if (x) return [x.nr, x.name].filter(Boolean).join(' · ') || 'Raum'; const y = hlRoomById(rid); return y ? roomTitle(y) + (y.stockwerk ? ' (' + y.stockwerk + ')' : '') : '(nicht mehr vorhanden)'; };
+    const autoTxt = (a) => (!a ? '–' : a.gr === 'raum' ? (a.nb ? rTitle(a.nb) : 'Nachbarraum') : grName(a.gr));
+    const btName = (bid) => { const x = eaDoc(bid); return x ? [eaLabel(x), eaSum(x)].filter(Boolean).join(' – ') : ''; };
+    const sel1 = (fid, label, opts, cls = 'hl-wide') => `<label class="hl-f ${cls}"><span>${label}</span><select id="${fid}"${ro ? ' disabled' : ''}>${opts}</select></label>`;
+    const opt = (v, l, on) => `<option value="${esc(v)}"${on ? ' selected' : ''}>${esc(l)}</option>`;
+    const grOpts = (cur, auto) => opt('', 'Automatisch: ' + autoTxt(auto), !cur) + GRZ.map(([k, l]) => opt(k, l, cur === k)).join('');
+    const nbOpts = (cur, auto, self) => {
+      let o = opt('', auto?.gr === 'raum' && auto.nb ? 'Automatisch: ' + rTitle(auto.nb) : 'Automatisch (keiner erkannt)', !cur);
+      const groups = new Map();
+      for (const x of hlRooms()) { if (x.id === self) continue; const k = [x.stockwerk, x.gebaeudeteil].filter(Boolean).join(' · '); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(x); }
+      for (const [k, list] of groups) o += `<optgroup label="${esc(k || 'Grundriss')}">${list.map((x) => opt(x.id, roomTitle(x), x.id === cur)).join('')}</optgroup>`;
+      if (cur && !hlRoomById(cur)) o += opt(cur, '(nicht mehr vorhanden)', true);
+      return o;
+    };
+    const btOpts = (kinds, cur, autoId) => {
+      let o = opt('', autoId ? 'Standard: ' + btName(autoId) : '– Bauteil wählen –', !cur);
+      for (const k of kinds) o += `<optgroup label="${esc(EA_KINDS[k].t)}">${eaItems(k).map((x) => opt(x.id, btName(x.id), x.id === cur)).join('')}${opt('new:' + k, '+ neu: ' + EA_KINDS[k].one, false)}</optgroup>`;
+      if (cur && !eaDoc(cur)) o += opt(cur, '(nicht mehr vorhanden)', true);
+      return o;
+    };
+    const btSel = (fid, label, kinds, cur, autoId) => {
+      const eff = cur || autoId;
+      const ed = eff && eaDoc(eff) ? `<button type="button" class="btn sm ghost icon" data-a="btedit" data-id="${esc(eff)}" title="Bauteil bearbeiten" aria-label="Bauteil bearbeiten">${icon('edit').outerHTML}</button>` : '';
+      return `<label class="hl-f hl-wide"><span>${label}</span><span class="gr-btrow"><select id="${fid}"${ro ? ' disabled' : ''}>${btOpts(kinds, cur, autoId)}</select>${ed}</span></label>`;
+    };
+    // one boundary block: where it borders, neighbour room, temperature and component
+    const sideBlock = (p, x, d, kinds, self) => {
+      const eff = d?.gr || '';
+      let o = `<div class="hl-row">${sel1(`gr-${p}gr`, 'grenzt an', grOpts(x?.gr || '', d?.auto))}</div>`;
+      if (eff === 'raum') o += `<div class="hl-row">${sel1(`gr-${p}nb`, 'Nachbarraum', nbOpts(x?.gr === 'raum' ? x?.nb || '' : '', d?.auto, self))}</div>`;
+      if (TN_KINDS.includes(eff)) o += `<div class="hl-row">${fld(`gr-${p}tn`, 'θ angrenzend °C', x?.tn || '')}</div>`;
+      return o + `<div class="hl-row">${btSel(`gr-${p}bt`, 'Bauteil', kinds, x?.bt || '', d?.bt && !x?.bt ? d.bt : '')}</div>`;
+    };
+    const legend = `<div class="gr-legend">${[['aussen', 'außen'], ['raum', 'Nachbarraum'], ['unbeheizt', 'unbeheizt'], ['erdreich', 'Erdreich'], ['slope', 'Dachschräge']].map(([k, l]) => `<span><i style="background:${WCOL[k]}"></i>${l}</span>`).join('')}</div>`;
     function pAll() {
       const g = meta(), n = st.rooms.length, A = st.rooms.reduce((t, r) => t + areaOf(r.pts), 0), V = st.rooms.reduce((t, r) => t + areaOf(r.pts) * r.h, 0);
-      let o = head(floorLabel(g), n + (n === 1 ? ' Raum' : ' Räume'));
+      let o = head(floorLabel(g), grLvlLabel(grLvl(g)) + ' · ' + n + (n === 1 ? ' Raum' : ' Räume'));
       if (n) {
         o += `<div class="gr-big"><span id="gr-at">${f2(A)}</span> <small>m²</small></div><div class="gr-note">Summe der Raumflächen (Innenmaße) · <span id="gr-av">${f2(V, 1)}</span> m³</div>`;
-        o += `<ul class="gr-list">${st.rooms.map((r) => `<li><button type="button" data-a="selroom" data-id="${esc(r.id)}"><span>${esc(r.name)}</span><b>${f2(areaOf(r.pts))} m²</b></button></li>`).join('')}</ul>`;
-        o += `<div class="gr-acts">${B('copy', 'Raumliste kopieren')}${B('tool-room', 'Raum zeichnen')}</div>`;
+        o += `<ul class="gr-list">${st.rooms.map((r) => `<li><button type="button" data-a="selroom" data-id="${esc(r.id)}"><span>${esc([r.nr, r.name].filter(Boolean).join(' · '))}</span><b>${f2(areaOf(r.pts))} m²</b></button></li>`).join('')}</ul>`;
+        o += `<div class="gr-acts">${B('copy', 'Raumliste kopieren')}${B('tool-room', 'Raum zeichnen')}${B('tohl', 'Zur Heizlast')}</div>`;
       } else o += `<p class="gr-note">Noch keine Räume. Wähle oben „Raum“ und tippe die Ecken an – oder gib die Wandlängen ein${arOk ? ', oder miss die Ecken mit der Kamera' : ''}.</p><div class="gr-acts">${B('tool-room', 'Ersten Raum zeichnen', 'primary')}${arOk ? B('cam', 'Mit Kamera messen') : ''}</div>`;
       o += `<label class="fld check gr-snap"><input type="checkbox" id="gr-snap"${snapOn ? ' checked' : ''}> Fangen: 5-cm-Raster, rechte Winkel, Ecken</label>`;
+      // storey and standard components for the heat load
+      o += `<hr><div class="gr-sub">Geschoss und Heizlast</div><div class="hl-row">${sel1('gr-lvl', 'Geschoss', GR_LVL.map(([k, l]) => opt(k, l, k === grLvl(g))).join(''))}</div>`;
+      o += `<label class="fld check gr-snap"><input type="checkbox" id="gr-ghost"${ghostOn ? ' checked' : ''}> Geschoss darunter einblenden (zum Ausrichten)</label>`;
+      o += `<div class="gr-acts">${B('tool-allmove', tool === 'allmove' ? 'Verschieben beenden' : 'Ganzen Grundriss verschieben', tool === 'allmove' ? 'on' : '')}</div>`;
+      o += '<div class="gr-note">Standard-Bauteile – gelten überall, wo du am Raum, an der Wand oder Öffnung nichts anderes wählst:</div>';
+      o += GR_BT.map(([k, l, kinds]) => `<div class="hl-row">${btSel('gr-dbt-' + k, l, kinds, (g.bt || {})[k] || '', '')}</div>`).join('');
+      const th = Number.isFinite(g.north) ? ((Math.round(90 - g.north) % 360) + 360) % 360 : '';
+      const pn = st.bg?.kind === 'plan' ? geoPlanNorth(geoPageMeta(st.bg.planId, st.bg.page)) : null;
+      o += `<div class="hl-row">${fld('gr-north', 'Norden: Grad im Uhrzeigersinn (0 = oben)', String(th))}</div>`;
+      if (pn != null) o += `<div class="gr-acts">${B('northplan', 'Nordpfeil vom Plan übernehmen')}</div>`;
+      o += legend;
       o += '<hr><div class="gr-sub">Hintergrund</div>';
       if (st.bg) {
         const pl = st.bg.kind === 'plan' ? S.plans.get(st.bg.planId) : null;
@@ -12031,32 +12218,60 @@ const GR = (() => {
       return o;
     }
     function pRoom(r) {
-      const t = stats(st, r);
-      let o = head(r.name, 'Raum');
+      const t = stats(st, r), d = der.get(r.id);
+      let o = head([r.nr, r.name].filter(Boolean).join(' · ') || 'Raum', 'Raum');
       o += `<div class="gr-big"><span id="gr-ra">${f2(t.A)}</span> <small>m²</small></div>`;
       o += `<div class="gr-kv"><div><span>Umfang</span><b id="gr-ru">${f2(t.U)} m</b></div><div><span>Volumen</span><b id="gr-rv">${f2(t.V, 1)} m³</b></div><div><span>Wandfläche netto</span><b id="gr-rw">${f2(t.W, 1)} m²</b></div><div><span>Fenster · Türen</span><b id="gr-ro">${t.fn} (${f2(t.fa)} m²) · ${t.dn}</b></div></div>`;
-      o += `<div class="hl-row"><label class="hl-f hl-wide"><span>Name</span><input type="text" id="gr-rn" value="${esc(r.name)}" autocomplete="off"${ro ? ' disabled' : ''}></label>${fld('gr-rh', 'Raumhöhe m', fT(r.h))}</div>`;
-      o += '<div class="gr-note" style="margin-top:12px">Wandlängen in m (Innenmaß). Eine neue Länge streckt den Raum in Wandrichtung.</div>';
-      o += r.pts.map((p, i) => { const n = st.opens.filter((q) => q.room === r.id && q.wall === i).length; return `<div class="gr-wl"><span>W${i + 1}</span><input type="text" inputmode="decimal" id="gr-wl-${i}" value="${f2(wallOf(r, i).L)}" aria-label="Länge Wand ${i + 1}" autocomplete="off"${ro ? ' disabled' : ''}><span id="gr-wo-${i}">${n ? n + ' Öffn.' : ''}</span></div>`; }).join('');
-      return o + `<div class="gr-acts">${B('dup', 'Duplizieren')}${B('delroom', 'Löschen', 'danger')}${B('desel', 'Fertig')}</div><div class="gr-note">Ausgewählten Raum ziehen verschiebt ihn, Ecken ziehen ändert die Form. Eine Wand antippen für Türen und Fenster.</div>`;
+      o += `<div class="hl-row"><label class="hl-f"><span>Nr.</span><input type="text" id="gr-rnr" value="${esc(r.nr || '')}" autocomplete="off"${ro ? ' disabled' : ''}></label><label class="hl-f hl-wide"><span>Name</span><input type="text" id="gr-rn" value="${esc(r.name)}" autocomplete="off"${ro ? ' disabled' : ''}></label>${fld('gr-rh', 'Raumhöhe m', fT(r.h))}</div>`;
+      o += '<div class="gr-note" style="margin-top:12px">Wandlängen in m (Innenmaß). Eine neue Länge streckt den Raum in Wandrichtung. W antippen für Angrenzung und Bauteil.</div>';
+      o += r.pts.map((p, i) => {
+        const n = st.opens.filter((q) => q.room === r.id && q.wall === i).length, w = d?.walls[i];
+        const tag = w ? (w.gr === 'raum' ? 'innen' : grName(w.gr).split(' ')[0]) + (w.sl ? ' · Schräge' : '') : '';
+        return `<div class="gr-wl"><button type="button" class="btn sm ghost" data-a="selwall" data-i="${i}">W${i + 1}</button><input type="text" inputmode="decimal" id="gr-wl-${i}" value="${f2(wallOf(r, i).L)}" aria-label="Länge Wand ${i + 1}" autocomplete="off"${ro ? ' disabled' : ''}><span id="gr-wo-${i}">${esc([tag, n ? n + ' Öffn.' : ''].filter(Boolean).join(' · '))}</span></div>`;
+      }).join('');
+      o += `<hr><div class="gr-sub">Boden</div>${d?.fl?.auto?.gr === 'raum' ? `<div class="gr-note">Darunter: ${esc(rTitle(d.fl.auto.nb))} (${Math.round((d.fl.part || 0) * 100)} % überdeckt)</div>` : '<div class="gr-note">Kein Raum darunter erkannt.</div>'}${sideBlock('f', r.fl, d?.fl, ['boden', 'gd'], r.id)}`;
+      o += `<div class="gr-sub" style="margin-top:12px">Decke</div>${d?.cl?.auto?.gr === 'raum' ? `<div class="gr-note">Darüber: ${esc(rTitle(d.cl.auto.nb))} (${Math.round((d.cl.part || 0) * 100)} % überdeckt)</div>` : '<div class="gr-note">Kein Raum darüber erkannt.</div>'}${sideBlock('c', r.cl, d?.cl, ['gd', 'dach'], r.id)}`;
+      return o + `<div class="gr-acts">${B('tohl', 'Heizlast des Raums')}${B('dup', 'Duplizieren')}${B('delroom', 'Löschen', 'danger')}${B('desel', 'Fertig')}</div><div class="gr-note">Ausgewählten Raum ziehen verschiebt ihn, Ecken ziehen ändert die Form.</div>`;
     }
     function pWall(r, i) {
-      const g = wallOf(r, i), os = st.opens.filter((q) => q.room === r.id && q.wall === i);
+      const g = wallOf(r, i), os = st.opens.filter((q) => q.room === r.id && q.wall === i), x = r.walls?.[i] || {}, d = der.get(r.id)?.walls[i];
       let o = head('Wand ' + (i + 1), r.name);
       o += `<div class="hl-row">${fld('gr-wlen', 'Länge m (Innenmaß)', f2(g.L), 'hl-wide')}</div>`;
       o += `<div class="gr-acts">${B('addwin', '+ Fenster')}${B('adddoor', '+ Tür')}${B('split', 'Wand teilen')}${B('toroom', 'Zum Raum')}</div>`;
       if (os.length) o += `<ul class="gr-list">${os.map((q) => `<li><button type="button" data-a="selopen" data-id="${esc(q.id)}"><span>${q.type === 'win' ? 'Fenster' : 'Tür'} ${cm(q.w)}/${cm(q.h)}</span><b>${f2(q.w * q.h)} m²</b></button></li>`).join('')}</ul>`;
+      o += '<hr><div class="gr-sub">Heizlast</div>';
+      if (d && d.auto.gr === 'raum' && d.part > 0.02 && d.part < 0.95) o += `<div class="gr-note gr-warn">Die Wand liegt nur auf ${f2(d.part * d.L)} von ${f2(d.L)} m an ${esc(rTitle(d.auto.nb))}. Für genaue Flächen die Wand dort teilen.</div>`;
+      o += sideBlock('w', x, d, GR_COLD.includes(d?.gr) ? ['iw', 'aw', 'kw'] : ['aw', 'kw', 'iw'], r.id);
+      // slope over this wall
+      o += `<label class="fld check gr-snap"><input type="checkbox" id="gr-wsl"${x.sl ? ' checked' : ''}${ro ? ' disabled' : ''}> Dachschräge über dieser Wand</label>`;
+      if (x.sl) {
+        o += `<div class="hl-row">${fld('gr-skh', 'Kniestock m', x.sl.kh ?? '')}${fld('gr-sdeg', 'Neigung °', x.sl.deg ?? '')}</div>`;
+        if (!(eaNum(x.sl.kh) >= 0 && eaNum(x.sl.deg) > 0 && eaNum(x.sl.deg) < 90)) o += '<div class="gr-note gr-warn">Kniestockhöhe und Neigung eintragen – sonst bleibt die Schräge unberücksichtigt.</div>';
+        o += `<div class="hl-row">${sel1('gr-sgr', 'Schräge grenzt an', opt('', 'Automatisch: ' + grName(d?.sl?.gr || 'aussen'), !x.sl.gr) + GRZ.filter(([k]) => k !== 'raum').map(([k, l]) => opt(k, l, x.sl.gr === k)).join(''))}</div>`;
+        if (TN_KINDS.includes(d?.sl?.gr)) o += `<div class="hl-row">${fld('gr-stn', 'θ angrenzend °C', x.sl.tn || '')}</div>`;
+        o += `<div class="hl-row">${btSel('gr-sbt', 'Bauteil der Schräge', ['dach', 'gd'], x.sl.bt || '', !x.sl.bt ? d?.sl?.bt || '' : '')}</div>`;
+      }
+      // niches for radiators (U value: suggestion from the Datenaufnahmeregeln on request)
+      const ni = x.ni || [], uAw = eaNum(eaDoc(d?.bt)?.f?.u);
+      o += '<div class="gr-sub" style="margin-top:12px">Heizkörpernischen</div>';
+      o += ni.map((v, k) => {
+        const sug = uAw ? geoFix(2 * uAw, 2) : '';
+        return `<div class="gr-ni"><div class="hl-row">${fld(`gr-ni-${k}-w`, 'Breite m', v.w || '')}${fld(`gr-ni-${k}-h`, 'Höhe m', v.h || '')}${fld(`gr-ni-${k}-n`, 'Anzahl', v.n || '1')}${fld(`gr-ni-${k}-u`, 'U W/(m²K)' + (v.uq === 'P' ? ' (P)' : ''), v.u || '')}<button type="button" class="btn sm ghost icon" data-a="nidel" data-k="${k}" title="Nische löschen" aria-label="Nische löschen"${ro ? ' disabled' : ''}>${icon('trash').outerHTML}</button></div>`
+          + (sug && !(v.uq === 'P' && v.u === sug) ? `<div class="gr-note">Vorschlag nach den Datenaufnahmeregeln: 2 × U Außenwand = ${sug} ${B('niu', 'Übernehmen', '', ` data-k="${k}"`)}</div>` : '') + '</div>';
+      }).join('');
+      o += `<div class="gr-acts">${B('niadd', '+ Heizkörpernische')}</div>`;
       return o + '<div class="gr-note">Ausgewählte Wand ziehen verschiebt sie parallel.</div>';
     }
     function pCorner(r, i) {
       return head('Ecke ' + (i + 1), r.name) + `<p class="gr-note">Ziehen zum Verschieben. Die Ecke rastet am Raster, an Nachbarecken und an anderen Räumen ein.</p><div class="gr-acts">${r.pts.length > 3 ? B('delcorner', 'Ecke löschen', 'danger') : ''}${B('toroom', 'Zum Raum')}</div>`;
     }
     function pOpen(q) {
-      const r = room(q.room), g = openGeo(st, q), win = q.type === 'win';
+      const r = room(q.room), g = openGeo(st, q), win = q.type === 'win', autoBt = der.get(r.id)?.ops.get(q.id) || '';
       let o = head(win ? 'Fenster' : 'Tür', r.name + ' · Wand ' + (q.wall + 1));
       o += `<div class="seg" role="group" aria-label="Art der Öffnung"><button type="button" data-a="otype" data-v="win" class="${win ? 'active' : ''}"${ro ? ' disabled' : ''}>Fenster</button><button type="button" data-a="otype" data-v="door" class="${win ? '' : 'active'}"${ro ? ' disabled' : ''}>Tür</button></div>`;
       o += `<div class="hl-row" style="margin-top:10px">${fld('gr-ow', 'Breite m', fT(q.w))}${fld('gr-oh', 'Höhe m', fT(q.h))}${win ? fld('gr-ob', 'Brüstung m', fT(q.bh)) : ''}</div>`;
       o += `<div class="hl-row">${fld('gr-oe', 'Abstand zur Ecke ' + (q.wall + 1) + ' m', fT(g ? g.off - g.w / 2 : 0), 'hl-wide')}</div>`;
+      o += `<div class="hl-row">${btSel('gr-obt', 'Bauteil', win ? ['fen'] : ['tuer', 'it'], q.bt || '', !q.bt ? autoBt : '')}</div>`;
       o += `<div class="gr-note">Fläche <b id="gr-oa">${f2(q.w * q.h)} m²</b> · im Plan als Breite/Höhe in cm</div>`;
       if (!win) o += `<div class="gr-acts">${B('hinge', 'Anschlag wechseln')}<button type="button" class="btn sm" data-a="swing"${ro ? ' disabled' : ''}><span id="gr-os">${q.out ? 'Öffnet nach außen' : 'Öffnet nach innen'}</span></button></div>`;
       return o + `<div class="gr-acts">${B('delopen', 'Löschen', 'danger')}${B('toroom', 'Zum Raum')}${B('desel', 'Fertig')}</div>`;
@@ -12095,7 +12310,14 @@ const GR = (() => {
       return pAll();
     }
     let pk = '';
-    const pkey = () => [tool, sel?.kind, sel?.room, sel?.i, sel?.open, sel && room(sel.room) ? room(sel.room).pts.length : '', st.rooms.length, st.opens.length, draft.length, cal.length, !!st.bg, arOk].join('|');
+    const selSig = () => {
+      const r = sel && room(sel.room), d = r && der.get(r.id);
+      if (sel?.kind === 'wall' && r) { const w = r.walls?.[sel.i] || {}; return [w.gr, w.nb, w.bt, !!w.sl, w.sl?.gr, w.sl?.bt, (w.ni || []).map((x) => x.id + x.uq + x.u).join(), d?.walls[sel.i]?.gr, d?.walls[sel.i]?.sl?.gr, d?.walls[sel.i]?.bt, d?.walls[sel.i]?.part > 0.02 && d?.walls[sel.i]?.part < 0.95]; }
+      if (sel?.kind === 'open') { const q = opening(sel.open); return [q?.type, q?.bt, d?.ops.get(q?.id)]; }
+      if (r) return [r.fl?.gr, r.fl?.nb, r.fl?.bt, r.cl?.gr, r.cl?.nb, r.cl?.bt, d?.fl.gr, d?.cl.gr, d?.fl.auto.nb, d?.cl.auto.nb, d?.fl.bt, d?.cl.bt, (d?.walls || []).map((w) => w.gr + !!w.sl).join()];
+      return [grLvl(meta()), JSON.stringify(meta().bt || {}), meta().north, ghostOn, st.bg?.kind, tool];
+    };
+    const pkey = () => [tool, sel?.kind, sel?.room, sel?.i, sel?.open, sel && room(sel.room) ? room(sel.room).pts.length : '', st.rooms.length, st.opens.length, draft.length, cal.length, !!st.bg, arOk, JSON.stringify(selSig()), eaItems('aw').length + eaItems('fen').length + eaItems('iw').length + S.ea.size].join('|');
     function renderPanel() {
       const k = pkey(), o = panelHTML();
       if (k === pk) {
@@ -12112,12 +12334,12 @@ const GR = (() => {
       side.innerHTML = o;
     }
     function syncTools() {
-      for (const [k, b] of Object.entries(tb)) b.classList.toggle('on', k === tool || (k === 'cal' && tool === 'bgmove'));
+      for (const [k, b] of Object.entries(tb)) b.classList.toggle('on', k === tool || (k === 'cal' && tool === 'bgmove') || (k === 'sel' && tool === 'allmove'));
       tb.cal.style.display = st.bg ? '' : 'none';
       undoB.disabled = !undoS.length; redoB.disabled = !redoS.length;
-      svg.classList.toggle('cross', tool !== 'sel' && tool !== 'bgmove');
+      svg.classList.toggle('cross', tool !== 'sel' && tool !== 'bgmove' && tool !== 'allmove');
     }
-    function renderAll() { draw(); renderPanel(); syncTools(); }
+    function renderAll() { derive(); draw(); renderPanel(); syncTools(); }
 
     // ----- state, undo, save -----
     const snap = () => JSON.stringify({ rooms: st.rooms, opens: st.opens, bg: st.bg });
@@ -12133,8 +12355,25 @@ const GR = (() => {
       if ((sel.kind === 'wall' || sel.kind === 'corner') && sel.i >= r.pts.length) sel = { kind: 'room', room: r.id };
     }
     function commit() {
-      if (!ro) { savedAt = Date.now(); patchDoc(docPath(id), { rooms: st.rooms, opens: st.opens, bg: st.bg, updatedAt: savedAt }); }
+      for (const r of st.rooms) if (r.pts?.length) wa(r, 0);
+      if (!ro) { savedAt = Date.now(); patchDoc(docPath(id), { rooms: st.rooms, opens: st.opens, bg: st.bg, updatedAt: savedAt }); grSyncSoon([id]); }
       renderAll();
+    }
+    // settings of the floor plan itself (storey, standard components, north)
+    function setMeta(patch, all) {
+      if (ro) return;
+      savedAt = Date.now();
+      patchDoc(docPath(id), { ...patch, updatedAt: savedAt });
+      grSyncSoon(all ? null : [id]);
+      renderAll();
+    }
+    // to the heat load: the room (or the list)
+    function toHl(roomId) {
+      grSyncHl([id]);
+      App.hlView = 'list';
+      lsSetSafe('begehung.hlView.' + S.pid, 'list');
+      App.hlRoom = roomId && hlRoomById(roomId) ? roomId : null;
+      showTab('hl');
     }
     App.cleanup.push(onData((k) => {
       if (!k.has('gr') && !k.has('plans')) return;
@@ -12221,7 +12460,7 @@ const GR = (() => {
     }
     function newRoom(pts, name) {
       pushUndo();
-      const r = { id: uid('r'), name: name || 'Raum ' + (st.rooms.length + 1), h: defH(), pts: pts.map((p) => ({ x: r6(p.x), y: r6(p.y) })) };
+      const r = { id: uid('r'), name: name || 'Raum ' + (st.rooms.length + 1), h: defH(), pts: pts.map((p) => ({ x: r6(p.x), y: r6(p.y) })), walls: pts.map(() => ({ id: uid('w') })) };
       st.rooms.push(r);
       draft = []; hover = null; sel = { kind: 'room', room: r.id }; tool = 'sel';
       commit();
@@ -12258,9 +12497,9 @@ const GR = (() => {
       const r = room(sel.room);
       if (sel.kind === 'open') { const q = opening(sel.open); if (!q) return; pushUndo(); st.opens = st.opens.filter((x) => x !== q); sel = { kind: 'wall', room: q.room, i: q.wall }; commit(); return; }
       if (!r) return;
-      if (sel.kind === 'corner') { if (r.pts.length <= 3) { toast('Ein Raum braucht mindestens 3 Ecken.'); return; } pushUndo(); const i = sel.i; remap(r, () => r.pts.splice(i, 1)); sel = { kind: 'room', room: r.id }; commit(); return; }
+      if (sel.kind === 'corner') { if (r.pts.length <= 3) { toast('Ein Raum braucht mindestens 3 Ecken.'); return; } pushUndo(); const i = sel.i; wa(r, 0); remap(r, () => { r.pts.splice(i, 1); r.walls.splice(i, 1); }); sel = { kind: 'room', room: r.id }; commit(); return; }
       if (sel.kind === 'wall') { toast('Wände gehören zum Raum – Ecke oder Raum löschen.'); return; }
-      pushUndo(); st.rooms = st.rooms.filter((x) => x !== r); st.opens = st.opens.filter((x) => x.room !== r.id); sel = null; commit();
+      pushUndo(); st.rooms = st.rooms.filter((x) => x !== r); st.opens = st.opens.filter((x) => x.room !== r.id); sel = null; commit(); grDropHl([r.id]);
       toast('Raum gelöscht · Rückgängig möglich');
     }
     async function measure() {
@@ -12269,15 +12508,28 @@ const GR = (() => {
       if (!p3 || p3.length < 3) return;
       const raw = arToPlan(p3), rect = rectify(raw), c = viewCenter();
       const place = (pts) => { const bb = pts.reduce((b, p) => ({ x0: Math.min(b.x0, p.x), y0: Math.min(b.y0, p.y), x1: Math.max(b.x1, p.x), y1: Math.max(b.y1, p.y) }), { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity }); return pts.map((p) => ({ x: p.x - (bb.x0 + bb.x1) / 2 + c.x, y: p.y - (bb.y0 + bb.y1) / 2 + c.y })); };
-      const take = (pts) => { const r = newRoom(place(pts)); fitIfNeeded(r); toast(`${r.name}: ${f2(areaOf(r.pts))} m² aus der Kamera-Messung – Namen eintragen`, 'ok', 5000); };
-      if (!rect) { take(raw); return; }
+      // the largest error of the camera is the scale: one wall measured with the laser corrects the whole room
+      const refIn = h('input', { type: 'text', inputmode: 'decimal', placeholder: 'optional' });
+      const scaled = (pts) => { const v = num(refIn.value), L = vl(vs(pts[1], pts[0])); return v > 0 && L > 0 ? pts.map((q) => vm(q, v / L)) : pts; };
+      const take = (pts) => {
+        const v = num(refIn.value);
+        if (refIn.value.trim() && !(v > 0)) { toast('Kontrollmaß als Zahl in Metern eingeben.'); return false; }
+        const r = newRoom(place(scaled(pts)));
+        fitIfNeeded(r);
+        toast(`${r.name}: ${f2(areaOf(r.pts))} m² aus der Kamera-Messung${v > 0 ? ', mit Kontrollmaß' : ''} – Namen eintragen`, 'ok', 5000);
+        return undefined;
+      };
+      const kv = [h('div', null, h('span', null, 'Wie gemessen'), h('b', null, f2(areaOf(raw)) + ' m²'))];
+      if (rect) kv.push(h('div', null, h('span', null, 'Rechtwinklig ausgeglichen'), h('b', null, f2(areaOf(rect)) + ' m²')));
       modal({
         title: 'Raum aus der Kamera-Messung',
         body: h('div', null,
-          h('div', null, `${raw.length} Ecken gemessen. Die Wände stehen fast rechtwinklig zueinander.`),
-          h('div', { class: 'gr-kv' }, h('div', null, h('span', null, 'Wie gemessen'), h('b', null, f2(areaOf(raw)) + ' m²')), h('div', null, h('span', null, 'Rechtwinklig ausgeglichen'), h('b', null, f2(areaOf(rect)) + ' m²'))),
-          h('div', { class: 'small muted' }, 'Beim Ausgleich werden die Winkel auf 90° gesetzt und gegenüberliegende Wände auf ihren Mittelwert gebracht. Längen kannst du danach noch mit dem Laser korrigieren.')),
-        actions: [{ label: 'Wie gemessen', onClick: (close) => { close(); take(raw); return false; } }, { label: 'Rechtwinklig übernehmen', primary: true, onClick: () => take(rect) }],
+          h('div', null, `${raw.length} Ecken, erste Wand ${f2(vl(vs(raw[1], raw[0])))} m.` + (rect ? ' Die Wände stehen fast rechtwinklig zueinander.' : '')),
+          h('div', { class: 'gr-kv' }, ...kv),
+          h('label', { class: 'fld' }, 'Kontrollmaß der ersten Wand mit dem Laser (m)', refIn),
+          h('div', { class: 'small muted', style: { marginTop: '6px' } }, 'Die erste Wand liegt zwischen den ersten beiden Ecken. Mit ihrem Lasermaß wird der ganze Raum im richtigen Maßstab übernommen – das gleicht den größten Fehler der Kamera aus.' + (rect ? ' Beim Ausgleich werden die Winkel auf 90° gesetzt und gegenüberliegende Wände auf ihren Mittelwert gebracht.' : ''))),
+        actions: rect ? [{ label: 'Wie gemessen', onClick: (close) => { if (take(raw) === false) return false; close(); return false; } }, { label: 'Rechtwinklig übernehmen', primary: true, onClick: () => take(rect) }]
+          : [{ label: 'Verwerfen' }, { label: 'Übernehmen', primary: true, onClick: () => take(raw) }],
       });
     }
     function fitIfNeeded(r) { const q = r.pts.map(Sx), W = svg.clientWidth, H = svg.clientHeight; if (q.some((p) => p.x < 0 || p.y < 0 || p.x > W || p.y > H)) fit(); }
@@ -12336,7 +12588,7 @@ const GR = (() => {
     // ----- pointer -----
     const loc = (e) => { const b = svg.getBoundingClientRect(); return { x: e.clientX - b.left, y: e.clientY - b.top }; };
     const two = () => { const [p, q] = [...ptrs.values()]; return { d: Math.hypot(p.x - q.x, p.y - q.y) || 1, m: { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 } }; };
-    const EDIT = ['corner', 'wall', 'room', 'open', 'bgmove'];
+    const EDIT = ['corner', 'wall', 'room', 'open', 'bgmove', 'allmove'];
     svg.addEventListener('pointerdown', (e) => {
       const P = loc(e);
       try { svg.setPointerCapture(e.pointerId); } catch { /* ignore */ }
@@ -12350,6 +12602,7 @@ const GR = (() => {
       if (tool === 'door' || tool === 'win') { act = { type: 'tapOpen', ...base }; return; }
       if (tool === 'cal') { act = { type: 'tapCal', ...base }; return; }
       if (tool === 'bgmove' && st.bg) { act = { type: 'bgmove', ...base, bx: st.bg.x, by: st.bg.y }; return; }
+      if (tool === 'allmove') { act = { type: 'allmove', ...base, orig: st.rooms.map((r) => r.pts.map((q) => ({ ...q }))), bx: st.bg?.x, by: st.bg?.y }; return; }
       const hit = ro ? null : hitTest(P, tol), ss = sel, same = hit && ss && hit.room === ss.room && ss.kind !== 'open';
       let type = 'pan';
       if (hit) {
@@ -12379,6 +12632,12 @@ const GR = (() => {
       else if (act.type === 'room') moveRoom(w);
       else if (act.type === 'open') moveOpen(w);
       else if (act.type === 'bgmove') { const d = vs(w, act.w0); st.bg.x = r6(act.bx + d.x); st.bg.y = r6(act.by + d.y); }
+      else if (act.type === 'allmove') {
+        let d = vs(w, act.w0);
+        if (snapOn) d = { x: Math.round(d.x / G) * G, y: Math.round(d.y / G) * G };
+        st.rooms.forEach((r, k) => { r.pts = act.orig[k].map((q) => ({ x: r6(q.x + d.x), y: r6(q.y + d.y) })); });
+        if (st.bg) { st.bg.x = r6(act.bx + d.x); st.bg.y = r6(act.by + d.y); }
+      }
       else { view.tx = act.v0.tx + (P.x - act.x0); view.ty = act.v0.ty + (P.y - act.y0); }
       draw();
     });
@@ -12423,7 +12682,7 @@ const GR = (() => {
       if (ro && t !== 'sel') return;
       if (tool === 'room' && t !== 'room' && draft.length) { draft = []; toast('Unfertiger Raum verworfen.'); }
       tool = t; hover = null; cal = [];
-      if (t === 'room' || t === 'cal' || t === 'bgmove') sel = null;
+      if (t === 'room' || t === 'cal' || t === 'bgmove' || t === 'allmove') sel = null;
       if ((t === 'door' || t === 'win') && sel?.kind === 'corner') sel = { kind: 'room', room: sel.room };
       side.classList.remove('min');
       renderAll();
@@ -12497,6 +12756,14 @@ const GR = (() => {
         case 'tool-cal': setTool('cal'); return;
         case 'tool-sel': setTool('sel'); return;
         case 'tool-bgmove': setTool(tool === 'bgmove' ? 'sel' : 'bgmove'); return;
+        case 'tool-allmove': setTool(tool === 'allmove' ? 'sel' : 'allmove'); return;
+        case 'selwall': if (r) sel = { kind: 'wall', room: r.id, i: +b.dataset.i }; break;
+        case 'tohl': toHl(r?.id); return;
+        case 'btedit': if (eaDoc(b.dataset.id)) eaItemDialog(b.dataset.id, { hl: true }); return;
+        case 'northplan': { const pn = st.bg?.kind === 'plan' ? geoPlanNorth(geoPageMeta(st.bg.planId, st.bg.page)) : null; if (pn != null) setMeta({ north: pn }); return; }
+        case 'niadd': if (r && sel.kind === 'wall') { pushUndo(); const w = wa(r, sel.i); w.ni = [...(w.ni || []), { id: uid('n'), w: '', h: '', n: '1', u: '', uq: '' }]; commit(); } return;
+        case 'nidel': if (r && sel.kind === 'wall') { pushUndo(); const w = wa(r, sel.i); w.ni = (w.ni || []).filter((x, k) => k !== +b.dataset.k); commit(); } return;
+        case 'niu': if (r && sel.kind === 'wall') { const d = der.get(r.id)?.walls[sel.i], u = eaNum(eaDoc(d?.bt)?.f?.u), w = wa(r, sel.i), x = (w.ni || [])[+b.dataset.k]; if (u && x) { pushUndo(); x.u = geoFix(2 * u, 2); x.uq = 'P'; commit(); toast('U-Wert der Nische übernommen (Datenaufnahmeregeln Nr. 3.2).', 'ok'); } } return;
         case 'cam': measure(); return;
         case 'selroom': sel = { kind: 'room', room: b.dataset.id }; break;
         case 'selopen': sel = { kind: 'open', room: sel.room, open: b.dataset.id }; break;
@@ -12505,7 +12772,7 @@ const GR = (() => {
         case 'dup': {
           if (!r) return;
           pushUndo();
-          const n = { id: uid('r'), name: r.name + ' (Kopie)', h: r.h, pts: r.pts.map((p) => ({ x: r6(p.x + 0.5), y: r6(p.y + 0.5) })) };
+          const n = { ...clone(r), id: uid('r'), name: r.name + ' (Kopie)', nr: '', pts: r.pts.map((p) => ({ x: r6(p.x + 0.5), y: r6(p.y + 0.5) })), walls: (r.walls || []).map((w) => ({ ...clone(w), id: uid('w'), ni: (w.ni || []).map((x) => ({ ...x, id: uid('n') })) })) };
           st.rooms.push(n);
           st.opens.filter((x) => x.room === r.id).forEach((x) => st.opens.push({ ...x, id: uid('o'), room: n.id }));
           sel = { kind: 'room', room: n.id }; commit(); toast('Raum dupliziert – zum Platzieren ziehen'); return;
@@ -12516,7 +12783,8 @@ const GR = (() => {
           if (!r) return;
           pushUndo();
           const i = sel.i;
-          remap(r, () => { const g = wallOf(r, i); r.pts.splice(i + 1, 0, { x: r6((g.a.x + g.b.x) / 2), y: r6((g.a.y + g.b.y) / 2) }); });
+          wa(r, i);
+          remap(r, () => { const g = wallOf(r, i); r.pts.splice(i + 1, 0, { x: r6((g.a.x + g.b.x) / 2), y: r6((g.a.y + g.b.y) / 2) }); r.walls.splice(i + 1, 0, { ...clone(r.walls[i]), id: uid('w'), ni: [] }); });
           sel = { kind: 'corner', room: r.id, i: i + 1 }; commit(); toast('Neue Ecke in der Wandmitte – zum Formen ziehen'); return;
         }
         case 'otype': if (q && q.type !== b.dataset.v) { pushUndo(); q.type = b.dataset.v; q.h = lastDim[q.type].h; q.bh = lastDim[q.type].bh; commit(); } return;
@@ -12536,12 +12804,19 @@ const GR = (() => {
         case 'floor-edit': floorDialog(meta()); return;
         case 'floor-dup': {
           const g = meta(), nid = uid('gr');
-          saveDoc(docPath(nid), { name: (g.name || 'Grundriss') + ' (Kopie)', teil: g.teil || '', h: g.h || 2.5, rooms: clone(st.rooms), opens: clone(st.opens), bg: clone(st.bg), order: floors().length, createdAt: Date.now(), updatedAt: Date.now() });
+          // a copy gets new ids for rooms, walls and openings (the heat load keys its rooms by them)
+          const rid = new Map(st.rooms.map((x) => [x.id, uid('r')]));
+          const rooms = clone(st.rooms).map((x) => ({ ...x, id: rid.get(x.id), walls: (x.walls || []).map((w) => ({ ...w, id: uid('w'), ni: (w.ni || []).map((y) => ({ ...y, id: uid('n') })) })), fl: x.fl?.gr === 'raum' ? { ...x.fl, gr: '', nb: '' } : x.fl, cl: x.cl?.gr === 'raum' ? { ...x.cl, gr: '', nb: '' } : x.cl }));
+          for (const x of rooms) for (const w of x.walls) if (w.nb) w.nb = rid.get(w.nb) || '';
+          const opens = clone(st.opens).map((o) => ({ ...o, id: uid('o'), room: rid.get(o.room) }));
+          saveDoc(docPath(nid), { name: (g.name || 'Grundriss') + ' (Kopie)', teil: g.teil || '', h: g.h || 2.5, lvl: Math.min(8, grLvl(g) + 1), bt: clone(g.bt || {}), north: g.north ?? null, rooms, opens, bg: clone(st.bg), order: floors().length, createdAt: Date.now(), updatedAt: Date.now() });
+          grSyncSoon([nid]);
           lsSetSafe(lsKey(), nid); toast('Grundriss dupliziert.', 'ok'); setTimeout(() => showTab('gr'), 30); return;
         }
         case 'floor-del': {
           if (!(await confirmBox(`„${floorLabel(meta())}“ löschen?`, 'Der Grundriss mit allen Räumen, Türen und Fenstern wird gelöscht. Pläne und Räume der anderen Reiter bleiben unberührt.', 'Löschen', true))) return;
-          removeDoc(docPath(id)); lsSetSafe(lsKey(), null); setTimeout(() => showTab('gr'), 30); return;
+          grDropHl(st.rooms.map((x) => x.id));
+          removeDoc(docPath(id)); lsSetSafe(lsKey(), null); grSyncSoon(null); setTimeout(() => showTab('gr'), 30); return;
         }
         default: return;
       }
@@ -12551,6 +12826,58 @@ const GR = (() => {
     side.addEventListener('change', (e) => {
       const t = e.target, fid = t.id, r = sel && room(sel.room), q = sel?.kind === 'open' && opening(sel.open);
       if (fid === 'gr-snap') { snapOn = t.checked; lsSetSafe('begehung.gr.snap', snapOn ? null : '0'); return; }
+      if (fid === 'gr-ghost') { ghostOn = t.checked; lsSetSafe('begehung.gr.ghost', ghostOn ? null : '0'); draw(); return; }
+      if (fid === 'gr-lvl') { setMeta({ lvl: +t.value }, true); return; }
+      if (fid === 'gr-north') { const s0 = t.value.trim(), dg = num(s0); if (!s0) setMeta({ north: null }); else if (Number.isFinite(dg)) setMeta({ north: geoNormDeg(90 - dg) }); else { toast('Bitte eine Zahl in Grad eingeben.'); renderPanel(); } return; }
+      // component selects ("+ neu" creates one in the catalogue and opens it)
+      if (t.tagName === 'SELECT' && /^gr-(dbt-|wbt|sbt|fbt|cbt|obt)/.test(fid)) {
+        let v = t.value;
+        if (v.startsWith('new:')) {
+          const nid = eaAddItem(v.slice(4), { ausf: 'baujahrestypisch' }, { src: 'hl' });
+          if (!nid) { renderPanel(); return; }
+          v = nid;
+          setTimeout(() => eaItemDialog(nid, { hl: true, note: `${eaLabel(eaDoc(nid))} ist angelegt. Trage Aufbau, Dämmung und U-Wert ein – das Bauteil steht danach auch für andere Flächen zur Auswahl.` }), 50);
+        }
+        if (fid.startsWith('gr-dbt-')) { setMeta({ bt: { ...(meta().bt || {}), [fid.slice(7)]: v } }); return; }
+        pushUndo();
+        if (fid === 'gr-wbt' && r) wa(r, sel.i).bt = v;
+        else if (fid === 'gr-sbt' && r && wa(r, sel.i).sl) wa(r, sel.i).sl.bt = v;
+        else if (fid === 'gr-fbt' && r) r.fl = { ...(r.fl || {}), bt: v };
+        else if (fid === 'gr-cbt' && r) r.cl = { ...(r.cl || {}), bt: v };
+        else if (fid === 'gr-obt' && q) q.bt = v;
+        commit(); return;
+      }
+      // boundaries and neighbour rooms (empty = automatic)
+      if (r && /^gr-[wfc](gr|nb)$/.test(fid)) {
+        const k = fid[3], f = fid.slice(4);
+        pushUndo();
+        const x = k === 'w' ? wa(r, sel.i) : (r[k === 'f' ? 'fl' : 'cl'] = { ...(r[k === 'f' ? 'fl' : 'cl'] || {}) });
+        if (f === 'gr') { x.gr = t.value; if (t.value !== 'raum') x.nb = ''; } else { x.nb = t.value; if (t.value) x.gr = 'raum'; }
+        commit(); return;
+      }
+      if (r && /^gr-[wfcs]tn$/.test(fid)) {
+        const k = fid[3], s0 = t.value.trim();
+        if (s0 && !Number.isFinite(num(s0))) { toast('Bitte eine Temperatur in °C eingeben.'); renderPanel(); return; }
+        pushUndo();
+        if (k === 'w') wa(r, sel.i).tn = s0; else if (k === 's') { const w = wa(r, sel.i); if (w.sl) w.sl.tn = s0; } else { const key = k === 'f' ? 'fl' : 'cl'; r[key] = { ...(r[key] || {}), tn: s0 }; }
+        commit(); return;
+      }
+      if (r && fid === 'gr-wsl') { pushUndo(); const w = wa(r, sel.i); w.sl = t.checked ? { kh: '', deg: '', bt: '', gr: '', tn: '' } : null; commit(); return; }
+      if (r && fid === 'gr-sgr') { const w = wa(r, sel.i); if (w.sl) { pushUndo(); w.sl.gr = t.value; commit(); } return; }
+      if (r && (fid === 'gr-skh' || fid === 'gr-sdeg')) {
+        const w = wa(r, sel.i), s0 = t.value.trim(), v0 = num(s0);
+        if (!w.sl) return;
+        if (s0 && !(v0 >= 0 && (fid === 'gr-skh' ? v0 < 20 : v0 < 90))) { toast('Bitte eine gültige Zahl eingeben.'); renderPanel(); return; }
+        pushUndo(); w.sl[fid === 'gr-skh' ? 'kh' : 'deg'] = s0 ? v0 : ''; commit(); return;
+      }
+      const nm = /^gr-ni-(\d+)-([whnu])$/.exec(fid);
+      if (r && nm) {
+        const w = wa(r, sel.i), x = (w.ni || [])[+nm[1]], s0 = t.value.trim().replace('.', ',');
+        if (!x) return;
+        if (s0 && !(num(s0) > 0)) { toast('Bitte eine gültige Zahl eingeben.'); renderPanel(); return; }
+        pushUndo(); x[nm[2]] = s0; if (nm[2] === 'u') x.uq = ''; commit(); return;
+      }
+      if (fid === 'gr-rnr' && r) { const v0 = t.value.trim().slice(0, 20); if (v0 !== (r.nr || '')) { pushUndo(); r.nr = v0; commit(); } return; }
       if (fid === 'gr-bgop') { if (st.bg) commit(); return; }
       if (['gr-dlen', 'gr-rw', 'gr-rd', 'gr-cald'].includes(fid)) return;
       if (fid === 'gr-rn' && r) { const v = t.value.trim().slice(0, 80); if (v && v !== r.name) { pushUndo(); r.name = v; commit(); } return; }
@@ -12590,7 +12917,8 @@ const GR = (() => {
     };
     document.addEventListener('keydown', onKey);
     App.cleanup.push(() => document.removeEventListener('keydown', onKey));
-    const rob = new ResizeObserver(() => { if (needFit && svg.clientWidth) { needFit = false; fit(); } else draw(); });
+    // first view: everything, or the room the heat load asked for
+    const rob = new ResizeObserver(() => { if (needFit && svg.clientWidth) { needFit = false; fit(); if (focusRoom && room(focusRoom)) { const c = Sx(labelAt(room(focusRoom).pts)); view.tx += svg.clientWidth / 2 - c.x; view.ty += svg.clientHeight / 2 - c.y; draw(); } } else draw(); });
     rob.observe(svg);
     App.cleanup.push(() => rob.disconnect());
     arCheck().then((v) => { if (!svg.isConnected) return; camB.style.display = v && !ro ? '' : 'none'; renderPanel(); });
@@ -12714,6 +13042,194 @@ const GR = (() => {
 function renderGrTab(main) { GR.render(main); }
 
 // ======================================================================
+// Grundriss → Heizlast (user's request of 13.12.2026): the heat load takes its rooms only from the
+// floor plans of the Grundriss tab – plans, inspection rooms and the energy certificate are not read.
+// Every room of a floor plan is a heat-load room with the same id ('room-' + id in collection hl).
+// Walls, windows and doors, heights, slopes, niches and components are entered in the Grundriss;
+// where a wall borders another room of the same storey and which room lies below/above (storeys
+// stacked by their level `lvl`) is found automatically and can be changed per wall, floor and ceiling.
+// From that the room model of the heat load (f.geo, format of 06g) is generated, so the surfaces,
+// the estimate, the report and the IFC export work as before.
+// Floor plan additions (all optional): doc.lvl (storey level, 0 = ground floor), doc.north (direction
+// of north, maths angle as in 06g), doc.bt (standard components per kind), room.nr, room.walls[i]
+// ({id, gr, nb, tn, bt, sl:{kh,deg,bt,gr,tn}, ni:[…]} for the wall from pts[i] to pts[i+1]),
+// room.fl / room.cl (floor / ceiling: {gr, nb, tn, bt}), opening.bt. Empty gr/bt = automatic.
+// ======================================================================
+const GR_LVL = [[-2, '2. Untergeschoss'], [-1, 'Keller / Untergeschoss'], [0, 'Erdgeschoss'], [1, '1. Obergeschoss'], [2, '2. Obergeschoss'], [3, '3. Obergeschoss'], [4, '4. Obergeschoss'], [5, '5. Obergeschoss'], [6, '6. Obergeschoss'], [7, '7. Obergeschoss'], [8, '8. Obergeschoss']];
+// standard components of a storey: key, label, kinds that may be chosen
+const GR_BT = [['aw', 'Außenwand', ['aw', 'kw']], ['iw', 'Innenwand', ['iw']], ['fen', 'Fenster', ['fen']], ['tuer', 'Außentür', ['tuer']], ['it', 'Innentür', ['it']],
+  ['boden', 'Boden ohne Raum darunter', ['boden', 'gd']], ['gd', 'Decke zwischen Geschossen', ['gd']], ['dach', 'Decke oder Dach ohne Raum darüber', ['dach', 'gd']]];
+const GR_COLD = ['raum', 'unbeheizt', 'ne', 'nachbargeb'];
+const grLvl = (g) => (Number.isFinite(+g?.lvl) && g?.lvl !== '' && g?.lvl != null ? Math.round(+g.lvl) : 0);
+const grLvlLabel = (v) => (GR_LVL.find(([k]) => k === v) || [v, v + '. Geschoss'])[1];
+function grFloors() {
+  return [...S.gr.values()].sort((a, b) => grLvl(a) - grLvl(b) || (a.order ?? 0) - (b.order ?? 0) || (a.createdAt || 0) - (b.createdAt || 0));
+}
+const grArea = (p) => { let a = 0; for (let i = 0; i < p.length; i++) { const q = p[i], r = p[(i + 1) % p.length]; a += q.x * r.y - r.x * q.y; } return Math.abs(a / 2); };
+function grInPoly(x, y, p) { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { const a = p[i], b = p[j]; if ((a.y > y) !== (b.y > y) && x < ((b.x - a.x) * (y - a.y)) / (b.y - a.y) + a.x) c = !c; } return c; }
+// rooms of the heat load: one per room of a floor plan, shaped like rooms of the inspection
+function hlRooms() {
+  const out = [];
+  for (const g of grFloors()) {
+    const list = (g.rooms || []).map((r, i) => ({ r, i })).sort((a, b) => (a.r.nr || b.r.nr ? natCmp(a.r.nr || '~', b.r.nr || '~') : 0) || a.i - b.i);
+    for (const { r } of list) {
+      const A = r.pts?.length >= 3 ? grArea(r.pts) : 0;
+      out.push({ id: r.id, raumnr: r.nr || '', raumname: r.name || '', gebaeudeteil: g.teil || '', stockwerk: g.name || '', flaeche: A ? eaFmt(A) : '', floorId: g.id, planId: null, page: 0, gr: true });
+    }
+  }
+  return out;
+}
+const hlRoomById = (id) => (id ? hlRooms().find((r) => r.id === id) || null : null);
+// floor plan and room of a heat-load room
+function grFind(roomId) {
+  for (const g of S.gr.values()) { const r = (g.rooms || []).find((x) => x.id === roomId); if (r) return { g, r }; }
+  return null;
+}
+// open the Grundriss tab at a room (optionally a wall)
+function grOpenRoom(roomId, wall) {
+  const f = grFind(roomId);
+  if (!f) { showTab('gr'); return; }
+  lsSetSafe('begehung.gr.' + S.pid, f.g.id);
+  App.grSel = wall != null && wall >= 0 ? { kind: 'wall', room: roomId, i: wall } : { kind: 'room', room: roomId };
+  showTab('gr');
+}
+// length along which two walls lie against each other (parallel, at most 0.6 m apart), m
+function grOverlapLen(a, b, c, d) {
+  const L1 = Math.hypot(b.x - a.x, b.y - a.y), L2 = Math.hypot(d.x - c.x, d.y - c.y);
+  if (L1 < 0.2 || L2 < 0.2) return 0;
+  const u = { x: (b.x - a.x) / L1, y: (b.y - a.y) / L1 }, v = { x: (d.x - c.x) / L2, y: (d.y - c.y) / L2 };
+  if (Math.abs(u.x * v.y - u.y * v.x) > Math.sin((5 * Math.PI) / 180)) return 0;
+  const off = (P) => Math.abs((P.x - a.x) * u.y - (P.y - a.y) * u.x);
+  if (Math.max(off(c), off(d)) > 0.6) return 0;
+  const tC = (c.x - a.x) * u.x + (c.y - a.y) * u.y, tD = (d.x - a.x) * u.x + (d.y - a.y) * u.y;
+  const o = Math.min(L1, Math.max(tC, tD)) - Math.max(0, Math.min(tC, tD));
+  return o >= 0.2 ? o : 0;
+}
+// area where two outlines overlap (seen from above), sampled on a fine grid, m²
+function grOverlapArea(P, Q) {
+  const bx = (p) => ({ x0: Math.min(...p.map((q) => q.x)), x1: Math.max(...p.map((q) => q.x)), y0: Math.min(...p.map((q) => q.y)), y1: Math.max(...p.map((q) => q.y)) });
+  const a = bx(P), b = bx(Q), x0 = Math.max(a.x0, b.x0), x1 = Math.min(a.x1, b.x1), y0 = Math.max(a.y0, b.y0), y1 = Math.min(a.y1, b.y1);
+  if (x1 - x0 < 0.05 || y1 - y0 < 0.05) return 0;
+  const st = clamp(Math.sqrt((x1 - x0) * (y1 - y0)) / 40, 0.04, 0.25);
+  let n = 0;
+  for (let x = x0 + st / 2; x < x1; x += st) for (let y = y0 + st / 2; y < y1; y += st) if (grInPoly(x, y, P) && grInPoly(x, y, Q)) n++;
+  return n * st * st;
+}
+// boundary that a component implies when nothing borders (from its "Lage" in the catalogue)
+function grGrenztOf(btId, kind) {
+  const it = eaDoc(btId);
+  const g = hlDefaultGrenzt({ kind: it?.kind || kind, f: it?.f || {} });
+  return g === 'raum' ? 'unbeheizt' : g || 'aussen';
+}
+// everything derived for the rooms of one storey: per wall, floor, ceiling and opening
+// floor: { id, lvl, bt, rooms, opens } – the editor passes its working copy; o.vert false: walls only (fast)
+function grDerive(floor, o = {}) {
+  const D = floor.bt || {};
+  const lvl = grLvl(floor);
+  const all = grFloors().map((g) => (g.id === floor.id ? floor : g));
+  const same = all.filter((g) => grLvl(g) === lvl).flatMap((g) => g.rooms || []);
+  const below = all.filter((g) => grLvl(g) === lvl - 1).flatMap((g) => g.rooms || []);
+  const above = all.filter((g) => grLvl(g) === lvl + 1).flatMap((g) => g.rooms || []);
+  const out = new Map();
+  const vert = (r, list, kindNone, keyNone) => {
+    let best = null;
+    const A = grArea(r.pts);
+    for (const o of list) { if (!(o.pts?.length >= 3)) continue; const x = grOverlapArea(r.pts, o.pts); if (x > (best?.a || 0)) best = { id: o.id, a: x }; }
+    return best && best.a >= 0.3 * A ? { gr: 'raum', nb: best.id, part: best.a / A } : { gr: grGrenztOf(D[keyNone], kindNone), nb: '', part: 0 };
+  };
+  for (const r of floor.rooms || []) {
+    if (!(r.pts?.length >= 3)) continue;
+    const n = r.pts.length;
+    const walls = r.pts.map((p, i) => {
+      const a = p, b = r.pts[(i + 1) % n], L = Math.hypot(b.x - a.x, b.y - a.y), wa = r.walls?.[i] || {};
+      let best = null;
+      for (const o of same) {
+        if (o.id === r.id || !(o.pts?.length >= 3)) continue;
+        let len = 0;
+        for (let j = 0; j < o.pts.length; j++) len += grOverlapLen(a, b, o.pts[j], o.pts[(j + 1) % o.pts.length]);
+        if (len > (best?.len || 0)) best = { id: o.id, len };
+      }
+      const auto = best ? { gr: 'raum', nb: best.id } : { gr: grGrenztOf(D.aw, 'aw'), nb: '' };
+      const gr = wa.gr || auto.gr;
+      const nb = gr === 'raum' ? (wa.gr === 'raum' && wa.nb ? wa.nb : best?.id || wa.nb || '') : '';
+      const bt = wa.bt || (GR_COLD.includes(gr) ? D.iw : D.aw) || '';
+      const sl = wa.sl ? { kh: wa.sl.kh ?? '', deg: wa.sl.deg ?? '', bt: wa.sl.bt || D.dach || '', gr: wa.sl.gr || grGrenztOf(wa.sl.bt || D.dach, 'dach'), tn: wa.sl.tn || '' } : null;
+      return { id: wa.id || r.id + ':w' + i, gr, nb, tn: wa.tn || '', bt, auto, part: best ? Math.min(1, best.len / L) : 0, L, sl, ni: wa.ni || [] };
+    });
+    const none = (k) => ({ gr: grGrenztOf(D[k], k), nb: '', part: 0 });
+    const fA = o.vert === false ? none('boden') : vert(r, below, 'boden', 'boden'), cA = o.vert === false ? none('dach') : vert(r, above, 'dach', 'dach');
+    const side = (x, auto, btRoom, btNone) => {
+      const gr = x?.gr || auto.gr;
+      const nb = gr === 'raum' ? (x?.gr === 'raum' && x?.nb ? x.nb : auto.nb || x?.nb || '') : '';
+      return { gr, nb, tn: x?.tn || '', bt: x?.bt || (gr === 'raum' ? btRoom : btNone) || '', auto, part: auto.part };
+    };
+    const ops = new Map();
+    for (const o of floor.opens || []) {
+      if (o.room !== r.id) continue;
+      const w = walls[o.wall];
+      ops.set(o.id, o.bt || (o.type === 'win' ? D.fen : w && GR_COLD.includes(w.gr) ? D.it : D.tuer) || '');
+    }
+    out.set(r.id, { walls, fl: side(r.fl, fA, D.gd, D.boden), cl: side(r.cl, cA, D.gd, D.dach), ops });
+  }
+  return out;
+}
+// the room model (06g) of one room of a floor plan
+function grGeo(floor, r, d) {
+  const n = r.pts.length, p0 = r.pts[0];
+  let sa = 0;
+  for (let i = 0; i < n; i++) { const q = r.pts[i], s = r.pts[(i + 1) % n]; sa += q.x * s.y - s.x * q.y; }
+  const ccw = sa < 0; // y downwards on screen → counter-clockwise in the model (y up)
+  const f3 = (v) => geoFix(Math.round(v * 1000) / 1000, 3);
+  const walls = r.pts.map((p, i) => {
+    const q = r.pts[(i + 1) % n], dx = q.x - p.x, dy = q.y - p.y, L = Math.hypot(dx, dy), w = d.walls[i];
+    const ops = (floor.opens || []).filter((o) => o.room === r.id && o.wall === i).map((o) => {
+      const ow = Math.min(o.w, L), off = Math.max(ow / 2, Math.min(L - ow / 2, o.off));
+      const x0 = ccw ? off - ow / 2 : L - (off + ow / 2);
+      return { id: o.id, bt: d.ops.get(o.id) || '', w: f3(o.w), h: f3(o.h), n: '1', z: '', brh: o.type === 'win' ? f3(o.bh || 0) : '', xs: [f3(Math.max(0, x0))] };
+    });
+    const kh = eaNum(w.sl?.kh), dg = eaNum(w.sl?.deg);
+    const sl = w.sl && kh != null && kh >= 0 && dg > 0 && dg < 90 ? { kh: f3(kh), mode: 'deg', deg: geoFix(dg, 1), t: '', bt: w.sl.bt, gr: w.sl.gr, nb: '', tn: w.sl.tn, ops: [] } : null;
+    return { id: w.id, len: f3(L), dir: geoNormDeg(Math.round((Math.atan2(-dy, dx) * 180 / Math.PI) * 1e6) / 1e6), bt: w.bt, gr: w.gr, nb: w.nb, tn: w.tn, sl, ops, ni: (w.ni || []).map(geoNi), zs: [] };
+  });
+  return geoNorm({ src: 'hand', h: f3(r.h || 2.5), top: 'flat', north: Number.isFinite(floor.north) ? floor.north : null,
+    pl: { planId: 'gr:' + floor.id, page: 0, u0: p0.x, v0: p0.y, k: 1 },
+    walls, floor: { bt: d.fl.bt, gr: d.fl.gr, nb: d.fl.nb, tn: d.fl.tn }, ceil: { bt: d.cl.bt, gr: d.cl.gr, nb: d.cl.nb, tn: d.cl.tn } });
+}
+// bring the room models of the heat load in line with the floor plans (only what changed is written)
+// only: ids of floor plans that changed – their storey and the storeys above and below are updated
+function grSyncHl(only) {
+  if (RT.canWrite === false) return 0;
+  const fl = grFloors();
+  const lv = only ? new Set(fl.filter((g) => only.includes(g.id)).flatMap((g) => [grLvl(g) - 1, grLvl(g), grLvl(g) + 1])) : null;
+  let n = 0;
+  for (const g of fl) {
+    if (lv && !lv.has(grLvl(g))) continue;
+    const d = grDerive(g);
+    for (const r of g.rooms || []) {
+      if (!(r.pts?.length >= 3) || !d.has(r.id)) continue;
+      const m = grGeo(g, r, d.get(r.id));
+      const cur = hlVals(hlRoomDocId(r.id)).geo;
+      if (cur && JSON.stringify(geoNorm(clone(cur))) === JSON.stringify(m)) continue;
+      geoSave(r.id, m);
+      n++;
+    }
+  }
+  return n;
+}
+// a room or a whole floor plan was removed: its generated surfaces go, the rest of its heat-load data stays
+function grDropHl(roomIds) {
+  if (RT.canWrite === false) return;
+  for (const id of roomIds) if (hlVals(hlRoomDocId(id)).geo) geoRemove(id);
+}
+let _grSyncT = 0, _grSyncIds = null;
+// after an edit: soon, once for all floor plans changed meanwhile (null = all)
+function grSyncSoon(only) {
+  _grSyncIds = only && _grSyncIds !== 'all' ? new Set([...(_grSyncIds || []), ...only]) : 'all';
+  clearTimeout(_grSyncT);
+  _grSyncT = setTimeout(() => { const ids = _grSyncIds; _grSyncIds = null; try { grSyncHl(ids === 'all' ? null : [...ids]); } catch (e) { console.error(e); } }, 350);
+}
+
+// ======================================================================
 // Rooms tab (list / Raumbuch)
 // ======================================================================
 function projectStats(rooms = [...S.rooms.values()]) {
@@ -12779,7 +13295,8 @@ function renderRoomsTab(main) {
       const nPh = photosForRoom(r.id).length;
       const vc = roomVisualClass(r);
       return h('tr', { class: 'click', onclick: () => {
-        if (!S.plans.has(r.planId)) { App.hlView = 'list'; App.hlRoom = r.id; showTab('hl'); return; }
+        // rooms without a plan: their data (the heat load takes its rooms from the Grundriss tab)
+        if (!S.plans.has(r.planId)) { roomDialog({ room: r, title: 'Raumdaten bearbeiten', onSave: (vals) => patchDoc(`projects/${S.pid}/rooms/${r.id}`, { ...vals, updatedAt: Date.now() }), onDelete: () => deleteRoomData(r) }); return; }
         App.plan.planId = r.planId; App.plan.page = r.page || 0; App.plan.pendingRoom = r.id; showTab('plan');
       } },
         h('td', null, h('span', { class: 'stdot', title: STATUS[r.status || 'offen']?.label, style: { background: `var(--${vc})` } })),
@@ -14814,7 +15331,7 @@ function buildHlReport(o, ver = reportVersion(!!o.draft)) {
     return list.length;
   };
   const g = hlVals('geb');
-  const rooms = roomsSorted();
+  const rooms = hlRooms();
   const rv = (r) => hlVals(hlRoomDocId(r.id));
   const fmt = (n, d = 2) => (n == null ? '–' : eaFmt(n, d));
   const objName = p.name || 'Objekt';
@@ -14830,7 +15347,7 @@ function buildHlReport(o, ver = reportVersion(!!o.draft)) {
   const heated = rooms.filter((r) => rv(r).beheizt === 'Ja');
   const area = (list) => list.reduce((s, r) => s + (eaNum(r.flaeche) || 0), 0);
   const nBt = HL_KAT.reduce((n, k) => n + eaItems(k).length, 0);
-  const nHf = hlItems('hf').filter((x) => S.rooms.has(x.room)).length;
+  const nHf = hlItems('hf').filter((x) => !!hlRoomById(x.room)).length;
   H1('Zusammenfassung');
   const boxes = [['Räume erfasst', `${done.length}/${rooms.length}`, null], ['beheizte Fläche', area(heated) ? eaFmt(area(heated)) + ' m²' : '–', null], ['Bauteile im Katalog', String(nBt), null], ['Heizflächen', String(nHf), null]];
   const tot = hlTotal();
@@ -14891,7 +15408,7 @@ function buildHlReport(o, ver = reportVersion(!!o.draft)) {
   // 5 surfaces per room
   const grenztText = (x) => {
     const gl = (HL_O.grenzt.find(([k]) => k === x.grenzt) || [])[1] || '–';
-    if (x.grenzt === 'raum') { const nr = S.rooms.get(x.nachbar); return nr ? `${gl}: ${roomTitle(nr)}` : gl; }
+    if (x.grenzt === 'raum') { const nr = hlRoomById(x.nachbar); return nr ? `${gl}: ${roomTitle(nr)}` : gl; }
     if (['unbeheizt', 'nachbargeb', 'ne'].includes(x.grenzt) && x.tn) return `${gl} (${x.tn} °C)`;
     return gl;
   };
@@ -14917,7 +15434,7 @@ function buildHlReport(o, ver = reportVersion(!!o.draft)) {
   }
   // 6 heating surfaces
   if (o.hf) {
-    const all = hlItems('hf').filter((x) => S.rooms.has(x.room));
+    const all = hlItems('hf').filter((x) => !!hlRoomById(x.room));
     if (all.length) {
       H1('Heizflächen im Bestand');
       const order = new Map(rooms.map((r, i) => [r.id, i]));
@@ -14926,10 +15443,10 @@ function buildHlReport(o, ver = reportVersion(!!o.draft)) {
         all.map((it) => {
           const f = it.f || {};
           const dims = hlIsArea(f) ? (f.flaeche ? f.flaeche + ' m²' + (f.va ? `, VA ${f.va} cm` : '') : '–') : [f.hoehe && f.laenge ? `${f.hoehe} × ${f.laenge} mm` : '', f.glieder ? f.glieder + ' Gl.' : ''].filter(Boolean).join(', ') || '–';
-          return [hlHfLabel(it), roomTitle(S.rooms.get(it.room)), [f.art, f.art === 'Plattenheizkörper' && f.typ ? 'Typ ' + f.typ : '', f.anschluss].filter(Boolean).join(', ') || '–', dims,
+          return [hlHfLabel(it), roomTitle(hlRoomById(it.room)), [f.art, f.art === 'Plattenheizkörper' && f.typ ? 'Typ ' + f.typ : '', f.anschluss].filter(Boolean).join(', ') || '–', dims,
             f.leistung ? f.leistung + (f.leistBei ? ` (${f.leistBei})` : '') : '–', [f.ventil, f.vorein ? 'VE ' + f.vorein : '', f.kopf === 'Ja' ? 'Thermostatkopf' : f.kopf === 'Nein' ? 'ohne Kopf' : '', f.rlv ? 'RLV ' + f.rlv : ''].filter(Boolean).join(', ') || '–', f.einbau || '–'];
         }), { size: 7.8 });
-      if (o.photos) for (const it of all) if (photosForRoom('hl:' + it.id).length) { H3(`${hlHfLabel(it)} – ${roomTitle(S.rooms.get(it.room))}`); photos('hl:' + it.id, hlHfLabel(it)); }
+      if (o.photos) for (const it of all) if (photosForRoom('hl:' + it.id).length) { H3(`${hlHfLabel(it)} – ${roomTitle(hlRoomById(it.room))}`); photos('hl:' + it.id, hlHfLabel(it)); }
     }
   }
   // 7 rough estimate (optional)
@@ -14992,7 +15509,7 @@ function renderHlReport(inner) {
   const persist = () => { Object.assign(o, { title: title.value.trim(), perRow: +perRow.value, quality: quality.value }); hlSaveReportOpts(o); };
   [title, perRow, quality].forEach((el) => el.addEventListener('change', persist));
   const paint = () => {
-    const rooms = [...S.rooms.values()];
+    const rooms = hlRooms();
     const done = rooms.filter((r) => hlRoomState(r.id) === 'voll').length;
     const c = (v, l) => h('div', { class: 'card stat' }, h('div', { class: 'v' }, v), h('div', { class: 'l' }, l));
     statsBox.replaceChildren(h('div', { class: 'stats' }, c(`${done}/${rooms.length}`, 'Räume erfasst'), c(HL_KAT.reduce((n, k) => n + eaItems(k).length, 0), 'Bauteile'),
@@ -15184,26 +15701,28 @@ async function importBackup(files) {
       if (id.startsWith('room-')) { const nr = roomIds.get(id.slice(5)); if (!nr) continue; nid = 'room-' + nr; rest.room = nr; }
       docs.push([`projects/${pid}/ea/${nid}`, rest]);
     }
-    // heat load: room documents and items follow the new room ids
+    // heat load: room documents and items follow the new room ids; rooms of the floor plans keep theirs
+    const grRooms = new Set((data.gr || []).flatMap((g) => (g.rooms || []).map((r) => r.id)));
+    const mapR = (x) => roomIds.get(x) || (grRooms.has(x) ? x : null);
     const hlKeyMap = (key) => {
       const id = String(key || '').slice(3);
       if (!id.startsWith('room-')) return key;
-      const nr = roomIds.get(id.slice(5));
+      const nr = mapR(id.slice(5));
       return nr ? 'hl:room-' + nr : null;
     };
     for (const d of data.hl || []) {
       const { id, ...rest } = d;
       if (!id) continue;
       let nid = id;
-      if (rest.room) { const nr = roomIds.get(rest.room); if (!nr) continue; rest.room = nr; }
+      if (rest.room) { const nr = mapR(rest.room); if (!nr) continue; rest.room = nr; }
       if (id.startsWith('room-')) nid = 'room-' + rest.room;
-      if (rest.f?.nachbar) rest.f = { ...rest.f, nachbar: roomIds.get(rest.f.nachbar) || '' };
+      if (rest.f?.nachbar) rest.f = { ...rest.f, nachbar: mapR(rest.f.nachbar) || '' };
       if (rest.f?.geo) {
         const g = clone(rest.f.geo);
-        const mapNb = (x) => { if (x?.nb) x.nb = roomIds.get(x.nb) || ''; };
+        const mapNb = (x) => { if (x?.nb) x.nb = mapR(x.nb) || ''; };
         mapNb(g.floor); mapNb(g.ceil);
         for (const w of g.walls || []) { mapNb(w); mapNb(w.sl); (w.zs || []).forEach(mapNb); }
-        if (g.pl) { const np = planIds.get(g.pl.planId); if (np) g.pl.planId = np; else g.pl = null; }
+        if (g.pl && !String(g.pl.planId).startsWith('gr:')) { const np = planIds.get(g.pl.planId); if (np) g.pl.planId = np; else g.pl = null; }
         rest.f = { ...rest.f, geo: g };
       }
       docs.push([`projects/${pid}/hl/${nid}`, rest]);
