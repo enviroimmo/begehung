@@ -854,7 +854,7 @@ svg .pv-mark{stroke:#d9480f;stroke-width:6;stroke-linecap:round;vector-effect:no
 <div id="app"></div>
 <div id="toasts" aria-live="polite"></div>
 <script type="module">
-const APP_VERSION = '13.12.2026 20:58';
+const APP_VERSION = '13.12.2026 21:31';
 // ======================================================================
 // Platform layer: installable offline app (data on the device, sync via OneDrive)
 // ======================================================================
@@ -9544,8 +9544,10 @@ function hlCalc(roomId) {
     if (x.grenzt === 'aussen') { fk = 1; wb = true; }
     else if (x.grenzt === 'erdreich') { if (tme == null) { miss.push('θm,e (Gebäude)'); continue; } fk = (ti - tme) / (ti - te); wb = true; }
     else if (x.grenzt === 'raum') {
-      const tn = eaNum(hlVals(hlRoomDocId(x.nachbar)).tint);
-      if (!x.nachbar || tn == null) { miss.push(lab + ': θ Nachbarraum'); continue; }
+      // a neighbour room that exists always gives its own temperature; without one the value typed in
+      const nr = x.nachbar && hlRoomById(x.nachbar);
+      const tn = nr ? eaNum(hlVals(hlRoomDocId(x.nachbar)).tint) : eaNum(x.tn);
+      if (tn == null) { miss.push(lab + (nr ? `: θ Nachbarraum (Innentemperatur von ${roomTitle(nr)})` : ': θ Nachbarraum')); continue; }
       fk = (ti - tn) / (ti - te);
     } else if (x.grenzt) {
       const tn = eaNum(x.tn);
@@ -10036,7 +10038,7 @@ function hlFlRow(id, roomId) {
       wand.value = f.wand || '';
     } else if (document.activeElement !== wand) wand.value = f.wand || '';
     for (const x of [L, B, A, N, TN]) x.upd();
-    const tnOn = ['unbeheizt', 'nachbargeb', 'ne'].includes(f.grenzt);
+    const tnOn = ['unbeheizt', 'nachbargeb', 'ne'].includes(f.grenzt) || (f.grenzt === 'raum' && !(f.nachbar && hlRoomById(f.nachbar)));
     nbF.classList.toggle('hidden', f.grenzt !== 'raum');
     tnF.classList.toggle('hidden', !tnOn);
     wandF.classList.toggle('hidden', !isOpen);
@@ -10390,7 +10392,7 @@ const GEO_FL_KEYS = ['bt', 'grenzt', 'nachbar', 'tn', 'ori', 'a', 'l', 'b', 'n',
 function geoSurfaces(m, comp) {
   const out = [];
   const row = (gk, parent, label, f) => out.push({ gk, parent, label, f: Object.fromEntries(GEO_FL_KEYS.map((k) => [k, f[k] ?? ''])) });
-  const side = (x) => ({ bt: x.bt, grenzt: x.gr, nachbar: x.gr === 'raum' ? x.nb : '', tn: ['unbeheizt', 'nachbargeb', 'ne'].includes(x.gr) ? x.tn : '' });
+  const side = (x) => ({ bt: x.bt, grenzt: x.gr, nachbar: x.gr === 'raum' ? x.nb : '', tn: ['unbeheizt', 'nachbargeb', 'ne', 'raum'].includes(x.gr) ? x.tn : '' });
   const areaStr = (a) => geoFix(Math.round(a * 100) / 100, 2);
   for (const s of comp.segs) {
     const w = s.w, ori = geoCompass(m, s.no);
@@ -12831,7 +12833,16 @@ const GR = (() => {
       let o = `<div class="hl-row">${sel1(`gr-${p}gr`, 'grenzt an', grOpts(x?.gr || '', d?.auto))}</div>`;
       if (eff === 'raum') o += `<div class="hl-row">${sel1(`gr-${p}nb`, 'Nachbarraum', nbOpts(x?.gr === 'raum' ? x?.nb || '' : '', d?.auto, self))}</div>`;
       if (TN_KINDS.includes(eff)) o += `<div class="hl-row">${fld(`gr-${p}tn`, 'θ angrenzend °C', x?.tn || '')}</div>`;
+      else if (eff === 'raum') o += nbTemp(p, x, d?.nb);
       return o + `<div class="hl-row">${btSel(`gr-${p}bt`, 'Bauteil', kinds, x?.bt || '', d?.bt && !x?.bt ? d.bt : '')}</div>`;
+    };
+    // heated neighbour: the temperature of the neighbour room if one is drawn, else the one typed in here
+    const nbTemp = (p, x, nb) => {
+      if (nb && hlRoomById(nb)) {
+        const t = eaNum(hlVals(hlRoomDocId(nb)).tint);
+        return `<div class="gr-note">θ des Nachbarraums: ${t != null ? eaFmt(t, 1) + ' °C' : 'noch nicht angegeben'} – aus dessen Heizlast-Daten${x?.tn ? ` (dein Wert ${esc(x.tn)} °C gilt nur ohne angelegten Raum)` : ''}.</div>`;
+      }
+      return `<div class="hl-row">${fld(`gr-${p}tn`, 'θ Nachbarraum °C (Raum nicht angelegt)', x?.tn || '')}</div>`;
     };
     const legend = `<div class="gr-legend">${[['aussen', 'außen'], ['raum', 'Nachbarraum'], ['unbeheizt', 'unbeheizt'], ['erdreich', 'Erdreich'], ['slope', 'Dachschräge']].map(([k, l]) => `<span><i style="background:${WCOL[k]}"></i>${l}</span>`).join('')}</div>`;
     function pAll() {
@@ -12869,6 +12880,11 @@ const GR = (() => {
       o += `<div class="gr-big"><span id="gr-ra">${f2(t.A)}</span> <small>m²</small></div>`;
       o += `<div class="gr-kv"><div><span>Umfang</span><b id="gr-ru">${f2(t.U)} m</b></div><div><span>Volumen</span><b id="gr-rv">${f2(t.V, 1)} m³</b></div><div><span>Wandfläche netto</span><b id="gr-rw">${f2(t.W, 1)} m²</b></div><div><span>Fenster · Türen</span><b id="gr-ro">${t.fn} (${f2(t.fa)} m²) · ${t.dn}</b></div></div>`;
       o += `<div class="hl-row"><label class="hl-f"><span>Nr.</span><input type="text" id="gr-rnr" value="${esc(r.nr || '')}" autocomplete="off"${ro ? ' disabled' : ''}></label><label class="hl-f hl-wide"><span>Name</span><input type="text" id="gr-rn" value="${esc(r.name)}" autocomplete="off"${ro ? ' disabled' : ''}></label>${fld('gr-rh', 'Raumhöhe m', fT(r.h))}</div>`;
+      // use of the room for the heat load (stored in the heat load room data, user's request of 13.12.2026)
+      const hv = hlVals(hlRoomDocId(r.id)), arts = HL_O.raumart.map(([x]) => x);
+      if (hv.raumart && !arts.includes(hv.raumart)) arts.push(hv.raumart);
+      o += `<div class="hl-row">${sel1('gr-rart', 'Nutzung (Raumart)', opt('', '–', !hv.raumart) + arts.map((x) => opt(x, x, x === hv.raumart)).join(''), 'hl-f')}${fld('gr-rti', 'θint °C', hv.tint ?? '')}</div>`;
+      o += '<div class="gr-note">Die Raumart belegt die Norm-Innentemperatur vor; sie gilt auch für Nachbarräume, die an diesen Raum grenzen.</div>';
       o += '<div class="gr-note" style="margin-top:12px">Wandlängen in m (Innenmaß). Eine neue Länge streckt den Raum in Wandrichtung. W antippen für Angrenzung und Bauteil.</div>';
       o += r.pts.map((p, i) => {
         const n = st.opens.filter((q) => q.room === r.id && q.wall === i).length, w = d?.walls[i];
@@ -12895,6 +12911,7 @@ const GR = (() => {
         if (!(eaNum(x.sl.kh) >= 0 && eaNum(x.sl.deg) > 0 && eaNum(x.sl.deg) < 90)) o += '<div class="gr-note gr-warn">Kniestockhöhe und Neigung eintragen – sonst bleibt die Schräge unberücksichtigt.</div>';
         o += `<div class="hl-row">${sel1('gr-sgr', 'Schräge grenzt an', opt('', 'Automatisch: ' + grName(d?.sl?.gr || 'aussen'), !x.sl.gr) + GRZ.filter(([k]) => k !== 'raum').map(([k, l]) => opt(k, l, x.sl.gr === k)).join(''))}</div>`;
         if (TN_KINDS.includes(d?.sl?.gr)) o += `<div class="hl-row">${fld('gr-stn', 'θ angrenzend °C', x.sl.tn || '')}</div>`;
+        else if (d?.sl?.gr === 'raum') o += nbTemp('s', x.sl, '');
         o += `<div class="hl-row">${btSel('gr-sbt', 'Bauteil der Schräge', ['dach', 'gd'], x.sl.bt || '', !x.sl.bt ? d?.sl?.bt || '' : '')}</div>`;
       }
       // niches for radiators (U value: suggestion from the Datenaufnahmeregeln on request)
@@ -12958,9 +12975,9 @@ const GR = (() => {
     let pk = '';
     const selSig = () => {
       const r = sel && room(sel.room), d = r && der.get(r.id);
-      if (sel?.kind === 'wall' && r) { const w = r.walls?.[sel.i] || {}; return [w.gr, w.nb, w.bt, !!w.sl, w.sl?.gr, w.sl?.bt, (w.ni || []).map((x) => x.id + x.uq + x.u).join(), d?.walls[sel.i]?.gr, d?.walls[sel.i]?.sl?.gr, d?.walls[sel.i]?.bt, d?.walls[sel.i]?.part > 0.02 && d?.walls[sel.i]?.part < 0.95]; }
+      if (sel?.kind === 'wall' && r) { const w = r.walls?.[sel.i] || {}; return [w.gr, w.nb, w.bt, !!w.sl, w.sl?.gr, w.sl?.bt, (w.ni || []).map((x) => x.id + x.uq + x.u).join(), d?.walls[sel.i]?.gr, d?.walls[sel.i]?.nb, d?.walls[sel.i]?.sl?.gr, d?.walls[sel.i]?.bt, d?.walls[sel.i]?.part > 0.02 && d?.walls[sel.i]?.part < 0.95]; }
       if (sel?.kind === 'open') { const q = opening(sel.open); return [q?.type, q?.bt, d?.ops.get(q?.id)]; }
-      if (r) return [r.fl?.gr, r.fl?.nb, r.fl?.bt, r.cl?.gr, r.cl?.nb, r.cl?.bt, d?.fl.gr, d?.cl.gr, d?.fl.auto.nb, d?.cl.auto.nb, d?.fl.bt, d?.cl.bt, (d?.walls || []).map((w) => w.gr + !!w.sl).join()];
+      if (r) return [hlVals(hlRoomDocId(r.id)).raumart, r.fl?.gr, r.fl?.nb, r.fl?.bt, r.cl?.gr, r.cl?.nb, r.cl?.bt, d?.fl.gr, d?.cl.gr, d?.fl.nb, d?.cl.nb, d?.fl.auto.nb, d?.cl.auto.nb, d?.fl.bt, d?.cl.bt, (d?.walls || []).map((w) => w.gr + !!w.sl).join()];
       return [grLvl(meta()), JSON.stringify(meta().bt || {}), meta().north, ghostOn, st.bg?.kind, tool];
     };
     const pkey = () => [tool, sel?.kind, sel?.room, sel?.i, sel?.open, sel && room(sel.room) ? room(sel.room).pts.length : '', st.rooms.length, st.opens.length, draft.length, cal.length, !!st.bg, arOk, JSON.stringify(selSig()), eaItems('aw').length + eaItems('fen').length + eaItems('iw').length + S.ea.size].join('|');
@@ -13235,7 +13252,11 @@ const GR = (() => {
     const loc = (e) => { const b = svg.getBoundingClientRect(); return { x: e.clientX - b.left, y: e.clientY - b.top }; };
     const two = () => { const [p, q] = [...ptrs.values()]; return { d: Math.hypot(p.x - q.x, p.y - q.y) || 1, m: { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 } }; };
     const EDIT = ['corner', 'wall', 'room', 'open', 'bgmove', 'allmove'];
+    // a field of the side panel still being edited is saved before the drawing changes the selection
+    // (the pointer handler keeps the focus, and a re-rendered panel would drop the value)
+    const flushSide = () => { const a = document.activeElement; if (a && a !== document.body && side.contains(a) && (a.tagName === 'INPUT' || a.tagName === 'SELECT')) a.blur(); };
     svg.addEventListener('pointerdown', (e) => {
+      flushSide();
       const P = loc(e);
       try { svg.setPointerCapture(e.pointerId); } catch { /* ignore */ }
       ptrs.set(e.pointerId, P);
@@ -13522,6 +13543,12 @@ const GR = (() => {
         if (!x) return;
         if (s0 && !(num(s0) > 0)) { toast('Bitte eine gültige Zahl eingeben.'); renderPanel(); return; }
         pushUndo(); x[nm[2]] = s0; if (nm[2] === 'u') x.uq = ''; commit(); return;
+      }
+      if (fid === 'gr-rart' && r) { hlSetField(hlRoomDocId(r.id), 'raumart', t.value); setTimeout(() => renderPanel(), 50); return; }
+      if (fid === 'gr-rti' && r) {
+        const s0 = t.value.trim().replace('.', ',');
+        if (s0 && !Number.isFinite(num(s0))) { toast('Bitte eine Temperatur in °C eingeben.'); renderPanel(); return; }
+        hlSetField(hlRoomDocId(r.id), 'tint', s0); setTimeout(() => renderPanel(), 50); return;
       }
       if (fid === 'gr-rnr' && r) { const v0 = t.value.trim().slice(0, 20); if (v0 !== (r.nr || '')) { pushUndo(); r.nr = v0; commit(); } return; }
       if (fid === 'gr-bgop') { if (st.bg) commit(); return; }
@@ -16054,7 +16081,7 @@ function buildHlReport(o, ver = reportVersion(!!o.draft)) {
   // 5 surfaces per room
   const grenztText = (x) => {
     const gl = (HL_O.grenzt.find(([k]) => k === x.grenzt) || [])[1] || '–';
-    if (x.grenzt === 'raum') { const nr = hlRoomById(x.nachbar); return nr ? `${gl}: ${roomTitle(nr)}` : gl; }
+    if (x.grenzt === 'raum') { const nr = hlRoomById(x.nachbar); return nr ? `${gl}: ${roomTitle(nr)}` : x.tn ? `${gl} (${x.tn} °C, Raum nicht erfasst)` : gl; }
     if (['unbeheizt', 'nachbargeb', 'ne'].includes(x.grenzt) && x.tn) return `${gl} (${x.tn} °C)`;
     return gl;
   };
